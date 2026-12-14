@@ -1,12 +1,68 @@
-# Hearthmark (base game, placeholder art)
+# Hearthmark (test build 2, placeholder art)
 
-Godot 4.3 project. All art is drawn in code for now (no image files).
+A store-centred life sim made in **Godot 4.3** (free, open source). All art is
+drawn in code for now, so the project has no image files yet.
 
-- `data.gd`: items, crops, recipes, perks, villagers, events. Placeholder names.
-- `world.gd`: the Kettle Crossing map (110 x 80 tiles of 32 px) and the store interior.
-- `main.gd`: game state, player, customers, shop, menus, input (keyboard, mouse, Xbox controller).
+## Opening the project
 
-Web build: `godot --headless --export-release "Web" build/web/index.html` (single-threaded web template).
-The published test build ships the wasm gzipped and base64-encoded because of hosting limits; see the project files copy for the loader page.
+1. Download Godot 4.3 (standard build) from godotengine.org.
+2. In Godot's project manager choose **Import** and pick `project.godot` in this folder.
+3. Press **F5** to play.
 
-All game state lives in one Dictionary (`state`) so it can be saved as JSON and, later, synced for online co-op.
+## Code map
+
+Every script sits in `scripts/` and starts with a comment block that explains it.
+
+| File | What it does | Edit it when you want to... |
+|---|---|---|
+| `data.gd` | Content tables: trades, items, crops, animals, recipes, perks, villagers, events | change prices, add an item, recipe or villager, rename anything |
+| `game_state.gd` | The saved game (one Dictionary, `s`) and its rules: inventory, market, grit, skills, crafting jobs, the night | change how days, prices, grit or skills work |
+| `actions.gd` | Everything a player can do: till, plant, mine, tend animals, craft, buy, sell, stock shelves, sleep | add a new thing players can do |
+| `screens.gd` | Every dialog: title, trade choice, villagers, shops, crafting, shelves, skills, help, co-op | change any menu or the text on it |
+| `main.gd` | Builds the scene, reads input, moves the player and camera, runs the clock and customers, connects everything | change controls, movement or the camera |
+| `world.gd` | The town map (110 x 80 tiles of 32 px) and the store interior | move buildings, roads, fences, props |
+| `art.gd` | All placeholder drawing (people, animals, trees, rocks, icons, buildings) | improve the placeholder look |
+| `actors.gd` | Things that move: people, customers, animals | change how villagers or animals behave |
+| `overlay.gd` | Map things that change: soil and crops, quarry rocks, shelf goods, tents | change how crops or shelves look |
+| `hud.gd` | Clock, coins, grit lantern, hotbar, prompts, co-op roster, messages | change the on-screen display |
+| `menu.gd` | The one dialog-box widget every screen uses | change how menus look or navigate |
+| `net.gd` | Online co-op (ENet, host-authoritative, up to 4 players) | change networking |
+
+**Rule of thumb:** screens never change the save directly. A button calls
+`game.do(action, args)`. The host runs the action in `actions.gd` and in co-op
+sends the new state to everyone. Adding a feature usually means one function
+in `actions.gd`, one line in `actions.perform()`, and a button in `screens.gd`.
+
+## Drop-in art
+
+Save a PNG into `art/` with the name the code asks for and it replaces the
+placeholder (see the top of `scripts/art.gd`). For example `art/npc_maren.png`
+(32 x 48, feet at bottom centre) replaces Maren's placeholder.
+
+## Online co-op
+
+Desktop builds only (browsers can't use ENet). The host opens the pause menu
+and chooses **Open store to co-op**. Partners choose **Join a friend's store**
+and type the host's address. Partners in different homes install
+[Tailscale](https://tailscale.com) (free) on both computers and use the
+host's `100.x.x.x` address, so nobody has to change router settings. Port: 24680 (UDP).
+
+## Tests
+
+```
+godot --headless --path . --script res://tools/smoke_test.gd           # plays every trade
+godot --headless --path . --script res://tools/net_test.gd -- host     # then, in a second terminal:
+godot --headless --path . --script res://tools/net_test.gd -- partner
+```
+
+## Builds
+
+```
+godot --headless --path . --export-release "Web" build/web/index.html
+godot --headless --path . --export-release "Windows" build/windows/Hearthmark.exe
+godot --headless --path . --export-release "macOS" build/mac/Hearthmark.zip
+```
+
+The published browser test ships the wasm gzipped and base64-encoded because
+of hosting limits; the loader page is in `web-loader/` (project files copy).
+The Mac build is unsigned: right-click the app and choose Open the first time.

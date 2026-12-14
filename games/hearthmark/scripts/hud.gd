@@ -1,0 +1,137 @@
+extends Control
+## ---------------------------------------------------------------------------
+## HUD: everything drawn on top of the game: clock, coins, area name, your
+## grit lantern, the hotbar, the button prompt, co-op roster and messages.
+## It only reads the game; it never changes it.
+## ---------------------------------------------------------------------------
+
+const Data = preload("res://scripts/data.gd")
+const Art = preload("res://scripts/art.gd")
+
+const SLOT := 50.0   # hotbar slot size in pixels
+
+var game   # main.gd
+
+func _process(_delta: float) -> void:
+	queue_redraw()
+
+func panel(r: Rect2) -> void:
+	draw_rect(r, Color(0.12, 0.09, 0.07, 0.84))
+	draw_rect(r, Color(0.86, 0.7, 0.45, 0.9), false, 2.0)
+
+func text(pos: Vector2, t: String, size: int, col: Color = Color.WHITE, width: float = -1, align := HORIZONTAL_ALIGNMENT_LEFT) -> void:
+	draw_string(ThemeDB.fallback_font, pos, t, align, width, size, col)
+
+func text_width(t: String, size: int) -> float:
+	return ThemeDB.fallback_font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+
+## Where the hotbar sits on screen (also used for mouse clicks).
+func hotbar_rect() -> Rect2:
+	return Rect2(size.x / 2 - Data.HOTBAR * SLOT / 2, size.y - 70, Data.HOTBAR * SLOT, SLOT)
+
+func hotbar_slot_at(pos: Vector2) -> int:
+	var r := hotbar_rect()
+	return int((pos.x - r.position.x) / SLOT) if r.has_point(pos) else -1
+
+func _draw() -> void:
+	if game == null or game.in_title or game.gs.s.is_empty():
+		return
+	var s: Dictionary = game.gs.s
+	draw_clock(s)
+	draw_area()
+	draw_lantern()
+	draw_hotbar(s)
+	draw_prompt()
+	draw_roster(s)
+	draw_toasts()
+	text(Vector2(16, size.y - 8), "Controller: A act  X use  LB/RB item  Y skills  Start help  B pause      Keys: E act  Space use  Q/R item  K skills  H help  Esc pause", 12, Color(1, 1, 1, 0.6))
+	if s["rain"] and not game.indoors():
+		for i in 90:
+			var rx := fmod(i * 97.3 + game.anim * 300.0, size.x)
+			var ry := fmod(i * 53.7 + game.anim * 700.0, size.y)
+			draw_line(Vector2(rx, ry), Vector2(rx - 4, ry + 14), Color(0.75, 0.85, 1.0, 0.45), 1.5)
+
+func draw_clock(s: Dictionary) -> void:
+	panel(Rect2(16, 16, 260, 92))
+	text(Vector2(30, 44), game.gs.date_text(), 18)
+	text(Vector2(30, 70), game.gs.time_text() + ("   Rain" if s["rain"] else "   Clear"), 18, Color(1, 0.92, 0.7))
+	text(Vector2(30, 96), "%d coins" % s["coins"], 18, Color(1, 0.85, 0.3))
+
+func draw_area() -> void:
+	var area: String = game.area_name
+	var w := text_width(area, 18) + 32
+	panel(Rect2(size.x / 2 - w / 2, 16, w, 34))
+	text(Vector2(size.x / 2 - w / 2, 40), area, 18, Color.WHITE, w, HORIZONTAL_ALIGNMENT_CENTER)
+
+## Grit is a lantern whose flame burns down as you work.
+func draw_lantern() -> void:
+	var g: int = game.gs.grit(game.me)
+	var e := float(g) / Data.MAX_GRIT
+	var c := Vector2(size.x - 64, size.y - 150)
+	panel(Rect2(c.x - 44, c.y - 92, 88, 150))
+	var metal := Color(0.35, 0.3, 0.25)
+	draw_rect(Rect2(c.x - 10, c.y - 84, 20, 6), metal)
+	draw_rect(Rect2(c.x - 26, c.y - 76, 52, 96), Color(0.95, 0.85, 0.55, 0.12 + 0.2 * e))
+	draw_rect(Rect2(c.x - 26, c.y - 76, 52, 96), metal, false, 4.0)
+	draw_rect(Rect2(c.x - 30, c.y + 20, 60, 8), metal)
+	if e > 0.0:
+		var fl := 6.0 + 40.0 * e + sin(game.anim * 9.0) * 2.0
+		var fc := Color(1.0, 0.75, 0.25) if g >= 30 else Color(0.95, 0.4, 0.2)
+		draw_circle(Vector2(c.x, c.y + 6 - fl * 0.35), fl * 0.42, Color(fc.r, fc.g, fc.b, 0.25))
+		draw_colored_polygon(PackedVector2Array([Vector2(c.x - fl * 0.22, c.y + 8), Vector2(c.x, c.y + 8 - fl), Vector2(c.x + fl * 0.22, c.y + 8)]), fc)
+		draw_circle(Vector2(c.x, c.y + 4), fl * 0.16, Color(1, 0.95, 0.7))
+	else:
+		text(Vector2(c.x - 26, c.y - 20), "out", 14, Color(0.9, 0.6, 0.5), 52, HORIZONTAL_ALIGNMENT_CENTER)
+	text(Vector2(c.x - 44, c.y + 50), "Grit %d" % g, 15, Color.WHITE, 88, HORIZONTAL_ALIGNMENT_CENTER)
+
+func draw_hotbar(s: Dictionary) -> void:
+	var r := hotbar_rect()
+	panel(r.grow(8))
+	var inv: Array = s["inv"]
+	for i in Data.HOTBAR:
+		var sr := Rect2(r.position.x + i * SLOT + 2, r.position.y + 2, SLOT - 4, SLOT - 4)
+		draw_rect(sr, Color(0.3, 0.24, 0.18))
+		if i == game.selected:
+			draw_rect(sr.grow(2), Color(1, 0.85, 0.3), false, 3.0)
+		var it = inv[i]
+		if it != null:
+			Art.icon(self, it["id"], sr.get_center())
+			if Data.ITEMS[it["id"]]["kind"] != "tool":
+				text(sr.position + Vector2(4, 44), str(it["n"]), 13)
+	var sel = inv[game.selected]
+	var label: String = game.gs.item_name(sel["id"]) if sel != null else "Empty hands"
+	if sel != null and Data.ITEMS[sel["id"]]["kind"] == "food":
+		label += "  (X / Space to eat, +%d grit)" % Data.ITEMS[sel["id"]]["grit"]
+	text(Vector2(r.position.x, r.position.y - 16), label, 16)
+
+func draw_prompt() -> void:
+	var prompt: String = game.prompt_text()
+	if prompt == "":
+		return
+	var w := text_width(prompt, 16) + 28
+	var y := hotbar_rect().position.y - 64
+	panel(Rect2(size.x / 2 - w / 2, y, w, 30))
+	text(Vector2(size.x / 2 - w / 2, y + 21), prompt, 16, Color.WHITE, w, HORIZONTAL_ALIGNMENT_CENTER)
+
+## In co-op: who's here, their trade, and who's already in bed.
+func draw_roster(s: Dictionary) -> void:
+	var online: Array = game.online_players()
+	if online.size() < 2:
+		return
+	var h := 16 + online.size() * 24
+	panel(Rect2(size.x - 280, 16, 264, h))
+	var y := 38.0
+	for pid in online:
+		var p: Dictionary = s["players"].get(pid, {})
+		var line := "%s, %s   grit %d%s" % [pid, Data.TRADES.get(p.get("trade", ""), "?"), int(p.get("grit", 0)), "   asleep" if s["sleeping"].has(pid) else ""]
+		text(Vector2(size.x - 268, y), line, 15, Color(1, 0.95, 0.8) if pid == game.me else Color.WHITE)
+		y += 24
+
+func draw_toasts() -> void:
+	var y := 130.0
+	for m in game.toasts:
+		var a := clampf(m["t"], 0.0, 1.0)
+		var w := text_width(m["text"], 16) + 24
+		draw_rect(Rect2(16, y, w, 28), Color(0.1, 0.08, 0.06, 0.78 * a))
+		text(Vector2(28, y + 20), m["text"], 16, Color(1, 1, 1, a))
+		y += 32

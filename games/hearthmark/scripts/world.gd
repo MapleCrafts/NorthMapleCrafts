@@ -1,0 +1,491 @@
+extends Node2D
+## ---------------------------------------------------------------------------
+## World: the map of Kettle Crossing and the store interior.
+##
+## The map is a grid of 32 px tiles. `ground` says what each tile looks like,
+## `solid` says whether you can walk on it, and `interact` maps a tile to the
+## thing you can use there (a shelf, a door, a sign...).
+##
+## The outdoor town is x 0-109. The store interior sits off to the right of
+## the map (x 114-129) and the player is moved there through the front door.
+##
+## Closed roads at the map edges are where future areas will join on.
+## ---------------------------------------------------------------------------
+
+const Art = preload("res://scripts/art.gd")
+
+enum G { GRASS, PATH, COBBLE, WATER, BRIDGE, YARD, FIELD, FLOOR, WALL, VOID, PEN, QUARRY }
+
+const T := 32
+const W := 132
+const H := 80
+const OUT_W := 110
+const INTERIOR := Rect2i(114, 8, 16, 13)    # the store, walls included
+const PEN := Rect2(49.6, 7.6, 6.0, 7.0)      # where your animals wander (tiles)
+
+var ground := PackedByteArray()
+var solid := PackedByteArray()
+var buildings := []   # {rect: Rect2i, wall, roof, door: Vector2i, name}
+var trees := []       # Vector2i
+var fences := []      # Vector2i
+var props := []       # {type, tile}
+var interact := {}    # Vector2i -> {type: String, ...}
+var zones := []       # {rect: Rect2i, name}
+var wild_cows := []   # Cal's herd at Whitlock Ranch (decoration)
+
+var store_door_out := Vector2i(45, 26)
+var store_door_in := Vector2i(121, 20)
+var shelf_tiles := [Vector2i(116, 17), Vector2i(118, 17), Vector2i(120, 17), Vector2i(123, 17), Vector2i(125, 17), Vector2i(127, 17)]
+var bed_tile := Vector2i(127, 10)
+
+# ------------------------------------------------------------------ queries
+
+func idx(t: Vector2i) -> int:
+	return t.y * W + t.x
+
+func in_bounds(t: Vector2i) -> bool:
+	return t.x >= 0 and t.y >= 0 and t.x < W and t.y < H
+
+func get_g(t: Vector2i) -> int:
+	return ground[idx(t)] if in_bounds(t) else G.VOID
+
+func set_g(t: Vector2i, g: int) -> void:
+	if in_bounds(t):
+		ground[idx(t)] = g
+
+func is_solid(t: Vector2i) -> bool:
+	return solid[idx(t)] == 1 if in_bounds(t) else true
+
+func set_solid(t: Vector2i, on: bool = true) -> void:
+	if in_bounds(t):
+		solid[idx(t)] = 1 if on else 0
+
+func fill(r: Rect2i, g: int) -> void:
+	for y in range(r.position.y, r.end.y):
+		for x in range(r.position.x, r.end.x):
+			set_g(Vector2i(x, y), g)
+
+func is_tillable(t: Vector2i) -> bool:
+	return get_g(t) == G.YARD and not is_solid(t)
+
+func zone_name(t: Vector2i) -> String:
+	for z in zones:
+		if z["rect"].has_point(t):
+			return z["name"]
+	return "Kettle Crossing"
+
+# ------------------------------------------------------------------ building the map
+
+func _ready() -> void:
+	build()
+
+func build() -> void:
+	ground.resize(W * H)
+	solid.resize(W * H)
+	ground.fill(G.GRASS)
+	solid.fill(0)
+	fill(Rect2i(OUT_W, 0, W - OUT_W, H), G.VOID)
+	for y in H:
+		for x in range(OUT_W, W):
+			set_solid(Vector2i(x, y))
+
+	zones = [
+		{"rect": Rect2i(33, 4, 25, 23), "name": "Your store and yard"},
+		{"rect": Rect2i(36, 28, 28, 16), "name": "Crossing Square"},
+		{"rect": Rect2i(2, 6, 30, 28), "name": "Whitlock Ranch"},
+		{"rect": Rect2i(2, 36, 30, 20), "name": "Ostby Fields"},
+		{"rect": Rect2i(66, 18, 26, 16), "name": "Smithy Row"},
+		{"rect": Rect2i(60, 44, 20, 12), "name": "The Lantern"},
+		{"rect": Rect2i(88, 30, 22, 12), "name": "Caravan Camp"},
+		{"rect": Rect2i(30, 56, 80, 3), "name": "The Mill River"},
+		{"rect": TENTS, "name": "Riverside Tents"},
+		{"rect": Rect2i(62, 60, 17, 12), "name": "The Old Quarry"},
+		{"rect": Rect2i(30, 59, 80, 21), "name": "Eastwood"},
+		{"rect": INTERIOR, "name": "Hearthmark General Store"},
+	]
+
+	# Border of trees, with closed roads where future areas will join
+	for x in OUT_W:
+		add_tree(Vector2i(x, 0))
+		add_tree(Vector2i(x, H - 1))
+	for y in H:
+		add_tree(Vector2i(0, y))
+		add_tree(Vector2i(OUT_W - 1, y))
+
+	# Roads
+	fill(Rect2i(53, 17, 2, 12), G.PATH)          # yard gate down to the square
+	fill(Rect2i(44, 26, 3, 3), G.PATH)           # store door
+	fill(Rect2i(36, 29, 28, 14), G.COBBLE)       # Crossing Square
+	fill(Rect2i(1, 34, 35, 3), G.PATH)           # west road (the Gilt Road)
+	fill(Rect2i(64, 34, 45, 3), G.PATH)          # east road (to the caravan road)
+	fill(Rect2i(59, 1, 3, 28), G.PATH)           # north road (the Highland Trail)
+	fill(Rect2i(59, 43, 3, 36), G.PATH)          # south road (to the Lakeshore)
+	fill(Rect2i(20, 25, 2, 9), G.PATH)           # ranch lane
+	fill(Rect2i(14, 37, 2, 3), G.PATH)           # fields lane
+	fill(Rect2i(66, 29, 24, 2), G.PATH)          # Smithy Row
+	fill(Rect2i(66, 31, 2, 3), G.PATH)
+	fill(Rect2i(62, 53, 14, 2), G.PATH)          # in front of the Lantern
+	fill(Rect2i(90, 31, 16, 3), G.PATH)          # caravan camp
+	fill(Rect2i(36, 20, 5, 5), G.PATH)           # forge yard beside the store
+	fill(Rect2i(62, 65, 2, 2), G.PATH)           # spur to the quarry
+	fill(QUARRY_RECT, G.QUARRY)
+
+	# River and bridge
+	fill(Rect2i(30, 56, 80, 3), G.WATER)
+	fill(Rect2i(59, 56, 3, 3), G.BRIDGE)
+	for y in range(56, 59):
+		for x in range(30, OUT_W):
+			if get_g(Vector2i(x, y)) == G.WATER:
+				set_solid(Vector2i(x, y))
+
+	# Your yard: tillable soil on the left, an animal pen on the right
+	fill(Rect2i(34, 5, 14, 12), G.YARD)
+	fill(Rect2i(48, 5, 9, 12), G.PEN)
+	for x in range(33, 58):
+		add_fence(Vector2i(x, 4))
+		if x != 53 and x != 54:
+			add_fence(Vector2i(x, 17))
+	for y in range(5, 17):
+		add_fence(Vector2i(33, y))
+		add_fence(Vector2i(57, y))
+		if y != 10 and y != 11:
+			add_fence(Vector2i(48, y))
+	add_prop("trough", Vector2i(54, 6), true, {"type": "trough"})
+	add_prop("trough", Vector2i(55, 6), true, {"type": "trough"})
+	add_prop("rack", Vector2i(50, 15), true, {"type": "station", "station": "rack"})
+
+	# Forge beside the store (anyone can use it; smiths are fastest)
+	add_prop("forge", Vector2i(37, 21), true, {"type": "station", "station": "forge"})
+	add_prop("anvil", Vector2i(39, 21), true, {"type": "station", "station": "forge"})
+
+	# Buildings
+	add_building(Rect2i(41, 18, 9, 9), Color(0.66, 0.48, 0.32), Color(0.6, 0.22, 0.16), store_door_out, "Hearthmark General Store")
+	add_building(Rect2i(7, 11, 10, 8), Color(0.62, 0.26, 0.2), Color(0.38, 0.32, 0.3), Vector2i(12, 18), "Whitlock Barn")
+	add_building(Rect2i(5, 40, 7, 7), Color(0.74, 0.64, 0.48), Color(0.42, 0.36, 0.26), Vector2i(8, 46), "Ostby House")
+	add_building(Rect2i(70, 22, 8, 7), Color(0.45, 0.44, 0.46), Color(0.28, 0.28, 0.32), Vector2i(73, 28), "Strand Smithy")
+	add_building(Rect2i(80, 22, 8, 7), Color(0.74, 0.58, 0.62), Color(0.48, 0.26, 0.42), Vector2i(83, 28), "Varga Tailoring")
+	add_building(Rect2i(64, 45, 11, 8), Color(0.68, 0.52, 0.32), Color(0.52, 0.3, 0.16), Vector2i(69, 52), "The Lantern")
+	add_building(Rect2i(24, 27, 7, 6), Color(0.78, 0.74, 0.66), Color(0.3, 0.36, 0.48), Vector2i(27, 32), "Schoolhouse")
+	add_building(Rect2i(66, 8, 7, 6), Color(0.7, 0.64, 0.52), Color(0.42, 0.32, 0.26), Vector2i(69, 13), "Reeve's House")
+
+	# Whitlock pasture
+	for x in range(18, 31):
+		add_fence(Vector2i(x, 8))
+		add_fence(Vector2i(x, 24))
+	for y in range(9, 24):
+		add_fence(Vector2i(18, y))
+		add_fence(Vector2i(30, y))
+	wild_cows = [Vector2(21.5, 12.5), Vector2(25.5, 15.5), Vector2(23.5, 20.5), Vector2(28, 11.5), Vector2(27.5, 19)]
+	for c in wild_cows:
+		set_solid(Vector2i(int(c.x), int(c.y)))
+
+	# Ostby fields (Maren's crops)
+	fill(Rect2i(16, 41, 14, 12), G.FIELD)
+	for x in range(15, 31):
+		add_fence(Vector2i(x, 40))
+		add_fence(Vector2i(x, 53))
+	for y in range(41, 53):
+		add_fence(Vector2i(15, y))
+		add_fence(Vector2i(30, y))
+
+	# Town props
+	add_prop("pact_stone", Vector2i(50, 36), true, {"type": "pact_stone"})
+	add_prop("board", Vector2i(42, 30), true, {"type": "board"})
+	add_prop("well", Vector2i(59, 21), true, {"type": "old_well"})
+	add_prop("anvil", Vector2i(76, 31), true, {})
+	add_prop("wagon", Vector2i(100, 31), true, {})
+	add_prop("wagon2", Vector2i(101, 31), true, {})
+	add_prop("lamp", Vector2i(38, 30), true, {})
+	add_prop("lamp", Vector2i(62, 30), true, {})
+	add_prop("lamp", Vector2i(38, 41), true, {})
+	add_prop("lamp", Vector2i(62, 41), true, {})
+	add_prop("barricade", Vector2i(60, 0), true, {"type": "sign", "text": "The Highland Trail. Closed for now (future area)."})
+	add_prop("barricade", Vector2i(OUT_W - 1, 35), true, {"type": "sign", "text": "The Dustreach caravan road. Closed until the passes clear (future area)."})
+	add_prop("barricade", Vector2i(60, H - 1), true, {"type": "sign", "text": "The Lakeshore. The road is washed out (future area)."})
+	add_prop("barricade", Vector2i(0, 35), true, {"type": "sign", "text": "The Gilt Road, west to the city (future area)."})
+	add_prop("sign", Vector2i(62, 64), true, {"type": "sign", "text": "The Old Quarry. Iron ore and coal, free to anyone with a pickaxe. New rocks surface every night."})
+
+	# Trees
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	scatter(Rect2i(1, 1, 30, 5), 0.25, rng)
+	scatter(Rect2i(74, 1, 35, 17), 0.18, rng)
+	scatter(Rect2i(90, 42, 19, 13), 0.2, rng)
+	scatter(Rect2i(30, 59, 79, 20), 0.3, rng)
+	scatter(Rect2i(1, 55, 28, 24), 0.22, rng)
+	scatter(Rect2i(32, 44, 26, 11), 0.08, rng)
+	# Leave a clearing by the river for the tent village (co-op)
+	for t in trees.duplicate():
+		if TENTS.has_point(t):
+			trees.erase(t)
+			set_solid(t, false)
+
+	# Store interior
+	fill(INTERIOR, G.WALL)
+	fill(INTERIOR.grow(-1), G.FLOOR)
+	for y in range(INTERIOR.position.y, INTERIOR.end.y):
+		for x in range(INTERIOR.position.x, INTERIOR.end.x):
+			var t := Vector2i(x, y)
+			set_solid(t, get_g(t) == G.WALL)
+	set_g(store_door_in, G.FLOOR)
+	set_solid(store_door_in, false)
+	set_g(store_door_out, G.PATH)
+	set_solid(store_door_out, false)
+	for x in range(116, 120):
+		add_prop("counter", Vector2i(x, 14), true, {})
+	for i in shelf_tiles.size():
+		add_prop("shelf", shelf_tiles[i], true, {"type": "shelf", "index": i})
+	add_prop("bed", bed_tile, true, {"type": "bed"})
+	add_prop("bed_foot", bed_tile + Vector2i(0, 1), true, {"type": "bed"})
+	add_prop("bench", Vector2i(115, 10), true, {"type": "station", "station": "bench"})
+	add_prop("desk", Vector2i(119, 9), true, {"type": "note"})
+	add_prop("stove", Vector2i(123, 9), true, {"type": "station", "station": "stove"})
+	add_prop("stove", Vector2i(124, 9), true, {"type": "station", "station": "stove"})
+	add_prop("rug", Vector2i(121, 12), false, {})
+	add_prop("register", Vector2i(117, 13), false, {})
+
+const QUARRY_RECT := Rect2i(64, 62, 13, 8)
+const TENTS := Rect2i(89, 44, 15, 10)   # clearing for the co-op tent village
+
+func add_tree(t: Vector2i) -> void:
+	trees.append(t)
+	set_solid(t)
+
+func add_fence(t: Vector2i) -> void:
+	fences.append(t)
+	set_solid(t)
+
+func add_prop(type: String, t: Vector2i, blocks: bool, data: Dictionary) -> void:
+	props.append({"type": type, "tile": t})
+	if blocks:
+		set_solid(t)
+	if not data.is_empty():
+		interact[t] = data
+
+func add_building(r: Rect2i, wall: Color, roof: Color, door: Vector2i, bname: String) -> void:
+	buildings.append({"rect": r, "wall": wall, "roof": roof, "door": door, "name": bname})
+	for y in range(r.position.y, r.end.y):
+		for x in range(r.position.x, r.end.x):
+			set_solid(Vector2i(x, y))
+	if door != store_door_out:
+		interact[door] = {"type": "door", "name": bname}
+
+## Places trees at random in a rectangle, only on open grass.
+func scatter(r: Rect2i, density: float, rng: RandomNumberGenerator) -> void:
+	for y in range(r.position.y, r.end.y):
+		for x in range(r.position.x, r.end.x):
+			var t := Vector2i(x, y)
+			if rng.randf() > density or is_solid(t):
+				continue
+			var ok := true
+			for dy in range(-1, 2):
+				for dx in range(-1, 2):
+					var n := t + Vector2i(dx, dy)
+					if get_g(n) != G.GRASS or (is_solid(n) and not trees.has(n)):
+						ok = false
+			if ok:
+				add_tree(t)
+
+# ------------------------------------------------------------------ drawing
+
+static func hash2(x: int, y: int) -> int:
+	return absi((x * 73856093) ^ (y * 19349663)) % 1000
+
+func ground_color(g: int, x: int, y: int) -> Color:
+	var v := (hash2(x, y) % 7) * 0.006
+	match g:
+		G.GRASS: return Color(0.43 + v, 0.6 + v, 0.29)
+		G.PATH: return Color(0.74 + v, 0.62 + v, 0.44 + v)
+		G.COBBLE: return Color(0.6 + v, 0.57 + v, 0.52 + v)
+		G.WATER: return Color(0.24, 0.48 + v, 0.68 + v)
+		G.BRIDGE: return Color(0.56, 0.39, 0.23)
+		G.YARD: return Color(0.48 + v, 0.6 + v, 0.31)
+		G.PEN: return Color(0.5 + v, 0.6 + v, 0.33)
+		G.FIELD: return Color(0.5, 0.36, 0.22)
+		G.FLOOR: return Color(0.64 + v, 0.47 + v, 0.31)
+		G.WALL: return Color(0.36, 0.26, 0.19)
+		G.QUARRY: return Color(0.6 + v, 0.56 + v, 0.5)
+	return Color(0.06, 0.05, 0.07)
+
+func _draw() -> void:
+	var font := ThemeDB.fallback_font
+	for y in H:
+		for x in W:
+			draw_tile(ground[y * W + x], x, y)
+	for f in fences:
+		draw_fence(Vector2(f) * T)
+	for b in buildings:
+		var r: Rect2i = b["rect"]
+		Art.building(self, Rect2(Vector2(r.position) * T, Vector2(r.size) * T), b["wall"], b["roof"], Vector2(b["door"]) * T, b["name"])
+	var dm := Vector2(store_door_in) * T
+	draw_rect(Rect2(dm.x + 2, dm.y + 4, 28, 24), Color(0.55, 0.25, 0.2))
+	label(font, dm + Vector2(16, 46), "Exit", 13)
+	for p in props:
+		draw_prop(p["type"], Vector2(p["tile"]) * T, font)
+	for c in wild_cows:
+		draw_set_transform(c * T + Vector2(0, 14))
+		Art.animal(self, "cow", int(c.x) % 2 == 0, 0.0)
+		draw_set_transform(Vector2.ZERO)
+	for t in trees:
+		Art.tree(self, Vector2(t) * T, hash2(t.x, t.y))
+
+func draw_tile(g: int, x: int, y: int) -> void:
+	var p := Vector2(x, y) * T
+	var c := ground_color(g, x, y)
+	draw_rect(Rect2(p, Vector2(T, T)), c)
+	var h := hash2(x, y)
+	match g:
+		G.GRASS, G.YARD, G.PEN:
+			if h % 5 == 0:
+				var q := p + Vector2(6 + h % 18, 8 + (h / 7) % 16)
+				draw_line(q, q + Vector2(-2, -5), c.darkened(0.2), 1.5)
+				draw_line(q, q + Vector2(2, -6), c.darkened(0.2), 1.5)
+			if g == G.GRASS and h % 37 == 0:
+				draw_circle(p + Vector2(10 + h % 12, 12 + h % 9), 2.2, [Color(0.95, 0.9, 0.5), Color(0.95, 0.6, 0.7), Color(0.85, 0.85, 1.0)][h % 3])
+		G.PATH, G.QUARRY:
+			if h % 4 == 0:
+				draw_circle(p + Vector2(6 + h % 20, 6 + (h / 5) % 20), 2, c.darkened(0.18))
+			if h % 9 == 0:
+				draw_circle(p + Vector2(4 + (h / 3) % 22, 4 + (h / 11) % 22), 1.5, c.lightened(0.15))
+		G.COBBLE:
+			for i in 4:
+				var sx := p.x + (i % 2) * 16 + ((y % 2) * 8)
+				var sy := p.y + (i / 2) * 16
+				draw_rect(Rect2(sx + 1, sy + 1, 14, 14), c.lightened(0.04 * ((h + i) % 3)))
+				draw_rect(Rect2(sx + 1, sy + 13, 14, 2), c.darkened(0.15))
+		G.WATER:
+			if (x + y) % 3 == 0:
+				draw_line(p + Vector2(6, 12 + h % 10), p + Vector2(18, 12 + h % 10), Color(0.55, 0.75, 0.9, 0.6), 2)
+			if get_g(Vector2i(x, y - 1)) != G.WATER and get_g(Vector2i(x, y - 1)) != G.BRIDGE:
+				draw_rect(Rect2(p, Vector2(T, 4)), Color(0.35, 0.3, 0.2))
+		G.BRIDGE:
+			for i in 4:
+				draw_line(p + Vector2(0, i * 8 + 7), p + Vector2(T, i * 8 + 7), Color(0.4, 0.27, 0.15), 1.5)
+			draw_rect(Rect2(p.x, p.y, 3, T), Color(0.35, 0.22, 0.12))
+		G.FIELD:
+			if x % 2 == 0:
+				draw_rect(Rect2(p.x + 6, p.y + 4, 20, 24), Color(0.5, 0.68, 0.3))
+				draw_circle(p + Vector2(16, 10), 5, Color(0.6, 0.76, 0.35))
+		G.FLOOR:
+			draw_line(p + Vector2(0, T - 1), p + Vector2(T, T - 1), c.darkened(0.15), 1)
+			draw_line(p + Vector2((y % 2) * 16, 0), p + Vector2((y % 2) * 16, T), c.darkened(0.12), 1)
+		G.WALL:
+			draw_rect(Rect2(p.x, p.y + T - 6, T, 6), c.lightened(0.12))
+
+func draw_fence(p: Vector2) -> void:
+	var wood := Color(0.52, 0.36, 0.2)
+	draw_rect(Rect2(p.x, p.y + 11, 32, 4), wood.darkened(0.2))
+	draw_rect(Rect2(p.x, p.y + 20, 32, 4), wood.darkened(0.2))
+	draw_rect(Rect2(p.x + 12, p.y + 4, 8, 26), Art.OUTLINE)
+	draw_rect(Rect2(p.x + 13, p.y + 5, 6, 24), wood)
+	draw_rect(Rect2(p.x + 13, p.y + 5, 6, 3), wood.lightened(0.2))
+
+func label(font: Font, center: Vector2, text: String, size: int) -> void:
+	var wd := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
+	draw_rect(Rect2(center.x - wd / 2 - 4, center.y - size, wd + 8, size + 5), Color(0, 0, 0, 0.45))
+	draw_string(font, Vector2(center.x - wd / 2, center.y), text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color.WHITE)
+
+func draw_prop(type: String, p: Vector2, font: Font) -> void:
+	var O := Art.OUTLINE
+	match type:
+		"pact_stone":
+			Art.shadow(self, p + Vector2(16, 30), 16)
+			draw_rect(Rect2(p.x + 3, p.y - 20, 26, 50), O)
+			draw_rect(Rect2(p.x + 4, p.y - 19, 24, 48), Color(0.55, 0.55, 0.6))
+			draw_rect(Rect2(p.x + 4, p.y - 19, 6, 48), Color(0.62, 0.62, 0.67))
+			for i in 6:
+				var sp := p + Vector2(10 + (i % 2) * 12, -12 + (i / 2) * 13)
+				draw_circle(sp, 3.5, Color(0.85, 0.75, 0.4) if i != 5 else Color(0.45, 0.45, 0.5))
+			label(font, p + Vector2(16, -28), "The Pact Stone", 13)
+		"board":
+			draw_rect(Rect2(p.x + 13, p.y + 20, 6, 12), Color(0.4, 0.27, 0.15))
+			draw_rect(Rect2(p.x, p.y, 32, 24), O)
+			draw_rect(Rect2(p.x + 2, p.y + 2, 28, 20), Color(0.55, 0.37, 0.22))
+			draw_rect(Rect2(p.x + 5, p.y + 5, 10, 12), Color(0.95, 0.92, 0.8))
+			draw_rect(Rect2(p.x + 17, p.y + 6, 10, 9), Color(0.95, 0.92, 0.8))
+			label(font, p + Vector2(16, -6), "Market board", 13)
+		"well":
+			Art.shadow(self, p + Vector2(16, 28), 16)
+			draw_circle(p + Vector2(16, 16), 16, O)
+			draw_circle(p + Vector2(16, 16), 15, Color(0.5, 0.5, 0.53))
+			draw_circle(p + Vector2(16, 16), 9, Color(0.04, 0.04, 0.07))
+			draw_line(p + Vector2(4, 8), p + Vector2(28, 24), Color(0.5, 0.35, 0.2), 5)
+			draw_line(p + Vector2(28, 8), p + Vector2(4, 24), Color(0.5, 0.35, 0.2), 5)
+			label(font, p + Vector2(16, -4), "The old well", 12)
+		"anvil":
+			draw_rect(Rect2(p.x + 4, p.y + 10, 24, 9), O)
+			draw_rect(Rect2(p.x + 5, p.y + 11, 22, 7), Color(0.3, 0.3, 0.33))
+			draw_rect(Rect2(p.x + 11, p.y + 18, 10, 12), Color(0.25, 0.25, 0.28))
+		"forge":
+			draw_rect(Rect2(p.x - 2, p.y - 6, 36, 38), O)
+			draw_rect(Rect2(p.x, p.y - 4, 32, 34), Color(0.5, 0.42, 0.38))
+			draw_rect(Rect2(p.x + 6, p.y + 8, 20, 14), Color(0.98, 0.5, 0.15))
+			draw_rect(Rect2(p.x + 10, p.y + 12, 12, 6), Color(1.0, 0.85, 0.4))
+			label(font, p + Vector2(32, -12), "Forge", 12)
+		"rack":
+			draw_rect(Rect2(p.x + 2, p.y, 4, 32), Color(0.4, 0.27, 0.15))
+			draw_rect(Rect2(p.x + 26, p.y, 4, 32), Color(0.4, 0.27, 0.15))
+			draw_rect(Rect2(p.x + 6, p.y + 4, 20, 20), Color(0.7, 0.5, 0.35))
+			label(font, p + Vector2(16, -4), "Tanning rack", 12)
+		"trough":
+			draw_rect(Rect2(p.x, p.y + 10, 32, 16), O)
+			draw_rect(Rect2(p.x + 1, p.y + 11, 30, 14), Color(0.5, 0.35, 0.2))
+			draw_rect(Rect2(p.x + 3, p.y + 13, 26, 6), Color(0.85, 0.75, 0.4))
+		"wagon":
+			Art.shadow(self, p + Vector2(32, 34), 36)
+			draw_rect(Rect2(p.x - 2, p.y - 18, 68, 42), O)
+			draw_rect(Rect2(p.x, p.y - 16, 64, 30), Color(0.9, 0.86, 0.74))
+			draw_rect(Rect2(p.x, p.y + 14, 64, 10), Color(0.6, 0.38, 0.22))
+			for wx in [12.0, 52.0]:
+				draw_circle(p + Vector2(wx, 28), 8, O)
+				draw_circle(p + Vector2(wx, 28), 6, Color(0.45, 0.3, 0.18))
+			label(font, p + Vector2(32, -24), "Saffi's caravan", 13)
+		"lamp":
+			draw_rect(Rect2(p.x + 14, p.y + 2, 4, 30), O)
+			draw_rect(Rect2(p.x + 9, p.y - 4, 14, 12), O)
+			draw_rect(Rect2(p.x + 11, p.y - 2, 10, 8), Color(1.0, 0.85, 0.45))
+		"barricade", "sign":
+			draw_rect(Rect2(p.x + 14, p.y + 10, 4, 22), Color(0.4, 0.27, 0.15))
+			draw_rect(Rect2(p.x + 1, p.y + 3, 30, 16), O)
+			draw_rect(Rect2(p.x + 2, p.y + 4, 28, 14), Color(0.8, 0.65, 0.4) if type == "sign" else Color(0.85, 0.3, 0.2))
+			if type == "barricade":
+				for i in 3:
+					draw_line(p + Vector2(4 + i * 9, 18), p + Vector2(10 + i * 9, 4), Color(0.95, 0.9, 0.8), 2)
+		"counter":
+			draw_rect(Rect2(p.x, p.y + 2, 32, 28), O)
+			draw_rect(Rect2(p.x, p.y + 4, 32, 24), Color(0.46, 0.31, 0.18))
+			draw_rect(Rect2(p.x, p.y + 4, 32, 7), Color(0.6, 0.42, 0.26))
+		"register":
+			draw_rect(Rect2(p.x + 6, p.y + 16, 20, 12), O)
+			draw_rect(Rect2(p.x + 7, p.y + 17, 18, 10), Color(0.8, 0.68, 0.3))
+		"shelf":
+			draw_rect(Rect2(p.x, p.y - 10, 32, 42), O)
+			draw_rect(Rect2(p.x + 2, p.y - 8, 28, 38), Color(0.44, 0.29, 0.17))
+			draw_rect(Rect2(p.x + 4, p.y + 8, 24, 3), Color(0.3, 0.2, 0.1))
+			draw_rect(Rect2(p.x + 4, p.y + 22, 24, 3), Color(0.3, 0.2, 0.1))
+		"bed", "bed_foot":
+			draw_rect(Rect2(p.x + 1, p.y - (2 if type == "bed" else 0), 30, 34), O)
+			draw_rect(Rect2(p.x + 3, p.y, 26, 32), Color(0.5, 0.3, 0.25))
+			if type == "bed":
+				draw_rect(Rect2(p.x + 6, p.y + 4, 20, 11), Color(0.96, 0.95, 0.9))
+			else:
+				draw_rect(Rect2(p.x + 3, p.y, 26, 26), Color(0.65, 0.28, 0.28))
+				draw_line(p + Vector2(3, 10), p + Vector2(29, 10), Color(0.8, 0.5, 0.4), 2)
+		"bench":
+			draw_rect(Rect2(p.x + 1, p.y + 5, 30, 22), O)
+			draw_rect(Rect2(p.x + 2, p.y + 6, 28, 20), Color(0.62, 0.46, 0.3))
+			draw_rect(Rect2(p.x + 8, p.y + 2, 6, 10), Color(0.9, 0.9, 0.95))
+			draw_rect(Rect2(p.x + 18, p.y + 10, 8, 8), Color(0.75, 0.3, 0.3))
+			label(font, p + Vector2(28, -4), "Sewing bench", 12)
+		"desk":
+			draw_rect(Rect2(p.x + 1, p.y + 7, 30, 20), O)
+			draw_rect(Rect2(p.x + 2, p.y + 8, 28, 18), Color(0.5, 0.35, 0.22))
+			draw_rect(Rect2(p.x + 10, p.y + 10, 12, 8), Color(0.96, 0.93, 0.85))
+		"stove":
+			draw_rect(Rect2(p.x, p.y, 32, 30), O)
+			draw_rect(Rect2(p.x + 1, p.y + 1, 30, 28), Color(0.42, 0.4, 0.4))
+			draw_rect(Rect2(p.x + 6, p.y + 12, 20, 14), Color(0.98, 0.55, 0.2))
+			draw_rect(Rect2(p.x + 10, p.y + 16, 12, 6), Color(1.0, 0.85, 0.45))
+		"rug":
+			draw_rect(Rect2(p.x - 16, p.y, 64, 40), Color(0.6, 0.25, 0.22))
+			draw_rect(Rect2(p.x - 12, p.y + 4, 56, 32), Color(0.75, 0.55, 0.3), false, 2)

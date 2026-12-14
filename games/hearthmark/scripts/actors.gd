@@ -1,0 +1,80 @@
+extends RefCounted
+## ---------------------------------------------------------------------------
+## Actors: things that move and are drawn on their own: people and animals.
+## Use as  const Actors = preload("res://scripts/actors.gd")  then
+## Actors.Person.new(), Actors.Customer.new(), Actors.Animal.new().
+## ---------------------------------------------------------------------------
+
+const Art = preload("res://scripts/art.gd")
+
+## The player, a villager or a customer. Position = the feet.
+class Person extends Node2D:
+	var look := {"body": Color(0.25, 0.4, 0.65), "hat": Color(0.5, 0.35, 0.2), "hair": Color(0.35, 0.22, 0.12), "sprite": ""}
+	var facing := Vector2i(0, 1)
+	var moving := false
+	var walk := 0.0
+	var title := ""
+	var bubble := false   # "!" over villagers you haven't talked to today
+
+	func _process(delta: float) -> void:
+		walk += delta * (11.0 if moving else 0.0)
+		queue_redraw()
+
+	func _draw() -> void:
+		Art.person(self, look, facing, walk, moving)
+		if title != "":
+			Art.name_tag(self, title, -58)
+		if bubble:
+			draw_circle(Vector2(0, -76), 8, Art.OUTLINE)
+			draw_circle(Vector2(0, -76), 7, Color(1, 0.95, 0.75))
+			draw_string(ThemeDB.fallback_font, Vector2(-2.5, -71), "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.5, 0.2, 0.1))
+
+## A shopper who walks to a shelf, decides, and leaves.
+class Customer extends Person:
+	var target := Vector2.ZERO
+	var phase := 0      # 0 walking to the shelf, 1 browsing, 2 leaving
+	var shelf := 0
+	var wait := 0.0
+
+## One of your animals, wandering in the pen. `data` is its entry in the save.
+class Animal extends Node2D:
+	const T := 32
+	var data: Dictionary
+	var pen: Rect2
+	var target := Vector2.ZERO
+	var pause := 0.0
+	var walk := 0.0
+	var left := false
+	var moving := false
+
+	func _ready() -> void:
+		target = position
+
+	func _process(delta: float) -> void:
+		if pause > 0:
+			pause -= delta
+			moving = false
+		else:
+			var to := target - position
+			if to.length() < 2:
+				pause = randf_range(1.5, 5.0)
+				target = Vector2(randf_range(pen.position.x, pen.end.x), randf_range(pen.position.y, pen.end.y)) * T
+			else:
+				moving = true
+				left = to.x < 0
+				position += to.normalized() * 22.0 * delta
+		walk += delta * (8.0 if moving else 0.0)
+		queue_redraw()
+
+	func _draw() -> void:
+		Art.animal(self, data["kind"], left, walk)
+		Art.name_tag(self, data["name"], -38)
+		var ready: Array = data["ready"]
+		if ready.size() > 0:
+			draw_circle(Vector2(0, -58), 13, Art.OUTLINE)
+			draw_circle(Vector2(0, -58), 12, Color(1, 0.97, 0.85))
+			draw_set_transform(Vector2(0, -58), 0, Vector2(0.6, 0.6))
+			Art.icon(self, ready[0], Vector2.ZERO)
+			draw_set_transform(Vector2.ZERO)
+		elif not data["petted"]:
+			draw_circle(Vector2(0, -52), 6, Color(1, 0.6, 0.65, 0.85))

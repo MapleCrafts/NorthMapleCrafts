@@ -1,0 +1,272 @@
+extends RefCounted
+## ---------------------------------------------------------------------------
+## Art: every piece of placeholder art, drawn with code.
+##
+## THE DROP-IN FOLDER: save a PNG into res://art/ with the name a function
+## asks for (for example "art/npc_maren.png", "art/item_shirt.png",
+## "art/tree.png", "art/cow.png") and it is drawn instead of the placeholder.
+## Sizes the game expects:
+##   characters  32 x 48, feet at the bottom centre
+##   item icons  16 x 16 (drawn at 2x)
+##   trees       32 x 64, trunk at the bottom centre
+##   animals     48 x 32
+##   tiles       32 x 32
+## ---------------------------------------------------------------------------
+
+const Data = preload("res://scripts/data.gd")
+
+const OUTLINE := Color(0.13, 0.09, 0.08)
+const SKIN := Color(0.96, 0.8, 0.64)
+
+static var _tex_cache := {}
+
+## Returns the drop-in texture res://art/<name>.png, or null if there isn't one.
+static func tex(name: String) -> Texture2D:
+	if _tex_cache.has(name):
+		return _tex_cache[name]
+	var path := "res://art/%s.png" % name
+	var t: Texture2D = load(path) if ResourceLoader.exists(path) else null
+	_tex_cache[name] = t
+	return t
+
+static func shadow(ci: CanvasItem, at: Vector2, w: float) -> void:
+	ci.draw_set_transform(at, 0, Vector2(1, 0.38))
+	ci.draw_circle(Vector2.ZERO, w, Color(0, 0, 0, 0.22))
+	ci.draw_set_transform(Vector2.ZERO, 0, Vector2.ONE)
+
+# ------------------------------------------------------------------ people
+
+## Draws a villager or the player with their feet at (0, 0).
+## look: {body, hat, hair, sprite}. walk: animation phase in radians.
+static func person(ci: CanvasItem, look: Dictionary, facing: Vector2i, walk: float, moving: bool) -> void:
+	shadow(ci, Vector2(0, 0), 11)
+	var t := tex(look.get("sprite", ""))
+	if t:
+		ci.draw_texture(t, Vector2(-t.get_width() / 2.0, -t.get_height()))
+		return
+	var body: Color = look["body"]
+	var hat: Color = look["hat"]
+	var hair: Color = look["hair"]
+	var pants := body.darkened(0.55)
+	var swing := sin(walk) * 3.0 if moving else 0.0
+	var bob := absf(sin(walk)) * -1.5 if moving else 0.0
+	# legs and boots
+	ci.draw_rect(Rect2(-6, -12 + bob, 5, 10 + swing * 0.5), pants)
+	ci.draw_rect(Rect2(1, -12 + bob, 5, 10 - swing * 0.5), pants)
+	ci.draw_rect(Rect2(-7, -3 + swing * 0.5, 6, 3), OUTLINE)
+	ci.draw_rect(Rect2(1, -3 - swing * 0.5, 6, 3), OUTLINE)
+	# torso with outline and belt
+	ci.draw_rect(Rect2(-9, -27 + bob, 18, 17), OUTLINE)
+	ci.draw_rect(Rect2(-8, -26 + bob, 16, 15), body)
+	ci.draw_rect(Rect2(-8, -26 + bob, 16, 3), body.lightened(0.18))
+	ci.draw_rect(Rect2(-8, -14 + bob, 16, 2), Color(0.3, 0.2, 0.12))
+	# arms
+	if facing.x == 0:
+		ci.draw_rect(Rect2(-12, -25 + bob - swing, 4, 12), body.darkened(0.15))
+		ci.draw_rect(Rect2(8, -25 + bob + swing, 4, 12), body.darkened(0.15))
+		ci.draw_rect(Rect2(-12, -14 + bob - swing, 4, 3), SKIN)
+		ci.draw_rect(Rect2(8, -14 + bob + swing, 4, 3), SKIN)
+	else:
+		ci.draw_rect(Rect2(-2 + swing, -25 + bob, 4, 12), body.darkened(0.2))
+		ci.draw_rect(Rect2(-2 + swing, -14 + bob, 4, 3), SKIN)
+	# head
+	var hy := -35 + bob
+	ci.draw_circle(Vector2(0, hy), 9, OUTLINE)
+	ci.draw_circle(Vector2(0, hy), 8, SKIN)
+	if facing.y < 0:
+		ci.draw_circle(Vector2(0, hy), 8, hair)
+	else:
+		ci.draw_rect(Rect2(-8, hy - 7, 16, 4), hair)
+		if facing.x != 0:
+			ci.draw_rect(Rect2(-8 * facing.x - (0 if facing.x > 0 else 0), hy - 6, 4, 9), hair)
+		var ex := facing.x * 3
+		ci.draw_rect(Rect2(-4 + ex, hy - 1, 2, 3), OUTLINE)
+		ci.draw_rect(Rect2(2 + ex, hy - 1, 2, 3), OUTLINE)
+		ci.draw_rect(Rect2(-5 + ex, hy + 3, 2, 1), Color(0.95, 0.6, 0.55, 0.6))
+		ci.draw_rect(Rect2(3 + ex, hy + 3, 2, 1), Color(0.95, 0.6, 0.55, 0.6))
+	# hat
+	ci.draw_rect(Rect2(-12, hy - 8, 24, 4), OUTLINE)
+	ci.draw_rect(Rect2(-11, hy - 8, 22, 3), hat)
+	ci.draw_rect(Rect2(-7, hy - 15, 14, 8), OUTLINE)
+	ci.draw_rect(Rect2(-6, hy - 14, 12, 7), hat)
+	ci.draw_rect(Rect2(-6, hy - 9, 12, 2), hat.darkened(0.35))
+
+static func name_tag(ci: CanvasItem, text: String, y: float) -> void:
+	var f := ThemeDB.fallback_font
+	var w := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+	ci.draw_rect(Rect2(-w / 2 - 4, y - 11, w + 8, 15), Color(0, 0, 0, 0.45))
+	ci.draw_string(f, Vector2(-w / 2, y), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color.WHITE)
+
+# ------------------------------------------------------------------ animals
+
+static func animal(ci: CanvasItem, kind: String, left: bool, walk: float) -> void:
+	shadow(ci, Vector2(0, 0), 16)
+	var t := tex(kind)
+	if t:
+		if left:
+			ci.draw_texture_rect(t, Rect2(24, -32, -48, 32), false)
+		else:
+			ci.draw_texture_rect(t, Rect2(-24, -32, 48, 32), false)
+		return
+	var d := -1.0 if left else 1.0
+	var leg := sin(walk) * 2.0
+	if kind == "cow":
+		for lx in [-11.0, -5.0, 6.0, 12.0]:
+			ci.draw_rect(Rect2(lx - 2, -9 + (leg if lx < 0 else -leg), 4, 9), Color(0.3, 0.25, 0.2))
+		ci.draw_rect(Rect2(-17, -26, 34, 18), OUTLINE)
+		ci.draw_rect(Rect2(-16, -25, 32, 16), Color(0.96, 0.94, 0.9))
+		ci.draw_rect(Rect2(-8, -25, 10, 8), Color(0.22, 0.16, 0.13))
+		ci.draw_rect(Rect2(4, -17, 7, 6), Color(0.22, 0.16, 0.13))
+		ci.draw_rect(Rect2(d * 14 - 6, -31, 13, 13), OUTLINE)
+		ci.draw_rect(Rect2(d * 14 - 5, -30, 11, 11), Color(0.94, 0.9, 0.86))
+		ci.draw_rect(Rect2(d * 14 - 5, -23, 11, 4), Color(0.95, 0.7, 0.68))
+		ci.draw_rect(Rect2(d * 14 - 6, -33, 3, 3), Color(0.85, 0.8, 0.65))
+		ci.draw_rect(Rect2(d * 14 + 4, -33, 3, 3), Color(0.85, 0.8, 0.65))
+	else:
+		for lx in [-8.0, -3.0, 4.0, 9.0]:
+			ci.draw_rect(Rect2(lx - 1.5, -8 + (leg if lx < 0 else -leg), 3, 8), Color(0.2, 0.18, 0.16))
+		ci.draw_circle(Vector2(0, -16), 13, OUTLINE)
+		for c in [Vector2(-7, -17), Vector2(0, -21), Vector2(7, -17), Vector2(0, -12), Vector2(-5, -11), Vector2(6, -11)]:
+			ci.draw_circle(c, 6.5, Color(0.95, 0.93, 0.88))
+		ci.draw_rect(Rect2(d * 12 - 5, -24, 10, 10), OUTLINE)
+		ci.draw_rect(Rect2(d * 12 - 4, -23, 8, 8), Color(0.25, 0.22, 0.2))
+
+# ------------------------------------------------------------------ nature
+
+static func tree(ci: CanvasItem, p: Vector2, variant: int) -> void:
+	var t := tex("tree")
+	if t:
+		ci.draw_texture(t, p + Vector2(0, 32 - t.get_height()))
+		return
+	var c := p + Vector2(16, 0)
+	shadow(ci, c + Vector2(4, 30), 16)
+	ci.draw_rect(Rect2(c.x - 4, c.y + 8, 8, 24), Color(0.36, 0.24, 0.14))
+	ci.draw_rect(Rect2(c.x - 4, c.y + 8, 3, 24), Color(0.44, 0.3, 0.18))
+	var dark := Color(0.16, 0.34, 0.18) if variant % 3 else Color(0.2, 0.36, 0.16)
+	var mid := dark.lightened(0.18)
+	var light := dark.lightened(0.38)
+	ci.draw_circle(c + Vector2(0, -2), 19, dark)
+	ci.draw_circle(c + Vector2(-9, 4), 12, dark)
+	ci.draw_circle(c + Vector2(9, 4), 12, dark)
+	ci.draw_circle(c + Vector2(-2, -6), 15, mid)
+	ci.draw_circle(c + Vector2(-6, -11), 7, light)
+	if variant % 4 == 0:
+		for a in [Vector2(-8, 0), Vector2(6, -8), Vector2(9, 5)]:
+			ci.draw_circle(c + a, 2.2, Color(0.85, 0.25, 0.2))
+
+static func rock(ci: CanvasItem, p: Vector2, kind: String) -> void:
+	var c := p + Vector2(16, 20)
+	shadow(ci, c + Vector2(0, 8), 13)
+	ci.draw_circle(c, 13, OUTLINE)
+	ci.draw_circle(c, 12, Color(0.52, 0.5, 0.48))
+	ci.draw_circle(c + Vector2(-3, -4), 7, Color(0.62, 0.6, 0.58))
+	var fleck := Color(0.78, 0.5, 0.35) if kind == "ore" else Color(0.1, 0.1, 0.12)
+	for f in [Vector2(4, 2), Vector2(-5, 4), Vector2(1, -5)]:
+		ci.draw_rect(Rect2(c + f, Vector2(3, 3)), fleck)
+
+# ------------------------------------------------------------------ items
+
+## Draws an item icon centred on c, about 28 px across.
+static func icon(ci: CanvasItem, id: String, c: Vector2) -> void:
+	var t := tex("item_" + id)
+	if t:
+		ci.draw_texture_rect(t, Rect2(c - Vector2(16, 16), Vector2(32, 32)), false)
+		return
+	var it: Dictionary = Data.ITEMS[id]
+	var col: Color = it["color"]
+	match it["kind"]:
+		"tool":
+			ci.draw_line(c + Vector2(-10, 12), c + Vector2(8, -8), Color(0.5, 0.35, 0.2), 4)
+			match id:
+				"hoe": ci.draw_rect(Rect2(c + Vector2(2, -14), Vector2(12, 6)), Color(0.62, 0.62, 0.66))
+				"pickaxe": ci.draw_line(c + Vector2(-2, -14), c + Vector2(16, -2), Color(0.62, 0.62, 0.66), 4)
+				_: ci.draw_rect(Rect2(c + Vector2(-12, -6), Vector2(18, 14)), col)
+		"seed":
+			ci.draw_rect(Rect2(c + Vector2(-10, -12), Vector2(20, 24)), Color(0.75, 0.6, 0.4))
+			ci.draw_rect(Rect2(c + Vector2(-10, -12), Vector2(20, 5)), Color(0.6, 0.45, 0.3))
+			ci.draw_circle(c + Vector2(0, 3), 5, col)
+		"food":
+			ci.draw_circle(c + Vector2(0, 4), 13, Color(0.85, 0.82, 0.78))
+			ci.draw_circle(c, 10, col)
+			ci.draw_circle(c + Vector2(-3, -3), 3.5, col.lightened(0.35))
+		_:
+			match id:
+				"milk":
+					ci.draw_rect(Rect2(c + Vector2(-8, -12), Vector2(16, 24)), OUTLINE)
+					ci.draw_rect(Rect2(c + Vector2(-7, -11), Vector2(14, 22)), col)
+					ci.draw_rect(Rect2(c + Vector2(-7, -11), Vector2(14, 5)), Color(0.55, 0.4, 0.3))
+				"wool", "cotton":
+					for o in [Vector2(-5, 2), Vector2(5, 2), Vector2(0, -5)]:
+						ci.draw_circle(c + o, 8, col.darkened(0.1))
+						ci.draw_circle(c + o + Vector2(-1, -1), 6, col)
+				"potato", "iron_ore", "coal":
+					ci.draw_circle(c, 11, OUTLINE)
+					ci.draw_circle(c, 10, col)
+					ci.draw_circle(c + Vector2(-3, -3), 3, col.lightened(0.25))
+				"iron_bar":
+					ci.draw_rect(Rect2(c + Vector2(-13, -6), Vector2(26, 12)), OUTLINE)
+					ci.draw_rect(Rect2(c + Vector2(-12, -5), Vector2(24, 10)), col)
+					ci.draw_rect(Rect2(c + Vector2(-12, -5), Vector2(24, 3)), col.lightened(0.3))
+				"wheat":
+					for i in 3:
+						ci.draw_line(c + Vector2(-6 + i * 6, 12), c + Vector2(-6 + i * 6, -6), Color(0.7, 0.6, 0.25), 2)
+						ci.draw_circle(c + Vector2(-6 + i * 6, -8), 4, col)
+				_:
+					ci.draw_rect(Rect2(c + Vector2(-13, -13), Vector2(26, 26)), OUTLINE)
+					ci.draw_rect(Rect2(c + Vector2(-12, -12), Vector2(24, 24)), col)
+					ci.draw_rect(Rect2(c + Vector2(-12, -12), Vector2(24, 5)), col.lightened(0.25))
+
+# ------------------------------------------------------------------ buildings
+
+## Draws a building footprint (pixels). The roof covers the top 55%.
+static func building(ci: CanvasItem, px: Rect2, wall: Color, roof: Color, door: Vector2, label: String) -> void:
+	var f := ThemeDB.fallback_font
+	var roof_h := px.size.y * 0.55
+	ci.draw_rect(Rect2(px.position + Vector2(8, 10), px.size), Color(0, 0, 0, 0.2))
+	# wall planks
+	ci.draw_rect(px, OUTLINE)
+	var inner := px.grow(-2)
+	ci.draw_rect(inner, wall)
+	var y := inner.position.y + roof_h
+	while y < inner.end.y:
+		ci.draw_line(Vector2(inner.position.x, y), Vector2(inner.end.x, y), wall.darkened(0.12), 1)
+		y += 8
+	# roof with shingle rows and an eave shadow
+	ci.draw_rect(Rect2(px.position.x - 4, px.position.y, px.size.x + 8, roof_h + 2), OUTLINE)
+	ci.draw_rect(Rect2(px.position.x - 3, px.position.y + 1, px.size.x + 6, roof_h), roof)
+	var row := 0
+	var ry := px.position.y + 8
+	while ry < px.position.y + roof_h:
+		ci.draw_line(Vector2(px.position.x - 3, ry), Vector2(px.end.x + 3, ry), roof.darkened(0.22), 2)
+		var off := 8 if row % 2 else 0
+		var sx := px.position.x + off
+		while sx < px.end.x:
+			ci.draw_line(Vector2(sx, ry - 8), Vector2(sx, ry), roof.darkened(0.15), 1)
+			sx += 16
+		ry += 8
+		row += 1
+	ci.draw_rect(Rect2(px.position.x - 3, px.position.y + 1, px.size.x + 6, 3), roof.lightened(0.2))
+	ci.draw_rect(Rect2(px.position.x, px.position.y + roof_h, px.size.x, 5), Color(0, 0, 0, 0.25))
+	# chimney
+	ci.draw_rect(Rect2(px.end.x - 40, px.position.y - 14, 14, 22), OUTLINE)
+	ci.draw_rect(Rect2(px.end.x - 39, px.position.y - 13, 12, 20), Color(0.55, 0.35, 0.28))
+	# windows
+	var wy := px.position.y + roof_h + 14
+	if wy + 22 < door.y + 4:
+		for wx in [px.position.x + 16, px.end.x - 44]:
+			ci.draw_rect(Rect2(wx - 2, wy - 2, 30, 24), OUTLINE)
+			ci.draw_rect(Rect2(wx, wy, 26, 20), Color(0.98, 0.86, 0.5))
+			ci.draw_line(Vector2(wx + 13, wy), Vector2(wx + 13, wy + 20), OUTLINE, 2)
+			ci.draw_line(Vector2(wx, wy + 10), Vector2(wx + 26, wy + 10), OUTLINE, 2)
+			ci.draw_rect(Rect2(wx - 3, wy + 20, 32, 4), wall.darkened(0.3))
+	# door
+	ci.draw_rect(Rect2(door.x + 2, door.y - 4, 28, 36), OUTLINE)
+	ci.draw_rect(Rect2(door.x + 4, door.y - 2, 24, 34), Color(0.38, 0.22, 0.12))
+	ci.draw_line(Vector2(door.x + 16, door.y - 2), Vector2(door.x + 16, door.y + 32), Color(0.28, 0.16, 0.08), 2)
+	ci.draw_circle(Vector2(door.x + 22, door.y + 16), 2, Color(0.9, 0.75, 0.35))
+	# sign plank
+	var w := f.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x + 16
+	var sp := Vector2(px.position.x + px.size.x / 2 - w / 2, px.position.y + roof_h - 26)
+	ci.draw_rect(Rect2(sp - Vector2(2, 2), Vector2(w + 4, 24)), OUTLINE)
+	ci.draw_rect(Rect2(sp, Vector2(w, 20)), Color(0.78, 0.62, 0.4))
+	ci.draw_string(f, sp + Vector2(8, 15), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.2, 0.12, 0.08))

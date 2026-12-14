@@ -1,0 +1,424 @@
+extends RefCounted
+## ---------------------------------------------------------------------------
+## Actions: everything a player can DO that changes the saved game.
+##
+## Only the host runs these. In single-player the host is you. In co-op a
+## partner's button press is sent to the host (see net.gd), the host runs the
+## action here, and the new state is sent back to everyone. That is why every
+## action takes `pid` (the player's name) and plain arguments instead of
+## reading the local player directly.
+##
+## To add a new action: write a function below, then add a line to perform().
+## ---------------------------------------------------------------------------
+
+const Data = preload("res://scripts/data.gd")
+const GameState = preload("res://scripts/game_state.gd")
+
+var gs     # GameState
+var world  # world.gd
+
+func _init(game_state, world_node) -> void:
+	gs = game_state
+	world = world_node
+
+func toast(msg: String, pid: String = "") -> void:
+	gs.toast.call(msg, pid)
+
+## The one entry point. Returns true if the action was recognised.
+func perform(pid: String, action: String, a: Dictionary) -> bool:
+	if not gs.s["players"].has(pid):
+		return false
+	match action:
+		"use": use_item(pid, int(a["slot"]), a["tile"], a["dir"])
+		"harvest": harvest(pid, a["tile"])
+		"feed": fill_trough(pid)
+		"tend": tend_animal(pid, int(a["index"]))
+		"talk": talk(pid, a["npc"])
+		"buy": buy(pid, a["npc"], a["item"], int(a["n"]))
+		"sell": sell(pid, a["npc"], a["item"], int(a["n"]))
+		"buy_tool": buy_tool(pid, a["tool"])
+		"buy_upgrade": buy_upgrade(pid, a["tool"])
+		"forge_tool": forge_tool(pid, a["tool"])
+		"buy_animal": buy_animal(pid, a["npc"], a["kind"])
+		"craft": craft(pid, a["station"], a["recipe"])
+		"collect": collect(pid, a["station"])
+		"stock": stock(int(a["shelf"]), a["item"])
+		"price": gs.s["shelves"][int(a["shelf"])]["tier"] = int(a["tier"])
+		"unstock": unstock(int(a["shelf"]))
+		"learn": learn(pid, a["perk"])
+		"sleep": sleep(pid, true)
+		"wake": sleep(pid, false)
+		_: return false
+	return true
+
+# ============================================================ tools and items
+
+## Uses the item in hotbar `slot` on map tile `t`, facing `dir`.
+func use_item(pid: String, slot: int, t: Vector2i, dir: Vector2i) -> void:
+	var it = gs.s["inv"][slot]
+	if it == null:
+		return
+	var id: String = it["id"]
+	var kind: String = Data.ITEMS[id]["kind"]
+	if kind == "food":
+		gs.eat(id, pid)
+	elif id == "hoe":
+		till(pid, t, dir)
+	elif id == "can":
+		water(pid, t, dir)
+	elif id == "pickaxe":
+		mine(pid, t)
+	elif kind == "seed":
+		plant(pid, id, t)
+	elif id == "wheat" and is_trough(t):
+		fill_trough(pid)
+	else:
+		toast("Put goods on your store shelves to sell them.", pid)
+
+## Farm work costs a little more grit if farming isn't your trade.
+func farm_cost(base: int, pid: String) -> int:
+	var c: int = gs.grit_cost(base, "farmer", pid)
+	if gs.has_perk("strong_back"):
+		c -= 1
+	return maxi(1, c)
+
+func till(pid: String, t: Vector2i, dir: Vector2i) -> void:
+	var reach := 3 if int(gs.s["tools"]["hoe"]) > 1 else 1
+	var n := 0
+	for i in reach:
+		var tt: Vector2i = t + dir * i
+		var k := GameState.key(tt)
+		if world.is_tillable(tt) and not gs.s["tilled"].has(k):
+			gs.s["tilled"][k] = {"w": gs.s["rain"], "crop": "", "age": 0}
+			n += 1
+	if n == 0:
+		toast("You can only till the soil in your yard behind the store.", pid)
+		return
+	gs.burn(pid, farm_cost(3, pid) * n)
+	gs.gain_xp("farmer", 2 * n)
+
+func water(pid: String, t: Vector2i, dir: Vector2i) -> void:
+	var reach := 3 if int(gs.s["tools"]["can"]) > 1 else 1
+	var n := 0
+	for i in reach:
+		var k := GameState.key(t + dir * i)
+		if gs.s["tilled"].has(k) and not gs.s["tilled"][k]["w"]:
+			gs.s["tilled"][k]["w"] = true
+			n += 1
+	if n > 0:
+		gs.burn(pid, farm_cost(2, pid))
+		gs.gain_xp("farmer", n)
+
+func plant(pid: String, seed: String, t: Vector2i) -> void:
+	var k := GameState.key(t)
+	if not gs.s["tilled"].has(k):
+		toast("Till the soil first with a hoe.", pid)
+		return
+	if gs.s["tilled"][k]["crop"] != "":
+		return
+	gs.s["tilled"][k]["crop"] = Data.ITEMS[seed]["crop"]
+	gs.s["tilled"][k]["age"] = 0
+	gs.remove_item(seed, 1)
+	gs.burn(pid, 1)
+	gs.gain_xp("farmer", 1)
+
+func harvest(pid: String, t: Vector2i) -> void:
+	var k := GameState.key(t)
+	if not gs.s["tilled"].has(k):
+		return
+	var c: Dictionary = gs.s["tilled"][k]
+	var crop: String = c["crop"]
+	if crop == "" or int(c["age"]) < gs.crop_days(crop):
+		return
+	var info: Dictionary = Data.CROPS[crop]
+	var n: int = gs.rng.randi_range(info["amount"][0], info["amount"][1])
+	if gs.has_perk("bumper_crop") and gs.rng.randf() < 0.25:
+		n *= 2
+	if not gs.add_item(info["yield"], n):
+		return
+	c["crop"] = ""
+	c["age"] = 0
+	gs.burn(pid, 1)
+	gs.gain_xp("farmer", 10)
+	toast("Harvested %d %s." % [n, Data.ITEMS[info["yield"]]["name"]], pid)
+
+## Breaks a quarry rock with the pickaxe. Smiths swing it best.
+func mine(pid: String, t: Vector2i) -> void:
+	var k := GameState.key(t)
+	if not gs.s["rocks"].has(k):
+		toast("Rocks worth mining are in the Old Quarry, south across the river.", pid)
+		return
+	var kind: String = gs.s["rocks"][k]
+	gs.s["rocks"].erase(k)
+	var id := "coal" if kind == "coal" else "iron_ore"
+	var n := 1
+	if int(gs.s["tools"]["pickaxe"]) > 1 and gs.rng.randf() < 0.5:
+		n += 1
+	if gs.has_perk("strong_swing"):
+		n += 1
+	gs.add_item(id, n)
+	gs.burn(pid, gs.grit_cost(4, "smith", pid))
+	gs.gain_xp("smith", 6)
+	toast("You broke the rock: %d %s." % [n, Data.ITEMS[id]["name"]], pid)
+
+# ============================================================ animals
+
+func is_trough(t: Vector2i) -> bool:
+	return world.interact.has(t) and world.interact[t]["type"] == "trough"
+
+## Moves wheat from the pack into the feed trough (up to 20 waiting).
+func fill_trough(pid: String) -> void:
+	var room: int = 20 - int(gs.s["trough"])
+	var n := mini(gs.count("wheat"), room)
+	if n <= 0:
+		toast("You need wheat to fill the trough." if room > 0 else "The trough is full.", pid)
+		return
+	gs.remove_item("wheat", n)
+	gs.s["trough"] = int(gs.s["trough"]) + n
+	gs.burn(pid, 1)
+	gs.gain_xp("rancher", 2)
+	toast("You put %d wheat in the trough. Each animal eats one a night." % n, pid)
+
+## Pets an animal and collects anything it has made.
+func tend_animal(pid: String, i: int) -> void:
+	if i < 0 or i >= gs.s["animals"].size():
+		return
+	var a: Dictionary = gs.s["animals"][i]
+	var got := []
+	var ready: Array = a["ready"]
+	while ready.size() > 0:
+		var id: String = ready[0]
+		if not gs.add_item(id, 1):
+			break
+		ready.pop_front()
+		got.append(Data.ITEMS[id]["name"])
+		gs.gain_xp("rancher", 4)
+	if not a["petted"]:
+		a["petted"] = true
+		a["mood"] = mini(100, int(a["mood"]) + 3)
+		gs.burn(pid, 1)
+		gs.gain_xp("rancher", 3)
+	var mood := "happy" if int(a["mood"]) > 70 else ("content" if int(a["mood"]) > 40 else "unsettled")
+	if got.is_empty():
+		toast("You pet %s. They seem %s." % [a["name"], mood], pid)
+	else:
+		toast("From %s: %s." % [a["name"], ", ".join(got)], pid)
+
+func buy_animal(pid: String, npc: String, kind: String) -> void:
+	var price := animal_price(npc, kind)
+	if gs.s["animals"].size() >= Data.MAX_ANIMALS:
+		toast("Your pen is full.", pid)
+		return
+	if int(gs.s["coins"]) < price:
+		return
+	gs.s["coins"] = int(gs.s["coins"]) - price
+	gs.add_animal(kind)
+	gs.help_villager(npc, 8)
+	toast("%s is yours. They're waiting in the pen behind the store." % gs.s["animals"][-1]["name"], pid)
+
+func animal_price(npc: String, kind: String) -> int:
+	var p: int = Data.ANIMALS[kind]["price"]
+	return int(p * Data.ROAD_MARKUP) if npc == "saffi" else p
+
+# ============================================================ crafting stations
+
+func craft(pid: String, station: String, recipe_id: String) -> void:
+	for r in Data.RECIPES:
+		if r["id"] == recipe_id and r["station"] == station:
+			for m in r["needs"]:
+				if gs.count(m) < int(r["needs"][m]):
+					return
+			if gs.start_job(station, r, pid):
+				var mins: int = gs.s["stations"][station]["left"]
+				toast("You started a %s. Ready in %s." % [Data.ITEMS[recipe_id]["name"], minutes_text(mins)], pid)
+			return
+
+func collect(pid: String, station: String) -> void:
+	var done: Array = gs.s["stations"][station]["done"]
+	var got := {}
+	while done.size() > 0:
+		if not gs.add_item(done[0], 1):
+			break
+		got[done[0]] = int(got.get(done[0], 0)) + 1
+		done.pop_front()
+	for id in got:
+		toast("Collected %d %s." % [got[id], Data.ITEMS[id]["name"]], pid)
+
+static func minutes_text(m: int) -> String:
+	return "%dh %02dm" % [m / 60, m % 60] if m >= 60 else "%d min" % m
+
+# ============================================================ villagers
+
+## The first chat with a villager each day raises your friendship.
+func talk(pid: String, npc: String) -> void:
+	if gs.s["talked"].has(npc):
+		return
+	gs.s["talked"][npc] = true
+	gs.s["friend"][npc] = mini(250, int(gs.s["friend"][npc]) + 15)
+
+func buy(pid: String, npc: String, item: String, n: int) -> void:
+	var price := -1
+	for pair in Data.NPCS[npc]["sells"]:
+		if pair[0] == item:
+			price = gs.villager_price(item, pair[1])
+	if price < 0 or int(gs.s["coins"]) < price * n:
+		return
+	if not gs.add_item(item, n):
+		return
+	gs.s["coins"] = int(gs.s["coins"]) - price * n
+	gs.help_villager(npc, 2 * n)
+	if not gs.s["bought_from"].has(npc):
+		gs.s["bought_from"][npc] = true
+		gs.s["friend"][npc] = mini(250, int(gs.s["friend"][npc]) + 5)
+
+## What a villager pays for an item, or -1 if they don't want it.
+func offer(npc: String, item: String) -> int:
+	var buys = Data.NPCS[npc]["buys"]
+	if typeof(buys) == TYPE_STRING:
+		var it: Dictionary = Data.ITEMS[item]
+		return int(gs.market_price(item) * 0.6) if it.has("base") and it["kind"] != "tool" else -1
+	for pair in buys:
+		if pair[0] == item:
+			return int(round(pair[1] * float(gs.s["market"][item])))
+	return -1
+
+func sell(pid: String, npc: String, item: String, n: int) -> void:
+	var price := offer(npc, item)
+	n = mini(n, gs.count(item))
+	if price < 0 or n <= 0:
+		return
+	gs.remove_item(item, n)
+	gs.add_coins(price * n)
+	if npc != "saffi":
+		gs.help_villager(npc, n)
+	toast("Sold %d %s for %d coins." % [n, Data.ITEMS[item]["name"], price * n], pid)
+
+func buy_tool(pid: String, tool: String) -> void:
+	var price: int = Data.BASIC_TOOLS[tool]
+	if int(gs.s["tools"][tool]) > 0 or int(gs.s["coins"]) < price:
+		return
+	if not gs.add_item(tool, 1):
+		return
+	gs.s["coins"] = int(gs.s["coins"]) - price
+	gs.s["tools"][tool] = 1
+	gs.help_villager("greta", 5)
+	toast("Greta sells you a %s." % Data.ITEMS[tool]["name"], pid)
+
+func upgrade_info(tool: String) -> Dictionary:
+	for u in Data.UPGRADES:
+		if u["tool"] == tool:
+			return u
+	return {}
+
+func buy_upgrade(pid: String, tool: String) -> void:
+	var u := upgrade_info(tool)
+	if u.is_empty() or int(gs.s["tools"][tool]) != 1 or int(gs.s["coins"]) < int(u["price"]):
+		return
+	gs.s["coins"] = int(gs.s["coins"]) - int(u["price"])
+	gs.s["tools"][tool] = int(u["level"])
+	gs.help_villager("greta", 10)
+	toast("Greta hands you the %s." % u["name"], pid)
+
+## At the forge: make a basic tool from 1 iron bar, or upgrade one with 3.
+func forge_tool(pid: String, tool: String) -> void:
+	var lvl: int = gs.s["tools"][tool]
+	var bars := 1 if lvl == 0 else int(upgrade_info(tool)["bars"])
+	if lvl >= 2 or gs.count("iron_bar") < bars:
+		return
+	if lvl == 0 and not gs.add_item(tool, 1):
+		return
+	gs.remove_item("iron_bar", bars)
+	gs.s["tools"][tool] = lvl + 1
+	gs.burn(pid, gs.grit_cost(8, "smith", pid))
+	gs.gain_xp("smith", 30)
+	toast("You forged %s." % ("a " + Data.ITEMS[tool]["name"] if lvl == 0 else "the " + upgrade_info(tool)["name"]), pid)
+
+# ============================================================ store shelves
+
+func stock(i: int, id: String) -> void:
+	var sh: Dictionary = gs.s["shelves"][i]
+	if sh["id"] != "" and sh["id"] != id:
+		return
+	var n: int = gs.count(id)
+	if n <= 0:
+		return
+	gs.remove_item(id, n)
+	sh["id"] = id
+	sh["n"] = int(sh["n"]) + n
+
+func unstock(i: int) -> void:
+	var sh: Dictionary = gs.s["shelves"][i]
+	if sh["id"] != "" and gs.add_item(sh["id"], int(sh["n"])):
+		sh["id"] = ""
+		sh["n"] = 0
+
+## A customer at shelf i decides whether the price is fair. Returns true on a sale.
+func customer_decides(i: int, someone_inside: bool) -> bool:
+	var sh: Dictionary = gs.s["shelves"][i]
+	if sh["id"] == "":
+		return false
+	var id: String = sh["id"]
+	var price: int = gs.shelf_price(sh)
+	var willing: float = gs.market_price(id) * gs.rng.randf_range(0.85, 1.55)
+	if not someone_inside:
+		willing *= 0.95   # nobody at the counter to talk them into it
+	if price > willing:
+		toast("A customer thought the %s was too pricey." % Data.ITEMS[id]["name"])
+		return false
+	var n := 2 if gs.rng.randf() < 0.15 and int(sh["n"]) >= 2 else 1
+	sh["n"] = int(sh["n"]) - n
+	gs.add_coins(price * n)
+	gs.s["day_log"]["sold"] = int(gs.s["day_log"]["sold"]) + n
+	gs.s["market"][id] = maxf(0.5, float(gs.s["market"][id]) - 0.04 * n)
+	gs.hurt_trade(Data.ITEMS[id].get("trade", ""), 2 * n)
+	toast("Sold %s%s for %d coins." % ["2 x " if n == 2 else "", Data.ITEMS[id]["name"], price * n])
+	if int(sh["n"]) <= 0:
+		sh["id"] = ""
+		sh["n"] = 0
+	return true
+
+# ============================================================ skills
+
+func learn(pid: String, perk: String) -> void:
+	var pk: Dictionary = Data.PERKS[perk]
+	if gs.has_perk(perk) or gs.skill_points() < int(pk["cost"]):
+		return
+	gs.s["perks"].append(perk)
+	gs.s["spent_points"] = int(gs.s["spent_points"]) + int(pk["cost"])
+	toast("Learned %s." % pk["name"])
+
+# ============================================================ sleep and the day's end
+
+func sleep(pid: String, on: bool) -> void:
+	var z: Array = gs.s["sleeping"]
+	if on and not z.has(pid):
+		z.append(pid)
+	elif not on:
+		z.erase(pid)
+
+## Runs the night. Returns the lines for the morning summary.
+func end_day(passed_out: bool) -> Array:
+	var log: Dictionary = gs.s["day_log"]
+	var lines := ["You earned %d coins today and sold %d goods in the store." % [log["earned"], log["sold"]]]
+	if passed_out:
+		var lost := mini(int(int(gs.s["coins"]) * 0.1), 100)
+		gs.s["coins"] = int(gs.s["coins"]) - lost
+		lines.append("Nobody made it to bed by 2 AM. %s carried you home, and %d coins went missing on the way." % [best_friend(), lost])
+	lines.append_array(gs.end_day())
+	gs.start_day()
+	for pid in gs.s["players"]:
+		gs.s["players"][pid]["grit"] = 60 if passed_out else Data.MAX_GRIT
+	if gs.s["event"] != "":
+		lines.append("News: " + gs.s["event"])
+	if gs.s["rain"]:
+		lines.append("It's raining, so the soil is already watered.")
+	return lines
+
+func best_friend() -> String:
+	var best := "Nell"
+	var top := -1
+	for id in gs.s["friend"]:
+		if int(gs.s["friend"][id]) > top:
+			top = int(gs.s["friend"][id])
+			best = Data.NPCS[id]["name"].split(" ")[0]
+	return best
