@@ -91,6 +91,150 @@
   "spec": "sheet of 4 x 4 frames, each 16 x 24. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on the bottom row."
  },
  {
+  "file": "npc_pip.png",
+  "group": "People",
+  "what": "Pip Ostby, Maren's grown son",
+  "size": "64 x 96",
+  "spec": "sheet of 4 x 4 frames, each 16 x 24. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on the bottom row.",
+  "status": "planned (not in game yet)"
+ },
+ {
+  "file": "npc_junie.png",
+  "group": "People",
+  "what": "Junie Whitlock, Cal's daughter",
+  "size": "64 x 96",
+  "spec": "sheet of 4 x 4 frames, each 16 x 24. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on the bottom row.",
+  "status": "planned (not in game yet)"
+ },
+ {
+  "file": "npc_teo.png",
+  "group": "People",
+  "what": "Teo Lark, Ines's apprentice",
+  "size": "64 x 96",
+  "spec": "sheet of 4 x 4 frames, each 16 x 24. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on the bottom row.",
+  "status": "planned (not in game yet)"
+ },
+ {
+  "file": "npc_sela.png",
+  "group": "People",
+  "what": "Sela Pennant, Hob's wife",
+  "size": "64 x 96",
+  "spec": "sheet of 4 x 4 frames, each 16 x 24. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on the bottom row.",
+  "status": "planned (not in game yet)"
+ },
+ {
+  "file": "npc_ansel.png",
+  "group": "People",
+  "what": "Ansel Strand, Greta's brother",
+  "size": "64 x 96",
+  "spec": "sheet of 4 x 4 frames, each 16 x 24. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on the bottom row.",
+  "status": "planned (not in game yet)"
+ },
+ {
+  "file": "npc_tamsin.png",
+  "group": "People",
+  "what": "Tamsin Reeve, Otto's granddaughter (child)",
+  "size": "64 x 96",
+  "spec": "sheet of 4 x 4 frames, each 16 x 24. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on the bottom row.",
+  "status": "planned (not in game yet)"
+ },
+ {
+  "file": "npc_lucan.png",
+  "group": "People",
+  "what": "Lucan Gilt, rival company agent",
+  "size": "64 x 96",
+  "spec": "sheet of 4 x 4 frames, each 16 x 24. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on the bottom row.",
+  "status": "planned (not in game yet)"
+ },
+ {
+  "file": "npc_tobin.png",
+  "group": "People",
+  "what": "Old Tobin Rook, retired delver",
+  "size": "64 x 96",
+  "spec": "sheet of 4 x 4 frames, each 16 x 24. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on the bottom row.",
+  "status": "planned (not in game yet)"
+ },
+ {
+  "file": "npc_corin.png",
+  "group": "People",
+  "what": "Corin Rook, street mapper",
+  "size": "64 x 96",
+  "spec": "sheet of 4 x 4 frames, each 16 x 24. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on the bottom row.",
+  "status": "planned (not in game yet)"
+ },
+ {
+  "file": "npc_wren.png",
+  "group": "People",
+  "what": "Wren Halloway, ferry keeper",
+  "size": "64 x 96",
+  "spec": "sheet of 4 x 4 frames, each 16 x 24. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on the bottom row.",
+  "status": "planned (not in game yet)"
+ },
+ {
+  "file": "npc_moss.png",
+  "group": "People",
+  "what": "Moss Halloway, Wren's brother (child)",
+  "size": "64 x 96",
+  "spec": "sheet of 4 x 4 frames, each 16 x 24. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on the bottom row.",
+  "status": "planned (not in game yet)"
+ },
+ {
+  "file": "npc_ashby.png",
+  "group": "People",
+  "what": "Granny Ashby, herbalist",
+  "size": "64 x 96",
+  "spec": "sheet of 4 x 4 frames, each 16 x 24. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on the bottom row.",
+  "status": "planned (not in game yet)"
+ },
+ {
+  "file": "npc_dessa.png",
+  "group": "People",
+  "what": "Dessa Marlow, apothecary",
+  "size": "64 x 96",
+  "spec": "sheet of 4 x 4 frames, each 16 x 24. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on the bottom row.",
+  "status": "planned (not in game yet)"
+ },
+ {
+  "file": "npc_pryor.png",
+  "group": "People",
+  "what": "Doc Amos Pryor, doctor",
+  "size": "64 x 96",
+  "spec": "sheet of 4 x 4 frames, each 16 x 24. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on the bottom row.",
+  "status": "planned (not in game yet)"
+ },
+ {
+  "file": "npc_bram.png",
+  "group": "People",
+  "what": "Bram Tolliver, fiddler and lamplighter",
+  "size": "64 x 96",
+  "spec": "sheet of 4 x 4 frames, each 16 x 24. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on the bottom row.",
+  "status": "planned (not in game yet)"
+ },
+ {
+  "file": "npc_thorne.png",
+  "group": "People",
+  "what": "Keeper Ilse Thorne, shrine keeper",
+  "size": "64 x 96",
+  "spec": "sheet of 4 x 4 frames, each 16 x 24. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on the bottom row.",
+  "status": "planned (not in game yet)"
+ },
+ {
+  "file": "npc_lyle.png",
+  "group": "People",
+  "what": "Lyle Brandt, postmaster",
+  "size": "64 x 96",
+  "spec": "sheet of 4 x 4 frames, each 16 x 24. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on the bottom row.",
+  "status": "planned (not in game yet)"
+ },
+ {
+  "file": "npc_joss.png",
+  "group": "People",
+  "what": "Joss Harrow, night watchman",
+  "size": "64 x 96",
+  "spec": "sheet of 4 x 4 frames, each 16 x 24. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on the bottom row.",
+  "status": "planned (not in game yet)"
+ },
+ {
   "file": "customer_1.png",
   "group": "People",
   "what": "Shopper 1",
