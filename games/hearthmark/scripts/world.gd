@@ -306,6 +306,12 @@ func scatter(r: Rect2i, density: float, rng: RandomNumberGenerator) -> void:
 static func hash2(x: int, y: int) -> int:
 	return absi((x * 73856093) ^ (y * 19349663)) % 1000
 
+## A well-scrambled hash, so tile variants don't line up in rows.
+static func mix_hash(x: int, y: int) -> int:
+	var h: int = (x * 374761393 + y * 668265263) & 0x7fffffff
+	h = ((h ^ (h >> 13)) * 1274126177) & 0x7fffffff
+	return (h ^ (h >> 16)) & 0x7fffffff
+
 func ground_color(g: int, x: int, y: int) -> Color:
 	var v := (hash2(x, y) % 7) * 0.006
 	match g:
@@ -328,7 +334,7 @@ func _draw() -> void:
 		for x in W:
 			draw_tile(ground[y * W + x], x, y)
 	for f in fences:
-		draw_fence(Vector2(f) * T)
+		draw_fence(Vector2(f) * T, (fences.has(f + Vector2i(0, 1)) or fences.has(f - Vector2i(0, 1))) and not fences.has(f + Vector2i(1, 0)) and not fences.has(f - Vector2i(1, 0)))
 	for b in buildings:
 		var r: Rect2i = b["rect"]
 		Art.building(self, Rect2(Vector2(r.position) * T, Vector2(r.size) * T), b["wall"], b["roof"], Vector2(b["door"]) * T, b["name"])
@@ -341,8 +347,19 @@ func _draw() -> void:
 	for t in trees:
 		Art.tree(self, Vector2(t) * T, hash2(t.x, t.y))
 
+## Art file for each kind of ground (art/tile_<name>.png).
+const TILE_ART := {G.GRASS: "tile_grass", G.PATH: "tile_path", G.COBBLE: "tile_cobble", G.WATER: "tile_water", G.BRIDGE: "tile_bridge",
+	G.YARD: "tile_yard", G.FIELD: "tile_field", G.FLOOR: "tile_floor", G.WALL: "tile_wall", G.PEN: "tile_pen", G.QUARRY: "tile_quarry"}
+const GREEN := [G.GRASS, G.YARD, G.PEN]
+
 func draw_tile(g: int, x: int, y: int) -> void:
 	var p := Vector2(x, y) * T
+	var t: Texture2D = Art.tex(TILE_ART.get(g, ""))
+	if t:
+		var n: int = Art.frames(t, 16)
+		draw_texture_rect_region(t, Rect2(p, Vector2(T, T)), Rect2((mix_hash(x, y) % n) * 16, 0, 16, 16))
+		draw_edges(g, x, y, p)
+		return
 	var c := ground_color(g, x, y)
 	draw_rect(Rect2(p, Vector2(T, T)), c)
 	var h := hash2(x, y)
@@ -384,7 +401,45 @@ func draw_tile(g: int, x: int, y: int) -> void:
 		G.WALL:
 			draw_rect(Rect2(p.x, p.y + T - 6, T, 6), c.lightened(0.12))
 
-func draw_fence(p: Vector2) -> void:
+## Softens the seams where grass meets a path, field or square: little grass
+## tufts spill over the edge, and water gets a muddy bank.
+func draw_edges(g: int, x: int, y: int, p: Vector2) -> void:
+	if g == G.WATER:
+		var up := get_g(Vector2i(x, y - 1))
+		if up != G.WATER and up != G.BRIDGE:
+			draw_rect(Rect2(p, Vector2(T, 6)), Color(0.42, 0.33, 0.22))
+			draw_rect(Rect2(p.x, p.y + 6, T, 2), Color(0.3, 0.45, 0.55))
+		return
+	if g in GREEN or g == G.FLOOR or g == G.WALL or g == G.VOID or g == G.BRIDGE:
+		return
+	var h := hash2(x, y)
+	var tuft := Color(0.36, 0.56, 0.24)
+	for d in [Vector2i(0, -1), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(1, 0)]:
+		if not get_g(Vector2i(x, y) + d) in GREEN:
+			continue
+		for i in 4:
+			var k := (h / (i + 1) + i * 7) % 26 + 2
+			var depth := 2 + (h + i) % 3 * 2
+			var r: Rect2
+			match d:
+				Vector2i(0, -1): r = Rect2(p.x + k, p.y, 4, depth)
+				Vector2i(0, 1): r = Rect2(p.x + k, p.y + T - depth, 4, depth)
+				Vector2i(-1, 0): r = Rect2(p.x, p.y + k, depth, 4)
+				_: r = Rect2(p.x + T - depth, p.y + k, depth, 4)
+			draw_rect(r, tuft)
+		var line_r: Rect2
+		match d:
+			Vector2i(0, -1): line_r = Rect2(p.x, p.y, T, 2)
+			Vector2i(0, 1): line_r = Rect2(p.x, p.y + T - 2, T, 2)
+			Vector2i(-1, 0): line_r = Rect2(p.x, p.y, 2, T)
+			_: line_r = Rect2(p.x + T - 2, p.y, 2, T)
+		draw_rect(line_r, tuft)
+
+func draw_fence(p: Vector2, upright := false) -> void:
+	var ft: Texture2D = Art.tex("fence")
+	if ft:
+		Art.draw2x(self, ft, p + Vector2(16, 32), 16, 1 if upright and Art.frames(ft, 16) > 1 else 0)
+		return
 	var wood := Color(0.52, 0.36, 0.2)
 	draw_rect(Rect2(p.x, p.y + 11, 32, 4), wood.darkened(0.2))
 	draw_rect(Rect2(p.x, p.y + 20, 32, 4), wood.darkened(0.2))
@@ -397,7 +452,16 @@ func label(font: Font, center: Vector2, text: String, size: int) -> void:
 	draw_rect(Rect2(center.x - wd / 2 - 4, center.y - size, wd + 8, size + 5), Color(0, 0, 0, 0.45))
 	draw_string(font, Vector2(center.x - wd / 2, center.y), text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color.WHITE)
 
+## Where each prop's art sits: bottom-centre, relative to its tile's top-left.
+const PROP_ANCHOR := {"wagon": Vector2(32, 38), "wagon2": Vector2(32, 38), "rug": Vector2(16, 40), "forge": Vector2(16, 32)}
+const PROP_LABELS := {"pact_stone": ["The Pact Stone", -40], "board": ["Market board", -14], "well": ["The old well", -14],
+	"wagon": ["Saffi's caravan", -26], "forge": ["Forge", -22], "rack": ["Tanning rack", -14], "bench": ["Sewing bench", -8]}
+
 func draw_prop(type: String, p: Vector2, font: Font) -> void:
+	if Art.prop(self, type, p + PROP_ANCHOR.get(type, Vector2(16, 32))):
+		if PROP_LABELS.has(type):
+			label(font, p + Vector2(16, PROP_LABELS[type][1]), PROP_LABELS[type][0], 12)
+		return
 	var O := Art.OUTLINE
 	match type:
 		"pact_stone":

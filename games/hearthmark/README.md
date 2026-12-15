@@ -66,7 +66,14 @@ returned to directly. Monsters run locally on each player's machine; loot
 goes into the shared pack through `game.do("loot")`. Knocked out = wake at
 home, minus up to 10% of coins (max 200).
 
-## Drop-in art
+## Art
+
+All art is pixel art at 16 px per map tile, shown at 2x. `art/stand-in/` holds
+stand-in art made by `python3 tools/standin_art/make_standin_art.py` (needs
+Pillow). Put real art in `art/` with the same file name and it replaces the
+stand-in automatically. `art/art_list.json` lists every piece with its size.
+
+## Drop-in art (older notes)
 
 Save a PNG into `art/` with the name the code asks for and it replaces the
 placeholder (see the top of `scripts/art.gd`). For example `art/npc_maren.png`

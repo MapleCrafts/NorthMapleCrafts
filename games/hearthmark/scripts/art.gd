@@ -2,15 +2,11 @@ extends RefCounted
 ## ---------------------------------------------------------------------------
 ## Art: every piece of placeholder art, drawn with code.
 ##
-## THE DROP-IN FOLDER: save a PNG into res://art/ with the name a function
-## asks for (for example "art/npc_maren.png", "art/item_shirt.png",
-## "art/tree.png", "art/cow.png") and it is drawn instead of the placeholder.
-## Sizes the game expects:
-##   characters  32 x 48, feet at the bottom centre
-##   item icons  16 x 16 (drawn at 2x)
-##   trees       32 x 64, trunk at the bottom centre
-##   animals     48 x 32
-##   tiles       32 x 32
+## ART FILES. Pixel art is made at 16 px per map tile and shown at 2x.
+##   art/stand-in/<name>.png  stand-in art made by tools/standin_art/
+##   art/<name>.png           YOUR art. Same name = it replaces the stand-in.
+## art/ART_LIST.md lists every file name, its size and what it shows.
+## If neither file exists, the code-drawn shapes below are used.
 ## ---------------------------------------------------------------------------
 
 const Data = preload("res://scripts/data.gd")
@@ -20,14 +16,34 @@ const SKIN := Color(0.96, 0.8, 0.64)
 
 static var _tex_cache := {}
 
-## Returns the drop-in texture res://art/<name>.png, or null if there isn't one.
+## Returns art/<name>.png (your art) or art/stand-in/<name>.png, or null.
 static func tex(name: String) -> Texture2D:
+	if name == "":
+		return null
 	if _tex_cache.has(name):
 		return _tex_cache[name]
-	var path := "res://art/%s.png" % name
-	var t: Texture2D = load(path) if ResourceLoader.exists(path) else null
+	var t: Texture2D = null
+	for path in ["res://art/%s.png" % name, "res://art/stand-in/%s.png" % name]:
+		if ResourceLoader.exists(path):
+			t = load(path)
+			break
 	_tex_cache[name] = t
 	return t
+
+## Draws frame `i` of a horizontal strip of `frame_w`-wide frames at 2x,
+## with its bottom-centre at `foot`. Use frame_w = 0 for a single image.
+static func draw2x(ci: CanvasItem, t: Texture2D, foot: Vector2, frame_w: int = 0, i: int = 0, row_h: int = 0, row: int = 0, flip := false, tint := Color.WHITE) -> void:
+	var fw: int = frame_w if frame_w > 0 else t.get_width()
+	var fh: int = row_h if row_h > 0 else t.get_height()
+	var src := Rect2((i % maxi(1, t.get_width() / fw)) * fw, row * fh, fw, fh)
+	var dst := Rect2(foot.x - fw, foot.y - fh * 2, fw * 2, fh * 2)
+	if flip:
+		dst = Rect2(dst.position.x + dst.size.x, dst.position.y, -dst.size.x, dst.size.y)
+	ci.draw_texture_rect_region(t, dst, src, tint)
+
+## How many frames of width w a strip holds.
+static func frames(t: Texture2D, w: int) -> int:
+	return maxi(1, t.get_width() / w)
 
 static func shadow(ci: CanvasItem, at: Vector2, w: float) -> void:
 	ci.draw_set_transform(at, 0, Vector2(1, 0.38))
@@ -42,7 +58,13 @@ static func person(ci: CanvasItem, look: Dictionary, facing: Vector2i, walk: flo
 	shadow(ci, Vector2(0, 0), 11)
 	var t := tex(look.get("sprite", ""))
 	if t:
-		ci.draw_texture(t, Vector2(-t.get_width() / 2.0, -t.get_height()))
+		# sheet: 4 x 4 frames of 16 x 24. rows: down, left, right, up
+		var row := 0
+		if facing.x < 0: row = 1
+		elif facing.x > 0: row = 2
+		elif facing.y < 0: row = 3
+		var col := (int(walk / 1.4) % 4) if moving else 0
+		draw2x(ci, t, Vector2(0, 1), 16, col, 24, row, false, look.get("tint", Color.WHITE))
 		return
 	var body: Color = look["body"]
 	var hat: Color = look["hat"]
@@ -103,10 +125,7 @@ static func animal(ci: CanvasItem, kind: String, left: bool, walk: float) -> voi
 	shadow(ci, Vector2(0, 0), 16)
 	var t := tex(kind)
 	if t:
-		if left:
-			ci.draw_texture_rect(t, Rect2(24, -32, -48, 32), false)
-		else:
-			ci.draw_texture_rect(t, Rect2(-24, -32, 48, 32), false)
+		draw2x(ci, t, Vector2(0, 1), 24, int(walk / 1.5) % 2 if walk > 0 else 0, 0, 0, left)
 		return
 	var d := -1.0 if left else 1.0
 	var leg := sin(walk) * 2.0
@@ -136,7 +155,8 @@ static func animal(ci: CanvasItem, kind: String, left: bool, walk: float) -> voi
 static func tree(ci: CanvasItem, p: Vector2, variant: int) -> void:
 	var t := tex("tree")
 	if t:
-		ci.draw_texture(t, p + Vector2(0, 32 - t.get_height()))
+		shadow(ci, p + Vector2(18, 30), 18)
+		draw2x(ci, t, p + Vector2(16, 34), 32, variant % frames(t, 32))
 		return
 	var c := p + Vector2(16, 0)
 	shadow(ci, c + Vector2(4, 30), 16)
@@ -155,6 +175,11 @@ static func tree(ci: CanvasItem, p: Vector2, variant: int) -> void:
 			ci.draw_circle(c + a, 2.2, Color(0.85, 0.25, 0.2))
 
 static func rock(ci: CanvasItem, p: Vector2, kind: String) -> void:
+	var t := tex("rock_" + kind)
+	if t:
+		shadow(ci, p + Vector2(16, 28), 13)
+		draw2x(ci, t, p + Vector2(16, 32))
+		return
 	var c := p + Vector2(16, 20)
 	shadow(ci, c + Vector2(0, 8), 13)
 	ci.draw_circle(c, 13, OUTLINE)
@@ -228,6 +253,11 @@ static func building(ci: CanvasItem, px: Rect2, wall: Color, roof: Color, door: 
 	var f := ThemeDB.fallback_font
 	var roof_h := px.size.y * 0.55
 	ci.draw_rect(Rect2(px.position + Vector2(8, 10), px.size), Color(0, 0, 0, 0.2))
+	var bt := tex("building_" + slug(label))
+	if bt:
+		ci.draw_texture_rect(bt, Rect2(px.position - Vector2(4, 16), Vector2(bt.get_width(), bt.get_height()) * 2), false)
+		sign_plank(ci, px, roof_h, label)
+		return
 	# wall planks
 	ci.draw_rect(px, OUTLINE)
 	var inner := px.grow(-2)
@@ -269,7 +299,11 @@ static func building(ci: CanvasItem, px: Rect2, wall: Color, roof: Color, door: 
 	ci.draw_rect(Rect2(door.x + 4, door.y - 2, 24, 34), Color(0.38, 0.22, 0.12))
 	ci.draw_line(Vector2(door.x + 16, door.y - 2), Vector2(door.x + 16, door.y + 32), Color(0.28, 0.16, 0.08), 2)
 	ci.draw_circle(Vector2(door.x + 22, door.y + 16), 2, Color(0.9, 0.75, 0.35))
-	# sign plank
+	sign_plank(ci, px, roof_h, label)
+
+## Building names stay as text so they're easy to change.
+static func sign_plank(ci: CanvasItem, px: Rect2, roof_h: float, label: String) -> void:
+	var f := ThemeDB.fallback_font
 	var w := f.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x + 16
 	var sp := Vector2(px.position.x + px.size.x / 2 - w / 2, px.position.y + roof_h - 26)
 	ci.draw_rect(Rect2(sp - Vector2(2, 2), Vector2(w + 4, 24)), OUTLINE)
@@ -282,7 +316,9 @@ static func building(ci: CanvasItem, px: Rect2, wall: Color, roof: Color, door: 
 static func furniture(ci: CanvasItem, id: String, p: Vector2) -> void:
 	var t := tex("furniture_" + id)
 	if t:
-		ci.draw_texture(t, p + Vector2(16 - t.get_width() / 2.0, 32 - t.get_height()))
+		if id != "rug" and id != "painting":
+			shadow(ci, p + Vector2(16, 30), 12)
+		draw2x(ci, t, p + Vector2(16, 32))
 		return
 	var c: Color = Data.ITEMS[id]["color"]
 	var wood := Color(0.5, 0.33, 0.18)
@@ -338,3 +374,21 @@ static func furniture(ci: CanvasItem, id: String, p: Vector2) -> void:
 			var label: String = Data.ITEMS[id]["name"]
 			var w := ThemeDB.fallback_font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
 			ci.draw_string(ThemeDB.fallback_font, p + Vector2(16 - w / 2, -8), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color.WHITE)
+
+## "Reeve's House" -> "reeves_house" (matches the art file names).
+static func slug(name: String) -> String:
+	var out := ""
+	for ch in name.to_lower().replace(" ", "_"):
+		if (ch >= "a" and ch <= "z") or (ch >= "0" and ch <= "9") or ch == "_":
+			out += ch
+	return out
+
+## Draws a prop from art/ if there is one. Returns false if there isn't.
+## anchor: where the sprite's bottom-centre goes.
+static func prop(ci: CanvasItem, type: String, anchor: Vector2) -> bool:
+	var t := tex("prop_" + type)
+	if not t:
+		return false
+	draw2x(ci, t, anchor)
+	return true
+

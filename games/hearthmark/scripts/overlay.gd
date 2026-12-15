@@ -61,6 +61,19 @@ func _draw() -> void:
 
 func draw_soil(t: Vector2i, c: Dictionary) -> void:
 	var p := Vector2(t) * T
+	var st: Texture2D = Art.tex("tile_soil")
+	if st:
+		draw_texture_rect_region(st, Rect2(p, Vector2(T, T)), Rect2(16 if c["w"] and Art.frames(st, 16) > 1 else 0, 0, 16, 16))
+		if c["crop"] == "":
+			return
+		var ct: Texture2D = Art.tex("crop_" + c["crop"])
+		if ct:
+			var need: int = game.gs.crop_days(c["crop"])
+			var age: int = c["age"]
+			var n: int = Art.frames(ct, 16)
+			var stage: int = n - 1 if age >= need else mini(n - 2, int(float(age) / need * (n - 1)))
+			Art.draw2x(self, ct, p + Vector2(16, 30), 16, stage)
+			return
 	var soil := Color(0.32, 0.21, 0.13) if c["w"] else Color(0.5, 0.36, 0.22)
 	draw_rect(Rect2(p.x + 1, p.y + 1, 30, 30), soil)
 	for i in 3:
@@ -88,6 +101,8 @@ func draw_soil(t: Vector2i, c: Dictionary) -> void:
 
 ## A patched canvas tent, drawn behind a villager standing at its door.
 func draw_tent(p: Vector2) -> void:
+	if Art.prop(self, "tent", p + Vector2(16, 10)):
+		return
 	var cloth := Color(0.72, 0.66, 0.52)
 	var base := p + Vector2(16, 8)
 	var pts := PackedVector2Array([base + Vector2(-34, 0), base + Vector2(0, -44), base + Vector2(34, 0)])

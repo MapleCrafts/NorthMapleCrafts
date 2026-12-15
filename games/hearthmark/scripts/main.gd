@@ -384,6 +384,12 @@ func bed_spot() -> Vector2i:
 # ============================================================ villagers, animals, partners
 
 ## Puts villagers and animals where the current state says they should be.
+## How a player of `trade` looks: art/player_<trade>.png, or coloured shapes.
+func look_for(trade: String) -> Dictionary:
+	var l: Dictionary = PLAYER_LOOKS.get(trade, PLAYER_LOOKS["tailor"]).duplicate()
+	l["sprite"] = "player_" + trade
+	return l
+
 func refresh_people() -> void:
 	var layout := ",".join(gs.s["owned"]) + str(tent_village()) + str(gs.festival_today().is_empty())
 	if layout != npc_layout:
@@ -405,7 +411,7 @@ func refresh_people() -> void:
 	else:
 		for i in list.size():
 			animal_nodes[i].data = list[i]   # new state, same animals
-	player.look = PLAYER_LOOKS[gs.trade_of(me)]
+	player.look = look_for(gs.trade_of(me))
 
 ## True once bought-out villagers have lost their homes and camp in the tents.
 func tent_village() -> bool:
@@ -430,6 +436,7 @@ func spawn_npcs() -> void:
 				tile = Data.MOVED[id]["tile"]
 			"homeless":
 				p.look["body"] = d["body"].darkened(0.4)
+				p.look["tint"] = Color(0.72, 0.68, 0.66)   # worn and dusty
 				tile = Data.TENT_VILLAGE[tent_i]
 				tent_i += 1
 		if festival and gs.villager_status(id) != "homeless" and fest_i < Data.FESTIVAL_SPOTS.size():
@@ -451,7 +458,7 @@ func move_remote(pname: String, p: Vector2, facing: Vector2i, moving: bool, home
 		add_child(r)
 		remotes[pname] = r
 	var node: Actors.Person = remotes[pname]
-	node.look = PLAYER_LOOKS.get(gs.trade_of(pname), PLAYER_LOOKS["tailor"])
+	node.look = look_for(gs.trade_of(pname))
 	node.position = p
 	node.facing = facing
 	node.moving = moving
@@ -471,7 +478,7 @@ func tick_shop() -> void:
 	if stocked.is_empty() or customers.size() >= 3:
 		return
 	var c := Actors.Customer.new()
-	c.look = {"body": Color.from_hsv(randf(), 0.4, 0.75), "hat": Color.from_hsv(randf(), 0.3, 0.45), "hair": Color.from_hsv(randf() * 0.1, 0.5, randf_range(0.15, 0.6))}
+	c.look = {"body": Color.from_hsv(randf(), 0.4, 0.75), "hat": Color.from_hsv(randf(), 0.3, 0.45), "hair": Color.from_hsv(randf() * 0.1, 0.5, randf_range(0.15, 0.6)), "sprite": "customer_%d" % randi_range(1, 4)}
 	c.shelf = stocked[randi() % stocked.size()]
 	c.position = Vector2(world.store_door_in) * T + Vector2(16, 10)
 	c.target = Vector2(world.shelf_tiles[c.shelf] + Vector2i(0, 1)) * T + Vector2(16, 26)
@@ -517,7 +524,7 @@ func update_customers(delta: float) -> void:
 func crowd_snapshot() -> Array:
 	var out := []
 	for c in customers:
-		out.append([c.position, c.facing, c.moving, c.look["body"], c.look["hat"], c.look["hair"]])
+		out.append([c.position, c.facing, c.moving, c.look["body"], c.look["hat"], c.look["hair"], c.look.get("sprite", "")])
 	return out
 
 ## Partner: draw the host's shoppers.
@@ -537,7 +544,7 @@ func show_crowd(list: Array) -> void:
 		c.position = e[0]
 		c.facing = e[1]
 		c.moving = e[2]
-		c.look = {"body": e[3], "hat": e[4], "hair": e[5]}
+		c.look = {"body": e[3], "hat": e[4], "hair": e[5], "sprite": e[6] if e.size() > 6 else ""}
 
 # ============================================================ the main loop
 

@@ -33,6 +33,13 @@ class Monster extends Node2D:
 
 	func _draw() -> void:
 		var flash := Color(1, 0.6, 0.6) if hurt > 0 else Color.WHITE
+		var t: Texture2D = Art.tex(kind)
+		if t:
+			Art.shadow(self, Vector2.ZERO, 12 if kind == "hollow" else 7)
+			var fw := 16
+			var lift := 0.0 if kind == "hollow" else -10.0 - sin(anim * 3.0) * 3.0
+			Art.draw2x(self, t, Vector2(0, lift), fw, int(anim * (3.0 if kind == "hollow" else 10.0)) % 2, 0, 0, false, flash)
+			return
 		if kind == "hollow":
 			Art.shadow(self, Vector2.ZERO, 12)
 			var bob := sin(anim * 4.0) * 1.5
@@ -218,10 +225,16 @@ func _draw() -> void:
 		return
 	# darkness all around, so the town above never shows at the edges
 	draw_rect(Rect2(Vector2(RECT.position - Vector2i(30, 20)) * T, Vector2(RECT.size + Vector2i(60, 40)) * T), Color(0.05, 0.04, 0.06))
+	var ft: Texture2D = Art.tex("tile_delve_floor")
+	var wt: Texture2D = Art.tex("tile_delve_wall")
 	for y in range(RECT.position.y, RECT.end.y):
 		for x in range(RECT.position.x, RECT.end.x):
 			var t := Vector2i(x, y)
 			var p := Vector2(t) * T
+			if ft and wt:
+				var tt: Texture2D = wt if walls.has(t) else ft
+				draw_texture_rect_region(tt, Rect2(p, Vector2(T, T)), Rect2(((x * 7 + y * 13) % Art.frames(tt, 16)) * 16, 0, 16, 16))
+				continue
 			var v := ((x * 7 + y * 13) % 5) * 0.012
 			draw_rect(Rect2(p, Vector2(T, T)), Color(0.24 + v, 0.22 + v, 0.26 + v))
 			if walls.has(t):
@@ -233,7 +246,9 @@ func _draw() -> void:
 		Art.rock(self, Vector2(t) * T, rocks[t])
 	draw_ladder(ladder_up, "Up")
 	draw_ladder(ladder_down, "Down" if floor_n < MAX_FLOOR else "Sealed")
-	if shopfront.x >= 0:
+	if shopfront.x >= 0 and Art.prop(self, "shopfront", Vector2(shopfront) * T + Vector2(16, 32)):
+		pass
+	elif shopfront.x >= 0:
 		var p := Vector2(shopfront) * T
 		draw_rect(Rect2(p.x - 8, p.y - 24, 48, 52), Art.OUTLINE)
 		draw_rect(Rect2(p.x - 6, p.y - 22, 44, 48), Color(0.4, 0.3, 0.22))
@@ -242,6 +257,9 @@ func _draw() -> void:
 
 func draw_ladder(t: Vector2i, label: String) -> void:
 	var p := Vector2(t) * T
+	if Art.prop(self, "ladder", p + Vector2(16, 32)):
+		draw_string(ThemeDB.fallback_font, p + Vector2(2, -4), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color.WHITE)
+		return
 	draw_rect(Rect2(p.x + 6, p.y, 4, 32), Color(0.55, 0.38, 0.2))
 	draw_rect(Rect2(p.x + 22, p.y, 4, 32), Color(0.55, 0.38, 0.2))
 	for i in 4:

@@ -1,0 +1,1080 @@
+[
+ {
+  "file": "player_tailor.png",
+  "group": "People",
+  "what": "You, as the Tailor",
+  "size": "64 x 96",
+  "spec": "sheet of 4 x 4 frames, each 16 x 24. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on the bottom row."
+ },
+ {
+  "file": "player_cook.png",
+  "group": "People",
+  "what": "You, as the Cook",
+  "size": "64 x 96",
+  "spec": "sheet of 4 x 4 frames, each 16 x 24. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on the bottom row."
+ },
+ {
+  "file": "player_smith.png",
+  "group": "People",
+  "what": "You, as the Smith",
+  "size": "64 x 96",
+  "spec": "sheet of 4 x 4 frames, each 16 x 24. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on the bottom row."
+ },
+ {
+  "file": "player_rancher.png",
+  "group": "People",
+  "what": "You, as the Rancher",
+  "size": "64 x 96",
+  "spec": "sheet of 4 x 4 frames, each 16 x 24. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on the bottom row."
+ },
+ {
+  "file": "player_farmer.png",
+  "group": "People",
+  "what": "You, as the Farmer",
+  "size": "64 x 96",
+  "spec": "sheet of 4 x 4 frames, each 16 x 24. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on the bottom row."
+ },
+ {
+  "file": "npc_maren.png",
+  "group": "People",
+  "what": "Maren Ostby, farmer",
+  "size": "64 x 96",
+  "spec": "sheet of 4 x 4 frames, each 16 x 24. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on the bottom row."
+ },
+ {
+  "file": "npc_cal.png",
+  "group": "People",
+  "what": "Cal Whitlock, rancher",
+  "size": "64 x 96",
+  "spec": "sheet of 4 x 4 frames, each 16 x 24. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on the bottom row."
+ },
+ {
+  "file": "npc_ines.png",
+  "group": "People",
+  "what": "Ines Varga, tailor",
+  "size": "64 x 96",
+  "spec": "sheet of 4 x 4 frames, each 16 x 24. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on the bottom row."
+ },
+ {
+  "file": "npc_hob.png",
+  "group": "People",
+  "what": "Hob Pennant, cook",
+  "size": "64 x 96",
+  "spec": "sheet of 4 x 4 frames, each 16 x 24. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on the bottom row."
+ },
+ {
+  "file": "npc_greta.png",
+  "group": "People",
+  "what": "Greta Strand, smith",
+  "size": "64 x 96",
+  "spec": "sheet of 4 x 4 frames, each 16 x 24. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on the bottom row."
+ },
+ {
+  "file": "npc_saffi.png",
+  "group": "People",
+  "what": "Saffi Dune, caravan trader",
+  "size": "64 x 96",
+  "spec": "sheet of 4 x 4 frames, each 16 x 24. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on the bottom row."
+ },
+ {
+  "file": "npc_nell.png",
+  "group": "People",
+  "what": "Nell Quill, town record-keeper",
+  "size": "64 x 96",
+  "spec": "sheet of 4 x 4 frames, each 16 x 24. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on the bottom row."
+ },
+ {
+  "file": "npc_otto.png",
+  "group": "People",
+  "what": "Otto Reeve, carpenter",
+  "size": "64 x 96",
+  "spec": "sheet of 4 x 4 frames, each 16 x 24. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on the bottom row."
+ },
+ {
+  "file": "customer_1.png",
+  "group": "People",
+  "what": "Shopper 1",
+  "size": "64 x 96",
+  "spec": "sheet of 4 x 4 frames, each 16 x 24. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on the bottom row."
+ },
+ {
+  "file": "customer_2.png",
+  "group": "People",
+  "what": "Shopper 2",
+  "size": "64 x 96",
+  "spec": "sheet of 4 x 4 frames, each 16 x 24. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on the bottom row."
+ },
+ {
+  "file": "customer_3.png",
+  "group": "People",
+  "what": "Shopper 3",
+  "size": "64 x 96",
+  "spec": "sheet of 4 x 4 frames, each 16 x 24. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on the bottom row."
+ },
+ {
+  "file": "customer_4.png",
+  "group": "People",
+  "what": "Shopper 4",
+  "size": "64 x 96",
+  "spec": "sheet of 4 x 4 frames, each 16 x 24. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on the bottom row."
+ },
+ {
+  "file": "tile_grass.png",
+  "group": "Ground tiles",
+  "what": "grass",
+  "size": "128 x 16",
+  "spec": "16 x 16 tile, 8 variants side by side (the game mixes them)"
+ },
+ {
+  "file": "tile_yard.png",
+  "group": "Ground tiles",
+  "what": "yard grass by homes",
+  "size": "32 x 16",
+  "spec": "16 x 16 tile, 2 variants side by side (the game mixes them)"
+ },
+ {
+  "file": "tile_pen.png",
+  "group": "Ground tiles",
+  "what": "pasture grass",
+  "size": "32 x 16",
+  "spec": "16 x 16 tile, 2 variants side by side (the game mixes them)"
+ },
+ {
+  "file": "tile_path.png",
+  "group": "Ground tiles",
+  "what": "dirt path",
+  "size": "64 x 16",
+  "spec": "16 x 16 tile, 4 variants side by side (the game mixes them)"
+ },
+ {
+  "file": "tile_cobble.png",
+  "group": "Ground tiles",
+  "what": "cobblestone square",
+  "size": "32 x 16",
+  "spec": "16 x 16 tile, 2 variants side by side (the game mixes them)"
+ },
+ {
+  "file": "tile_water.png",
+  "group": "Ground tiles",
+  "what": "river water",
+  "size": "32 x 16",
+  "spec": "16 x 16 tile, 2 variants side by side (the game mixes them)"
+ },
+ {
+  "file": "tile_bridge.png",
+  "group": "Ground tiles",
+  "what": "bridge planks",
+  "size": "16 x 16",
+  "spec": "16 x 16 tile"
+ },
+ {
+  "file": "tile_field.png",
+  "group": "Ground tiles",
+  "what": "field earth (untilled)",
+  "size": "32 x 16",
+  "spec": "16 x 16 tile, 2 variants side by side (the game mixes them)"
+ },
+ {
+  "file": "tile_floor.png",
+  "group": "Ground tiles",
+  "what": "wooden floor indoors",
+  "size": "32 x 16",
+  "spec": "16 x 16 tile, 2 variants side by side (the game mixes them)"
+ },
+ {
+  "file": "tile_wall.png",
+  "group": "Ground tiles",
+  "what": "indoor wall",
+  "size": "16 x 16",
+  "spec": "16 x 16 tile"
+ },
+ {
+  "file": "tile_quarry.png",
+  "group": "Ground tiles",
+  "what": "quarry gravel",
+  "size": "48 x 16",
+  "spec": "16 x 16 tile, 3 variants side by side (the game mixes them)"
+ },
+ {
+  "file": "tile_soil.png",
+  "group": "Ground tiles",
+  "what": "tilled soil: dry, then watered",
+  "size": "32 x 16",
+  "spec": "16 x 16 tile, 2 variants side by side (the game mixes them)"
+ },
+ {
+  "file": "tile_delve_floor.png",
+  "group": "Ground tiles",
+  "what": "Old Town floor",
+  "size": "32 x 16",
+  "spec": "16 x 16 tile, 2 variants side by side (the game mixes them)"
+ },
+ {
+  "file": "tile_delve_wall.png",
+  "group": "Ground tiles",
+  "what": "Old Town wall",
+  "size": "16 x 16",
+  "spec": "16 x 16 tile"
+ },
+ {
+  "file": "tree.png",
+  "group": "Nature",
+  "what": "trees (3 kinds side by side)",
+  "size": "96 x 48",
+  "spec": "each 32 x 48, trunk base at the bottom centre"
+ },
+ {
+  "file": "bush.png",
+  "group": "Nature",
+  "what": "bush",
+  "size": "16 x 16",
+  "spec": "16 x 16"
+ },
+ {
+  "file": "rock_ore.png",
+  "group": "Nature",
+  "what": "iron ore rock",
+  "size": "16 x 16",
+  "spec": "16 x 16"
+ },
+ {
+  "file": "rock_coal.png",
+  "group": "Nature",
+  "what": "coal rock",
+  "size": "16 x 16",
+  "spec": "16 x 16"
+ },
+ {
+  "file": "rock_stone.png",
+  "group": "Nature",
+  "what": "plain rock",
+  "size": "16 x 16",
+  "spec": "16 x 16"
+ },
+ {
+  "file": "fence.png",
+  "group": "Nature",
+  "what": "fence: running across, then running up and down",
+  "size": "32 x 16",
+  "spec": "2 pieces side by side, each 16 x 16"
+ },
+ {
+  "file": "crop_wheat.png",
+  "group": "Crops",
+  "what": "wheat growing",
+  "size": "64 x 16",
+  "spec": "4 growth stages side by side, each 16 x 16 (sprout to ripe)"
+ },
+ {
+  "file": "crop_cotton.png",
+  "group": "Crops",
+  "what": "cotton growing",
+  "size": "64 x 16",
+  "spec": "4 growth stages side by side, each 16 x 16 (sprout to ripe)"
+ },
+ {
+  "file": "crop_potato.png",
+  "group": "Crops",
+  "what": "potato growing",
+  "size": "64 x 16",
+  "spec": "4 growth stages side by side, each 16 x 16 (sprout to ripe)"
+ },
+ {
+  "file": "crop_corn.png",
+  "group": "Crops",
+  "what": "corn growing",
+  "size": "64 x 16",
+  "spec": "4 growth stages side by side, each 16 x 16 (sprout to ripe)"
+ },
+ {
+  "file": "crop_pumpkin.png",
+  "group": "Crops",
+  "what": "pumpkin growing",
+  "size": "64 x 16",
+  "spec": "4 growth stages side by side, each 16 x 16 (sprout to ripe)"
+ },
+ {
+  "file": "cow.png",
+  "group": "Animals",
+  "what": "cow walking",
+  "size": "48 x 16",
+  "spec": "2 frames side by side, each 24 x 16, facing right (the game flips it)"
+ },
+ {
+  "file": "sheep.png",
+  "group": "Animals",
+  "what": "sheep walking",
+  "size": "48 x 16",
+  "spec": "2 frames side by side, each 24 x 16, facing right"
+ },
+ {
+  "file": "hollow.png",
+  "group": "Old Town monsters",
+  "what": "Hollow",
+  "size": "32 x 20",
+  "spec": "2 frames side by side, each 16 x 20"
+ },
+ {
+  "file": "moth.png",
+  "group": "Old Town monsters",
+  "what": "rust-moth",
+  "size": "32 x 16",
+  "spec": "2 frames side by side, each 16 x 16"
+ },
+ {
+  "file": "furniture_mill.png",
+  "group": "Furniture and stations",
+  "what": "Hand Mill (placed)",
+  "size": "16 x 24",
+  "spec": "16 wide, up to 32 tall, bottom aligned"
+ },
+ {
+  "file": "furniture_loom.png",
+  "group": "Furniture and stations",
+  "what": "Loom (placed)",
+  "size": "16 x 24",
+  "spec": "16 wide, up to 32 tall, bottom aligned"
+ },
+ {
+  "file": "furniture_churn.png",
+  "group": "Furniture and stations",
+  "what": "Butter Churn (placed)",
+  "size": "16 x 24",
+  "spec": "16 wide, up to 32 tall, bottom aligned"
+ },
+ {
+  "file": "furniture_cellar.png",
+  "group": "Furniture and stations",
+  "what": "Cheese Cellar (placed)",
+  "size": "16 x 24",
+  "spec": "16 wide, up to 32 tall, bottom aligned"
+ },
+ {
+  "file": "furniture_oven.png",
+  "group": "Furniture and stations",
+  "what": "Brick Oven (placed)",
+  "size": "16 x 24",
+  "spec": "16 wide, up to 32 tall, bottom aligned"
+ },
+ {
+  "file": "furniture_smelter.png",
+  "group": "Furniture and stations",
+  "what": "Smelter (placed)",
+  "size": "16 x 24",
+  "spec": "16 wide, up to 32 tall, bottom aligned"
+ },
+ {
+  "file": "furniture_chair.png",
+  "group": "Furniture and stations",
+  "what": "Wooden Chair (placed)",
+  "size": "16 x 24",
+  "spec": "16 wide, up to 32 tall, bottom aligned"
+ },
+ {
+  "file": "furniture_table.png",
+  "group": "Furniture and stations",
+  "what": "Oak Table (placed)",
+  "size": "16 x 20",
+  "spec": "16 wide, up to 32 tall, bottom aligned"
+ },
+ {
+  "file": "furniture_plant.png",
+  "group": "Furniture and stations",
+  "what": "Potted Fern (placed)",
+  "size": "16 x 24",
+  "spec": "16 wide, up to 32 tall, bottom aligned"
+ },
+ {
+  "file": "furniture_bookshelf.png",
+  "group": "Furniture and stations",
+  "what": "Bookshelf (placed)",
+  "size": "16 x 32",
+  "spec": "16 wide, up to 32 tall, bottom aligned"
+ },
+ {
+  "file": "furniture_rug.png",
+  "group": "Furniture and stations",
+  "what": "Woven Rug (placed)",
+  "size": "16 x 16",
+  "spec": "16 wide, up to 32 tall, bottom aligned"
+ },
+ {
+  "file": "furniture_painting.png",
+  "group": "Furniture and stations",
+  "what": "Painting of the Valley (placed)",
+  "size": "16 x 16",
+  "spec": "16 wide, up to 32 tall, bottom aligned"
+ },
+ {
+  "file": "furniture_lamp.png",
+  "group": "Furniture and stations",
+  "what": "Standing Lamp (placed)",
+  "size": "16 x 32",
+  "spec": "16 wide, up to 32 tall, bottom aligned"
+ },
+ {
+  "file": "furniture_flowerbox.png",
+  "group": "Furniture and stations",
+  "what": "Flower Box (placed)",
+  "size": "16 x 24",
+  "spec": "16 wide, up to 32 tall, bottom aligned"
+ },
+ {
+  "file": "item_hoe.png",
+  "group": "Item icons",
+  "what": "Hoe",
+  "size": "16 x 16",
+  "spec": "16 x 16 icon"
+ },
+ {
+  "file": "item_can.png",
+  "group": "Item icons",
+  "what": "Watering Can",
+  "size": "16 x 16",
+  "spec": "16 x 16 icon"
+ },
+ {
+  "file": "item_pickaxe.png",
+  "group": "Item icons",
+  "what": "Pickaxe",
+  "size": "16 x 16",
+  "spec": "16 x 16 icon"
+ },
+ {
+  "file": "item_sword.png",
+  "group": "Item icons",
+  "what": "Sword",
+  "size": "16 x 16",
+  "spec": "16 x 16 icon"
+ },
+ {
+  "file": "item_wheat_seeds.png",
+  "group": "Item icons",
+  "what": "Wheat Seeds",
+  "size": "16 x 16",
+  "spec": "16 x 16 icon"
+ },
+ {
+  "file": "item_cotton_seeds.png",
+  "group": "Item icons",
+  "what": "Cotton Seeds",
+  "size": "16 x 16",
+  "spec": "16 x 16 icon"
+ },
+ {
+  "file": "item_potato_seeds.png",
+  "group": "Item icons",
+  "what": "Seed Potatoes",
+  "size": "16 x 16",
+  "spec": "16 x 16 icon"
+ },
+ {
+  "file": "item_wheat.png",
+  "group": "Item icons",
+  "what": "Wheat",
+  "size": "16 x 16",
+  "spec": "16 x 16 icon"
+ },
+ {
+  "file": "item_cotton.png",
+  "group": "Item icons",
+  "what": "Cotton",
+  "size": "16 x 16",
+  "spec": "16 x 16 icon"
+ },
+ {
+  "file": "item_potato.png",
+  "group": "Item icons",
+  "what": "Potato",
+  "size": "16 x 16",
+  "spec": "16 x 16 icon"
+ },
+ {
+  "file": "item_milk.png",
+  "group": "Item icons",
+  "what": "Milk",
+  "size": "16 x 16",
+  "spec": "16 x 16 icon"
+ },
+ {
+  "file": "item_wool.png",
+  "group": "Item icons",
+  "what": "Wool",
+  "size": "16 x 16",
+  "spec": "16 x 16 icon"
+ },
+ {
+  "file": "item_rawhide.png",
+  "group": "Item icons",
+  "what": "Rawhide",
+  "size": "16 x 16",
+  "spec": "16 x 16 icon"
+ },
+ {
+  "file": "item_leather.png",
+  "group": "Item icons",
+  "what": "Leather",
+  "size": "16 x 16",
+  "spec": "16 x 16 icon"
+ },
+ {
+  "file": "item_shirt.png",
+  "group": "Item icons",
+  "what": "Cotton Shirt",
+  "size": "16 x 16",
+  "spec": "16 x 16 icon"
+ },
+ {
+  "file": "item_gloves.png",
+  "group": "Item icons",
+  "what": "Work Gloves",
+  "size": "16 x 16",
+  "spec": "16 x 16 icon"
+ },
+ {
+  "file": "item_hat.png",
+  "group": "Item icons",
+  "what": "Wide-Brim Hat",
+  "size": "16 x 16",
+  "spec": "16 x 16 icon"
+ },
+ {
+  "file": "item_boots.png",
+  "group": "Item icons",
+  "what": "Leather Boots",
+  "size": "16 x 16",
+  "spec": "16 x 16 icon"
+ },
+ {
+  "file": "item_coat.png",
+  "group": "Item icons",
+  "what": "Wool Coat",
+  "size": "16 x 16",
+  "spec": "16 x 16 icon"
+ },
+ {
+  "file": "item_bread.png",
+  "group": "Item icons",
+  "what": "Crusty Bread",
+  "size": "16 x 16",
+  "spec": "16 x 16 icon"
+ },
+ {
+  "file": "item_porridge.png",
+  "group": "Item icons",
+  "what": "Milk Porridge",
+  "size": "16 x 16",
+  "spec": "16 x 16 icon"
+ },
+ {
+  "file": "item_cheese.png",
+  "group": "Item icons",
+  "what": "Farmhouse Cheese",
+  "size": "16 x 16",
+  "spec": "16 x 16 icon"
+ },
+ {
+  "file": "item_stew.png",
+  "group": "Item icons",
+  "what": "Hearty Stew",
+  "size": "16 x 16",
+  "spec": "16 x 16 icon"
+ },
+ {
+  "file": "item_iron_ore.png",
+  "group": "Item icons",
+  "what": "Iron Ore",
+  "size": "16 x 16",
+  "spec": "16 x 16 icon"
+ },
+ {
+  "file": "item_coal.png",
+  "group": "Item icons",
+  "what": "Coal",
+  "size": "16 x 16",
+  "spec": "16 x 16 icon"
+ },
+ {
+  "file": "item_iron_bar.png",
+  "group": "Item icons",
+  "what": "Iron Bar",
+  "size": "16 x 16",
+  "spec": "16 x 16 icon"
+ },
+ {
+  "file": "item_needles.png",
+  "group": "Item icons",
+  "what": "Sewing Needles",
+  "size": "16 x 16",
+  "spec": "16 x 16 icon"
+ },
+ {
+  "file": "item_horseshoes.png",
+  "group": "Item icons",
+  "what": "Horseshoes",
+  "size": "16 x 16",
+  "spec": "16 x 16 icon"
+ },
+ {
+  "file": "item_cookpot.png",
+  "group": "Item icons",
+  "what": "Cast Cookpot",
+  "size": "16 x 16",
+  "spec": "16 x 16 icon"
+ },
+ {
+  "file": "item_corn_seeds.png",
+  "group": "Item icons",
+  "what": "Corn Seeds",
+  "size": "16 x 16",
+  "spec": "16 x 16 icon"
+ },
+ {
+  "file": "item_pumpkin_seeds.png",
+  "group": "Item icons",
+  "what": "Pumpkin Seeds",
+  "size": "16 x 16",
+  "spec": "16 x 16 icon"
+ },
+ {
+  "file": "item_corn.png",
+  "group": "Item icons",
+  "what": "Corn",
+  "size": "16 x 16",
+  "spec": "16 x 16 icon"
+ },
+ {
+  "file": "item_pumpkin.png",
+  "group": "Item icons",
+  "what": "Pumpkin",
+  "size": "16 x 16",
+  "spec": "16 x 16 icon"
+ },
+ {
+  "file": "item_flour.png",
+  "group": "Item icons",
+  "what": "Flour",
+  "size": "16 x 16",
+  "spec": "16 x 16 icon"
+ },
+ {
+  "file": "item_butter.png",
+  "group": "Item icons",
+  "what": "Butter",
+  "size": "16 x 16",
+  "spec": "16 x 16 icon"
+ },
+ {
+  "file": "item_cloth.png",
+  "group": "Item icons",
+  "what": "Linen Cloth",
+  "size": "16 x 16",
+  "spec": "16 x 16 icon"
+ },
+ {
+  "file": "item_wool_cloth.png",
+  "group": "Item icons",
+  "what": "Woollen Cloth",
+  "size": "16 x 16",
+  "spec": "16 x 16 icon"
+ },
+ {
+  "file": "item_fine_dress.png",
+  "group": "Item icons",
+  "what": "Fine Dress",
+  "size": "16 x 16",
+  "spec": "16 x 16 icon"
+ },
+ {
+  "file": "item_tailored_coat.png",
+  "group": "Item icons",
+  "what": "Tailored Coat",
+  "size": "16 x 16",
+  "spec": "16 x 16 icon"
+ },
+ {
+  "file": "item_aged_cheese.png",
+  "group": "Item icons",
+  "what": "Aged Cheese",
+  "size": "16 x 16",
+  "spec": "16 x 16 icon"
+ },
+ {
+  "file": "item_pumpkin_soup.png",
+  "group": "Item icons",
+  "what": "Pumpkin Soup",
+  "size": "16 x 16",
+  "spec": "16 x 16 icon"
+ },
+ {
+  "file": "item_potato_pie.png",
+  "group": "Item icons",
+  "what": "Potato Pie",
+  "size": "16 x 16",
+  "spec": "16 x 16 icon"
+ },
+ {
+  "file": "item_butter_cake.png",
+  "group": "Item icons",
+  "what": "Butter Cake",
+  "size": "16 x 16",
+  "spec": "16 x 16 icon"
+ },
+ {
+  "file": "item_cornbread.png",
+  "group": "Item icons",
+  "what": "Cornbread",
+  "size": "16 x 16",
+  "spec": "16 x 16 icon"
+ },
+ {
+  "file": "item_steel_bar.png",
+  "group": "Item icons",
+  "what": "Steel Bar",
+  "size": "16 x 16",
+  "spec": "16 x 16 icon"
+ },
+ {
+  "file": "item_steel_knife.png",
+  "group": "Item icons",
+  "what": "Steel Knife",
+  "size": "16 x 16",
+  "spec": "16 x 16 icon"
+ },
+ {
+  "file": "item_steel_lantern.png",
+  "group": "Item icons",
+  "what": "Steel Lantern",
+  "size": "16 x 16",
+  "spec": "16 x 16 icon"
+ },
+ {
+  "file": "item_hollow_dust.png",
+  "group": "Item icons",
+  "what": "Hollow Dust",
+  "size": "16 x 16",
+  "spec": "16 x 16 icon"
+ },
+ {
+  "file": "item_old_coin.png",
+  "group": "Item icons",
+  "what": "Old Town Coin",
+  "size": "16 x 16",
+  "spec": "16 x 16 icon"
+ },
+ {
+  "file": "item_mill.png",
+  "group": "Item icons",
+  "what": "Hand Mill",
+  "size": "16 x 16",
+  "spec": "16 x 16 icon"
+ },
+ {
+  "file": "item_loom.png",
+  "group": "Item icons",
+  "what": "Loom",
+  "size": "16 x 16",
+  "spec": "16 x 16 icon"
+ },
+ {
+  "file": "item_churn.png",
+  "group": "Item icons",
+  "what": "Butter Churn",
+  "size": "16 x 16",
+  "spec": "16 x 16 icon"
+ },
+ {
+  "file": "item_cellar.png",
+  "group": "Item icons",
+  "what": "Cheese Cellar",
+  "size": "16 x 16",
+  "spec": "16 x 16 icon"
+ },
+ {
+  "file": "item_oven.png",
+  "group": "Item icons",
+  "what": "Brick Oven",
+  "size": "16 x 16",
+  "spec": "16 x 16 icon"
+ },
+ {
+  "file": "item_smelter.png",
+  "group": "Item icons",
+  "what": "Smelter",
+  "size": "16 x 16",
+  "spec": "16 x 16 icon"
+ },
+ {
+  "file": "item_chair.png",
+  "group": "Item icons",
+  "what": "Wooden Chair",
+  "size": "16 x 16",
+  "spec": "16 x 16 icon"
+ },
+ {
+  "file": "item_table.png",
+  "group": "Item icons",
+  "what": "Oak Table",
+  "size": "16 x 16",
+  "spec": "16 x 16 icon"
+ },
+ {
+  "file": "item_plant.png",
+  "group": "Item icons",
+  "what": "Potted Fern",
+  "size": "16 x 16",
+  "spec": "16 x 16 icon"
+ },
+ {
+  "file": "item_bookshelf.png",
+  "group": "Item icons",
+  "what": "Bookshelf",
+  "size": "16 x 16",
+  "spec": "16 x 16 icon"
+ },
+ {
+  "file": "item_rug.png",
+  "group": "Item icons",
+  "what": "Woven Rug",
+  "size": "16 x 16",
+  "spec": "16 x 16 icon"
+ },
+ {
+  "file": "item_painting.png",
+  "group": "Item icons",
+  "what": "Painting of the Valley",
+  "size": "16 x 16",
+  "spec": "16 x 16 icon"
+ },
+ {
+  "file": "item_lamp.png",
+  "group": "Item icons",
+  "what": "Standing Lamp",
+  "size": "16 x 16",
+  "spec": "16 x 16 icon"
+ },
+ {
+  "file": "item_flowerbox.png",
+  "group": "Item icons",
+  "what": "Flower Box",
+  "size": "16 x 16",
+  "spec": "16 x 16 icon"
+ },
+ {
+  "file": "prop_pact_stone.png",
+  "group": "Props",
+  "what": "the Pact Stone",
+  "size": "16 x 32",
+  "spec": "16 x 32, bottom aligned on its tile"
+ },
+ {
+  "file": "prop_board.png",
+  "group": "Props",
+  "what": "market board",
+  "size": "16 x 20",
+  "spec": "16 x 20, bottom aligned on its tile"
+ },
+ {
+  "file": "prop_well.png",
+  "group": "Props",
+  "what": "the old well",
+  "size": "16 x 20",
+  "spec": "16 x 20, bottom aligned on its tile"
+ },
+ {
+  "file": "prop_anvil.png",
+  "group": "Props",
+  "what": "anvil",
+  "size": "16 x 16",
+  "spec": "16 x 16, bottom aligned on its tile"
+ },
+ {
+  "file": "prop_forge.png",
+  "group": "Props",
+  "what": "forge",
+  "size": "16 x 24",
+  "spec": "16 x 24, bottom aligned on its tile"
+ },
+ {
+  "file": "prop_rack.png",
+  "group": "Props",
+  "what": "tanning rack",
+  "size": "16 x 20",
+  "spec": "16 x 20, bottom aligned on its tile"
+ },
+ {
+  "file": "prop_trough.png",
+  "group": "Props",
+  "what": "feed trough",
+  "size": "16 x 16",
+  "spec": "16 x 16, bottom aligned on its tile"
+ },
+ {
+  "file": "prop_wagon.png",
+  "group": "Props",
+  "what": "Saffi's caravan",
+  "size": "32 x 28",
+  "spec": "32 x 28, bottom aligned on its tile"
+ },
+ {
+  "file": "prop_wagon2.png",
+  "group": "Props",
+  "what": "second caravan wagon",
+  "size": "32 x 28",
+  "spec": "32 x 28, bottom aligned on its tile"
+ },
+ {
+  "file": "prop_lamp.png",
+  "group": "Props",
+  "what": "street lamp",
+  "size": "16 x 32",
+  "spec": "16 x 32, bottom aligned on its tile"
+ },
+ {
+  "file": "prop_sign.png",
+  "group": "Props",
+  "what": "signpost",
+  "size": "16 x 16",
+  "spec": "16 x 16, bottom aligned on its tile"
+ },
+ {
+  "file": "prop_barricade.png",
+  "group": "Props",
+  "what": "road barricade",
+  "size": "16 x 16",
+  "spec": "16 x 16, bottom aligned on its tile"
+ },
+ {
+  "file": "prop_counter.png",
+  "group": "Props",
+  "what": "shop counter",
+  "size": "16 x 16",
+  "spec": "16 x 16, bottom aligned on its tile"
+ },
+ {
+  "file": "prop_register.png",
+  "group": "Props",
+  "what": "cash register",
+  "size": "16 x 16",
+  "spec": "16 x 16, bottom aligned on its tile"
+ },
+ {
+  "file": "prop_shelf.png",
+  "group": "Props",
+  "what": "shop shelf",
+  "size": "16 x 24",
+  "spec": "16 x 24, bottom aligned on its tile"
+ },
+ {
+  "file": "prop_bed.png",
+  "group": "Props",
+  "what": "bed (head end)",
+  "size": "16 x 16",
+  "spec": "16 x 16, bottom aligned on its tile"
+ },
+ {
+  "file": "prop_bed_foot.png",
+  "group": "Props",
+  "what": "bed (foot end)",
+  "size": "16 x 16",
+  "spec": "16 x 16, bottom aligned on its tile"
+ },
+ {
+  "file": "prop_bench.png",
+  "group": "Props",
+  "what": "sewing bench",
+  "size": "16 x 18",
+  "spec": "16 x 18, bottom aligned on its tile"
+ },
+ {
+  "file": "prop_desk.png",
+  "group": "Props",
+  "what": "desk",
+  "size": "16 x 16",
+  "spec": "16 x 16, bottom aligned on its tile"
+ },
+ {
+  "file": "prop_stove.png",
+  "group": "Props",
+  "what": "cook stove",
+  "size": "16 x 16",
+  "spec": "16 x 16, bottom aligned on its tile"
+ },
+ {
+  "file": "prop_rug.png",
+  "group": "Props",
+  "what": "shop rug",
+  "size": "32 x 20",
+  "spec": "32 x 20, bottom aligned on its tile"
+ },
+ {
+  "file": "prop_tent.png",
+  "group": "Props",
+  "what": "riverside tent",
+  "size": "32 x 28",
+  "spec": "32 x 28, bottom aligned on its tile"
+ },
+ {
+  "file": "prop_ladder.png",
+  "group": "Props",
+  "what": "Old Town ladder",
+  "size": "16 x 16",
+  "spec": "16 x 16, bottom aligned on its tile"
+ },
+ {
+  "file": "prop_shopfront.png",
+  "group": "Props",
+  "what": "Old Town shopfront",
+  "size": "32 x 32",
+  "spec": "32 x 32, bottom aligned on its tile"
+ },
+ {
+  "file": "building_whitlock_barn.png",
+  "group": "Buildings",
+  "what": "Whitlock Barn",
+  "size": "164 x 136",
+  "spec": "164 x 136: the footprint (10 x 8 tiles) plus 2 px each side for the roof and 8 px on top for the chimney. Door at the same place."
+ },
+ {
+  "file": "building_ostby_house.png",
+  "group": "Buildings",
+  "what": "Ostby House",
+  "size": "116 x 120",
+  "spec": "116 x 120: the footprint (7 x 7 tiles) plus 2 px each side for the roof and 8 px on top for the chimney. Door at the same place."
+ },
+ {
+  "file": "building_strand_smithy.png",
+  "group": "Buildings",
+  "what": "Strand Smithy",
+  "size": "132 x 120",
+  "spec": "132 x 120: the footprint (8 x 7 tiles) plus 2 px each side for the roof and 8 px on top for the chimney. Door at the same place."
+ },
+ {
+  "file": "building_varga_tailoring.png",
+  "group": "Buildings",
+  "what": "Varga Tailoring",
+  "size": "132 x 120",
+  "spec": "132 x 120: the footprint (8 x 7 tiles) plus 2 px each side for the roof and 8 px on top for the chimney. Door at the same place."
+ },
+ {
+  "file": "building_the_lantern.png",
+  "group": "Buildings",
+  "what": "The Lantern",
+  "size": "180 x 136",
+  "spec": "180 x 136: the footprint (11 x 8 tiles) plus 2 px each side for the roof and 8 px on top for the chimney. Door at the same place."
+ },
+ {
+  "file": "building_schoolhouse.png",
+  "group": "Buildings",
+  "what": "Schoolhouse",
+  "size": "116 x 104",
+  "spec": "116 x 104: the footprint (7 x 6 tiles) plus 2 px each side for the roof and 8 px on top for the chimney. Door at the same place."
+ },
+ {
+  "file": "building_reeves_house.png",
+  "group": "Buildings",
+  "what": "Reeve's House",
+  "size": "116 x 104",
+  "spec": "116 x 104: the footprint (7 x 6 tiles) plus 2 px each side for the roof and 8 px on top for the chimney. Door at the same place."
+ }
+]
