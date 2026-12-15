@@ -37,6 +37,9 @@ func perform(pid: String, action: String, a: Dictionary) -> bool:
 		"loot": loot(pid, a["item"], int(a["n"]), int(a.get("xp", 0)), int(a.get("grit", 0)))
 		"find_sword": find_sword(pid)
 		"delve_floor": gs.s["delve_best"] = maxi(int(gs.s["delve_best"]), int(a["floor"]))
+		"open_gate": open_gate(pid, int(a["street"]))
+		"light_lantern": light_lantern(pid, int(a["street"]))
+		"spend": gs.remove_item(a["item"], int(a.get("n", 1)))
 		"delve_loss": delve_loss(pid)
 		"harvest": harvest(pid, a["tile"])
 		"feed": fill_trough(pid)
@@ -192,7 +195,8 @@ func mine(pid: String, t: Vector2i) -> void:
 
 ## Loot found below (the delve itself runs on the finder's machine).
 func loot(pid: String, id: String, n: int, xp: int, grit: int) -> void:
-	gs.add_item(id, n)
+	if id != "" and n > 0:
+		gs.add_item(id, n)
 	if grit > 0:
 		gs.burn(pid, gs.grit_cost(grit, "smith", pid))
 	if xp > 0 and id in ["iron_ore", "coal"]:
@@ -204,6 +208,30 @@ func find_sword(pid: String) -> void:
 		return
 	gs.s["tools"]["sword"] = 1
 	gs.add_item("sword", 1)
+
+## Opens the blocked way at the end of an Old Town street with trade-made goods.
+func open_gate(pid: String, street: int) -> void:
+	var g: Dictionary = Data.GATES.get(street, {})
+	if g.is_empty() or gs.s["gates"].has(street):
+		return
+	if gs.count(g["item"]) < int(g["n"]):
+		toast("You need %d %s." % [int(g["n"]), Data.ITEMS[g["item"]]["name"].to_lower()], pid)
+		return
+	gs.remove_item(g["item"], int(g["n"]))
+	gs.s["gates"].append(street)
+	gs.gain_xp(g["trade"], 25)
+	toast("The way to %s is open." % Data.STREETS[street], pid)
+
+## Relights a street lantern with coal. Lit lanterns are shortcuts from the well.
+func light_lantern(pid: String, street: int) -> void:
+	if gs.s["lanterns"].has(street):
+		return
+	if gs.count("coal") < Data.LANTERN_COST:
+		toast("The lantern needs a lump of coal.", pid)
+		return
+	gs.remove_item("coal", Data.LANTERN_COST)
+	gs.s["lanterns"].append(street)
+	toast("The lantern on %s burns again. You can climb straight down here from the well." % Data.STREETS[street - 1], pid)
 
 func delve_loss(pid: String) -> void:
 	var lost := mini(int(int(gs.s["coins"]) * 0.1), 200)

@@ -234,6 +234,18 @@ def wool_icon(col):
         ellipse(im, x, y, 3.5, 3.2, col)
     return finish(im, 0.12, 0.2)
 
+def split_wedge_icon():
+    im = new(16, 16)
+    poly(im, [(3, 3), (13, 3), (9, 14), (7, 14)], METAL)
+    rect(im, 3, 3, 10, 2, light(METAL, 0.3)); line(im, 8, 5, 8, 12, METAL_D)
+    return finish(im, 0.1)
+
+def flare_icon():
+    im = new(16, 16)
+    rect(im, 6, 6, 4, 9, hexc("8a5a34")); rect(im, 5, 6, 6, 1, METAL_D)
+    ellipse(im, 8, 4, 3.5, 3.5, hexc("ffb040")); ellipse(im, 8, 4, 1.8, 2, hexc("fff0a0"))
+    return finish(im, 0.05, 0.1)
+
 def icon_for(iid, kind, col):
     c = col
     table = {
@@ -253,7 +265,7 @@ def icon_for(iid, kind, col):
         "needles": needles_icon, "horseshoes": horseshoe_icon, "cookpot": pot_icon, "steel_knife": knife_icon, "steel_lantern": lantern_icon,
         "flour": lambda: sack_icon(hexc("efe6d4")), "butter": lambda: block_icon(hexc("f6dc78")),
         "cloth": lambda: bolt_icon(hexc("e8e0cc")), "wool_cloth": lambda: bolt_icon(hexc("a8786a")),
-        "hollow_dust": lambda: vial_icon(hexc("6ab0a8")), "old_coin": lambda: coin_icon(hexc("e0b440")),
+        "hollow_dust": lambda: vial_icon(hexc("6ab0a8")), "wedge": split_wedge_icon, "flare": flare_icon, "old_coin": lambda: coin_icon(hexc("e0b440")),
     }
     if iid in table:
         return table[iid]()

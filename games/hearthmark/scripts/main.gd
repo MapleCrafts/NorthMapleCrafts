@@ -717,6 +717,8 @@ func focus() -> Dictionary:
 			return {"kind": "delve", "what": "up"}
 		if t == delve.shopfront:
 			return {"kind": "delve", "what": "shopfront"}
+		if t == delve.lantern and not gs.s["lanterns"].has(delve.floor_n):
+			return {"kind": "delve", "what": "lantern"}
 		return {}
 	if npc_tiles.has(t):
 		return {"kind": "npc", "id": npc_tiles[t]}
@@ -765,7 +767,12 @@ func prompt_text() -> String:
 			return "A / E: " + thing_prompt(f["data"])
 		"delve":
 			match f["what"]:
-				"down": return "A / E: " + ("Climb down to floor %d" % (delve.floor_n + 1) if delve.floor_n < DelveScript.MAX_FLOOR else "The way down is sealed")
+				"down":
+					match delve.far_end():
+						"gate": return "A / E: Look at " + Data.GATES[delve.floor_n]["name"].to_lower()
+						"sealed": return "A / E: Look at the sealed door"
+					return "A / E: Go on to " + Data.STREETS[delve.floor_n]
+				"lantern": return "A / E: Relight the old lantern (1 coal)"
 				"up": return "A / E: Climb back up to Hearthmark"
 				_: return "A / E: Look at the old shopfront"
 		"placed":
@@ -809,6 +816,10 @@ func tool_prompt() -> String:
 	if in_delve():
 		if id == "sword":
 			return "X / Space: Swing the sword"
+		if id == "wedge":
+			return "X / Space: Drive in a splitting wedge"
+		if id == "flare":
+			return "X / Space: Light a flare"
 		if id == "pickaxe" and delve.rocks.has(t):
 			return "X / Space: Break the rock"
 		if Data.ITEMS[id]["kind"] == "food":
@@ -948,6 +959,17 @@ func use_tool() -> void:
 		if id == "pickaxe":
 			if not delve.mine(target_tile()):
 				toast("Nothing to break there.")
+		elif id == "wedge":
+			var n: int = delve.split_line(target_tile(), player.facing)
+			if n > 0:
+				do("spend", {"item": "wedge"})
+				toast("Crack! %d rocks split." % n)
+			else:
+				toast("Face a line of rubble first.")
+		elif id == "flare":
+			do("spend", {"item": "flare"})
+			delve.flare(player.position)
+			toast("The flare blazes. The Hollows freeze, and ore glints in the rubble.")
 		elif Data.ITEMS[id]["kind"] == "food":
 			delve.hp = mini(DelveScript.MAX_HP, delve.hp + 25)
 			do("use", {"slot": selected, "tile": target_tile(), "dir": player.facing, "home": "delve"})
@@ -969,14 +991,20 @@ func enter_delve(n: int) -> void:
 func delve_act(what: String) -> void:
 	match what:
 		"down":
-			if delve.floor_n >= DelveScript.MAX_FLOOR:
-				screens.show("A sealed door", "Below the last ladder is a door of black iron with the same six sigils as the Pact Stone. The sixth sigil glows faintly when you come near.\n\nIt won't open. Not yet.", [["Close", screens.close]])
-				return
+			match delve.far_end():
+				"sealed":
+					screens.show("A sealed door", "At the end of the first Hearthmark's street is a door of black iron with the same six sigils as the Pact Stone. The sixth sigil glows faintly when you come near.\n\nIt won't open. Not yet.", [["Close", screens.close]])
+					return
+				"gate":
+					screens.gate(delve.floor_n)
+					return
 			delve.enter(delve.floor_n + 1)
 			do("delve_floor", {"floor": delve.floor_n})
 			teleport(delve.ladder_up + Vector2i(1, 0))
-			if delve.floor_n % 5 == 0:
-				toast("Floor %d. You can climb straight back down here from the well." % delve.floor_n)
+			toast("You come out on %s." % delve.street_name())
+		"lantern":
+			do("light_lantern", {"street": delve.floor_n})
+			delve.queue_redraw()
 		"up": leave_delve()
 		"shopfront": screens.shopfront(delve.floor_n)
 

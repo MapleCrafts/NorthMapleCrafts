@@ -213,9 +213,9 @@ func delves() -> void:
 	check(game.gs.count("sword") == 1 and int(s["tools"]["sword"]) == 1, "found great-aunt's sword")
 	game.enter_delve(1)
 	await process_frame
-	check(game.in_delve() and game.area_name.begins_with("The Old Town"), "climbed down to floor 1")
-	check(game.delve.reachable(game.delve.ladder_up).has(game.delve.ladder_down), "the way down can be reached")
-	check(int(s["delve_best"]) == 1, "deepest floor is saved")
+	check(game.in_delve() and game.area_name.begins_with("Old Town"), "climbed down to street 1")
+	check(game.delve.reachable(game.delve.ladder_up).has(game.delve.ladder_down), "the far end can be reached")
+	check(int(s["delve_best"]) == 1, "furthest street is saved")
 	# fight: put a monster right in front and swing until it drops
 	for m in game.delve.monsters:
 		m.queue_free()
@@ -240,9 +240,42 @@ func delves() -> void:
 	game.tool_cooldown = 0
 	game.use_tool()
 	check(game.gs.count("iron_ore") > ore, "mined ore below")
-	# deeper
+	# wedge and flare (made at the forge, used instead of bombs)
+	game.gs.add_item("wedge", 1)
+	game.gs.add_item("flare", 1)
+	var line_start: Vector2i = game.player_tile() + Vector2i(1, 0)
+	for i in 3:
+		game.delve.walls.erase(line_start + Vector2i(i, 0))
+		game.delve.rocks[line_start + Vector2i(i, 0)] = "stone"
+	game.selected = slot_of("wedge")
+	game.tool_cooldown = 0
+	game.use_tool()
+	check(not game.delve.rocks.has(line_start + Vector2i(2, 0)) and game.gs.count("wedge") == 0, "a splitting wedge cracks a line of rubble")
+	var hid: Vector2i = game.player_tile() + Vector2i(0, 1)
+	game.delve.walls.erase(hid)
+	game.delve.rocks[hid] = "stone"
+	game.delve.hidden_ore[hid] = true
+	game.selected = slot_of("flare")
+	game.tool_cooldown = 0
+	game.use_tool()
+	check(game.delve.rocks.get(hid, "") == "ore" and game.gs.count("flare") == 0, "a flare shows ore hidden in rubble")
+	# lantern shortcut
+	game.gs.add_item("coal", 2)
+	game.delve.floor_n = 1
+	game.do("light_lantern", {"street": 3})
+	check(s["lanterns"].has(3), "relit a street lantern with coal")
+	# deeper: street 2 ends in a caved-in stair that needs leather (rancher)
 	game.delve_act("down")
-	check(game.delve.floor_n == 2 and int(s["delve_best"]) == 2, "climbed down to floor 2")
+	check(game.delve.floor_n == 2 and int(s["delve_best"]) == 2, "walked on to street 2")
+	check(game.delve.far_end() == "gate", "street 2 ends in a blocked stair")
+	game.delve_act("down")
+	check(game.menu.is_open() and game.delve.floor_n == 2, "the blocked stair needs goods")
+	game.screens.close()
+	game.gs.add_item("leather", 4)
+	game.do("open_gate", {"street": 2})
+	check(s["gates"].has(2) and game.delve.far_end() == "", "leather straps open the way")
+	game.delve_act("down")
+	check(game.delve.floor_n == 3, "walked on to street 3")
 	# knocked out
 	var coins: int = s["coins"]
 	game.delve.hurt_player(999, Vector2.ZERO)

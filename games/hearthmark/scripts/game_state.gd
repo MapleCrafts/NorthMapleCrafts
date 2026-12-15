@@ -59,7 +59,9 @@ func new_game(trade: String, host_name: String) -> void:
 		"livelihood": {},      # HIDDEN: each villager's trade health, 0-100
 		"xp": {}, "spent_points": 0, "perks": [],
 		"tools": {"hoe": 0, "can": 0, "pickaxe": 0, "sword": 0},
-		"delve_best": 0,       # deepest Old Town floor reached (you can return to every 5th)
+		"delve_best": 0,       # furthest Old Town street reached
+		"gates": [],           # Old Town gates opened (street numbers)
+		"lanterns": [1],       # Old Town street lanterns relit (you can climb down to these)
 		"rain": false, "event": "",
 		"day_log": {"earned": 0, "sold": 0},
 		"town_projects": [],          # reserved for town building
@@ -132,6 +134,10 @@ func load_save() -> bool:
 		s["stations"][st]["left"] = int(s["stations"][st]["left"])
 	if not s.has("placed"):
 		s["placed"] = {}
+	# Old Town streets (added in build 5): fill in for older saves, ints again after JSON
+	s["gates"] = (s.get("gates", []) as Array).map(func(v): return int(v))
+	s["lanterns"] = (s.get("lanterns", [1]) as Array).map(func(v): return int(v))
+	s["delve_best"] = int(s.get("delve_best", 0))
 	for it in s["inv"]:
 		if it != null:
 			it["n"] = int(it["n"])

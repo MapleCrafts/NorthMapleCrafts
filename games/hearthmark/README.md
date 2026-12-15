@@ -60,11 +60,15 @@ festival (`Data.FESTIVALS`): villagers gather at the Pact Stone and prices move.
 
 ## The Old Town delves
 
-The old well in the square leads down. The first visit gives you your
-great-aunt's sword. 15 floors; every 5th has a lore shopfront and can be
-returned to directly. Monsters run locally on each player's machine; loot
-goes into the shared pack through `game.do("loot")`. Knocked out = wake at
-home, minus up to 10% of coins (max 200).
+The old well in the square leads down to the Old Town: 12 buried streets
+(`Data.STREETS`). The first visit gives you your great-aunt's sword. Each
+street runs left to right through rubble and Hollows. Some far ends are blocked
+(`Data.GATES`) until a trade opens them with goods: leather, iron bars, cloth,
+stew and wheat. Relight a street's lantern with coal and the well can take you
+straight there. The smith makes splitting wedges (crack a line of rubble) and
+flare lanterns (stun monsters, show hidden ore) at the forge. Monsters run
+locally on each player's machine; loot and progress go through `game.do()`.
+Knocked out = wake at home, minus up to 10% of coins (max 200).
 
 ## Art
 

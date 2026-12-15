@@ -103,6 +103,9 @@ const ITEMS := {
 	# --- found in the Old Town delves
 	"hollow_dust": {"name": "Hollow Dust", "kind": "good", "base": 45, "color": Color(0.45, 0.6, 0.6)},
 	"old_coin": {"name": "Old Town Coin", "kind": "good", "base": 150, "color": Color(0.9, 0.75, 0.3)},
+	# --- made at the forge for the Old Town (instead of bombs)
+	"wedge": {"name": "Splitting Wedge", "kind": "good", "base": 60, "trade": "smith", "color": Color(0.6, 0.62, 0.68)},
+	"flare": {"name": "Flare Lantern", "kind": "good", "base": 55, "trade": "smith", "color": Color(1.0, 0.7, 0.3)},
 	# --- station kits: place them in a home or on land you own
 	"mill": {"name": "Hand Mill", "kind": "station", "price": 800, "color": Color(0.6, 0.55, 0.5)},
 	"loom": {"name": "Loom", "kind": "station", "price": 900, "color": Color(0.6, 0.42, 0.25)},
@@ -184,6 +187,8 @@ const RECIPES := [
 	{"id": "steel_bar", "station": "smelter", "needs": {"iron_bar": 2, "coal": 2}, "minutes": 90},
 	{"id": "steel_knife", "station": "forge", "needs": {"steel_bar": 1, "leather": 1}, "minutes": 90},
 	{"id": "steel_lantern", "station": "forge", "needs": {"steel_bar": 1, "iron_bar": 1}, "minutes": 80},
+	{"id": "wedge", "station": "forge", "needs": {"iron_bar": 1}, "minutes": 30},
+	{"id": "flare", "station": "forge", "needs": {"coal": 1, "cloth": 1}, "minutes": 30},
 ]
 
 # Tool upgrades: bought from Greta, or forged yourself from iron bars.
@@ -437,3 +442,21 @@ const FESTIVALS := {
 }
 # Where villagers stand during a festival (a ring around the Pact Stone).
 const FESTIVAL_SPOTS := [Vector2i(47, 33), Vector2i(50, 32), Vector2i(53, 33), Vector2i(55, 36), Vector2i(53, 39), Vector2i(50, 40), Vector2i(47, 39), Vector2i(45, 36)]
+
+# --- The Old Town: the first Hearthmark, buried under the well -------------------
+# Twelve buried streets in a row. Some streets end in a blocked way through that
+# only a trade can open (the "key" is goods). Street lanterns, once relit with
+# coal, let you climb straight down to that street from the well.
+const STREETS := ["Well Steps", "Chandler Row", "Market Row", "Coopers' Lane", "Weavers' Lane", "Drapers' Court",
+	"Bakers' Row", "Hearth Square", "Granary Walk", "Seed Vault Lane", "Founders' Way", "The First Hearthmark"]
+const GATES := {   # street number -> the blocked way at its far end
+	2: {"name": "A caved-in stair", "text": "The stair down has slumped. Leather straps could lash the old beams back in place.", "item": "leather", "n": 4, "trade": "rancher"},
+	4: {"name": "A rusted iron gate", "text": "The hinges have rusted away. A smith could hang it again with new iron.", "item": "iron_bar", "n": 2, "trade": "smith"},
+	6: {"name": "A deep drop", "text": "The street just stops. Far below, the cobbles carry on. You'd need a long cloth rope.", "item": "cloth", "n": 3, "trade": "tailor"},
+	8: {"name": "The Hearth Shrine", "text": "A cold hearth with a bowl in front of it. The carving says: \"Feed the hearth and it will let you pass.\"", "item": "stew", "n": 1, "trade": "cook"},
+	10: {"name": "The seed vault door", "text": "A round door with a grain-scale lock. One pan of the scale is empty, waiting.", "item": "wheat", "n": 10, "trade": "farmer"},
+}
+const LANTERN_COST := 1     # coal to relight a street lantern
+const WEDGE_REACH := 5      # rocks a splitting wedge cracks in a line
+const FLARE_SECONDS := 5.0
+

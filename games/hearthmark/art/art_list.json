@@ -763,6 +763,20 @@
   "spec": "16 x 16 icon"
  },
  {
+  "file": "item_wedge.png",
+  "group": "Item icons",
+  "what": "Splitting Wedge",
+  "size": "16 x 16",
+  "spec": "16 x 16 icon"
+ },
+ {
+  "file": "item_flare.png",
+  "group": "Item icons",
+  "what": "Flare Lantern",
+  "size": "16 x 16",
+  "spec": "16 x 16 icon"
+ },
+ {
   "file": "item_mill.png",
   "group": "Item icons",
   "what": "Hand Mill",

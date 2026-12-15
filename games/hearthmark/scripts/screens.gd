@@ -426,20 +426,30 @@ func old_well() -> void:
 		show("The old well", "The boards over the well are loose. Under them, wrapped in oilcloth, is a short sword with your great-aunt's mark on the hilt, and a note:\n\n\"The Old Town is under all of us. Mind the Hollows. Bring bread.\"\n\nA rope ladder goes down into the dark.",
 			[["Take the sword", func(): act("find_sword"); close(); game.toast("You got a sword. Pick it on your hotbar and press X / Space to swing.")]])
 		return
-	var opts := [["Climb down (floor 1)", func(): close(); game.enter_delve(1)]]
-	var best: int = int(gs.s["delve_best"])
-	for f in [5, 10, 15]:
-		if best >= f:
-			opts.append(["Climb straight down to floor %d" % f, func(): close(); game.enter_delve(f)])
+	var opts := []
+	var lit: Array = gs.s["lanterns"].duplicate()
+	lit.sort()
+	for n in lit:
+		opts.append(["Climb down to %s" % Data.STREETS[n - 1], func(): close(); game.enter_delve(n)])
 	opts.append(["Not now", close])
-	var txt := "Cold air breathes up from the Old Town. Somewhere far below, a shop bell rings.\n\nDeepest floor reached: %d of 15.\nTip: food heals you down there. If you're knocked out you wake at home and lose a few coins." % best
+	var txt := "Cold air breathes up from the Old Town, the first Hearthmark, buried under this one. Somewhere below, a shop bell rings.\n\nFurthest street reached: %d of %d.\nRelight a street's old lantern with coal and you can climb straight down to it. Smiths make splitting wedges and flare lanterns at the forge. Food heals you down there." % [int(gs.s["delve_best"]), Data.STREETS.size()]
 	show("The old well", txt, opts)
 
-## Every fifth floor has the front of an old shop, with a scrap of the town's story.
+## A blocked way at the end of a street, opened with goods from a trade.
+func gate(street: int) -> void:
+	var g: Dictionary = Data.GATES[street]
+	var have: int = game.gs.count(g["item"])
+	var need: int = g["n"]
+	var txt := "%s\n\nNeeds %d %s (you have %d). That's %s work." % [g["text"], need, Data.ITEMS[g["item"]]["name"].to_lower(), have, "a " + Data.TRADES[g["trade"]].to_lower() + "'s"]
+	show(g["name"], txt, [["Use %d %s" % [need, Data.ITEMS[g["item"]]["name"].to_lower()], func(): act("open_gate", {"street": street}); close(), have < need], ["Leave it", close]])
+
+## Some streets have the front of an old shop, with a scrap of the town's story.
 const SHOPFRONTS := {
+	3: ["A chandler's shopfront", "Candle moulds and a cold vat. A notice in the window: \"Six trades, six doors, one square. What one makes, another needs.\""],
 	5: ["A weaver's shopfront", "Bolts of cloth gone to dust. Over the door, a needle sigil, the same as one on the Pact Stone. A ledger on the counter lists the same family name for two hundred years."],
-	10: ["A grocer's shopfront", "The shelves are full of tins with your great-aunt's mark, but older, much older. A sign in the window reads: \"We sell what others make. Everyone needs us.\" Someone has scratched underneath: \"Until there's no one left to make anything.\""],
-	15: ["The first Hearthmark", "This is your store. The same counter, the same door, the same mark. A painted list on the wall names five trades, crossed out one by one. The last line, in fresh paint: \"The town above starts again.\""],
+	7: ["A baker's shopfront", "The oven door hangs open. Scratched into the bricks: \"The grocer bought the mill. Then the dairy. Then us.\""],
+	9: ["A grocer's shopfront", "The shelves are full of tins with your great-aunt's mark, but older, much older. A sign in the window reads: \"We sell what others make. Everyone needs us.\" Someone has scratched underneath: \"Until there's no one left to make anything.\""],
+	12: ["The first Hearthmark", "This is your store. The same counter, the same door, the same mark. A painted list on the wall names five trades, crossed out one by one. The last line, in fresh paint: \"The town above starts again.\""],
 }
 
 func shopfront(floor_n: int) -> void:

@@ -1,20 +1,25 @@
 extends Node2D
 ## ---------------------------------------------------------------------------
-## Delve: the Old Town under the well. Floors are made fresh each time you go
-## down: stone rooms with pillars, ore rocks, Hollows and rust-moths, and a
-## ladder to the next floor. Every 5th floor holds an old shopfront (lore).
+## The Old Town: the first Hearthmark, buried under the well. It is a row of
+## twelve buried streets (Data.STREETS). Each street runs left to right: you
+## climb in at the left, dig through rubble, fight Hollows and rust-moths, and
+## leave by the far end. Some far ends are blocked (Data.GATES) until a trade
+## opens them with goods. Each street has an old lantern; relight it with coal
+## and the well can take you straight there.
 ##
-## The delve runs on each player's own machine (monsters are local), and loot
-## goes into the shared pack through game.do("loot", ...), so it works in co-op.
-## It lives in an unused corner of the map (RECT) that's otherwise empty.
+## The street runs on each player's own machine (monsters are local); loot and
+## progress go through game.do(...), so it works in co-op.
+## It lives in an unused corner of the map (RECT).
 ## ---------------------------------------------------------------------------
 
 const Data = preload("res://scripts/data.gd")
 const Art = preload("res://scripts/art.gd")
 const T := 32
-const RECT := Rect2i(110, 26, 22, 18)   # where floors are built, in map tiles
-const MAX_FLOOR := 15
+const RECT := Rect2i(110, 26, 22, 18)   # where streets are built, in map tiles
+const MAX_FLOOR := 12                    # streets (kept as "floor" in code for short)
 const MAX_HP := 100
+const STREET_TOP := 30                   # first walkable row
+const STREET_BOTTOM := 39                # last walkable row
 
 ## A monster. kind: "hollow" (slow, tough) or "moth" (fast, fragile).
 class Monster extends Node2D:
@@ -24,46 +29,44 @@ class Monster extends Node2D:
 	var damage := 8
 	var cooldown := 0.0
 	var hurt := 0.0
+	var stun := 0.0
 	var anim := 0.0
 
 	func _process(delta: float) -> void:
 		anim += delta
 		hurt = maxf(0.0, hurt - delta)
+		stun = maxf(0.0, stun - delta)
 		queue_redraw()
 
 	func _draw() -> void:
-		var flash := Color(1, 0.6, 0.6) if hurt > 0 else Color.WHITE
+		var flash := Color(1, 0.6, 0.6) if hurt > 0 else (Color(0.7, 0.8, 1.0) if stun > 0 else Color.WHITE)
 		var t: Texture2D = Art.tex(kind)
 		if t:
 			Art.shadow(self, Vector2.ZERO, 12 if kind == "hollow" else 7)
-			var fw := 16
 			var lift := 0.0 if kind == "hollow" else -10.0 - sin(anim * 3.0) * 3.0
-			Art.draw2x(self, t, Vector2(0, lift), fw, int(anim * (3.0 if kind == "hollow" else 10.0)) % 2, 0, 0, false, flash)
+			Art.draw2x(self, t, Vector2(0, lift), 16, 0 if stun > 0 else int(anim * (3.0 if kind == "hollow" else 10.0)) % 2, 0, 0, false, flash)
 			return
 		if kind == "hollow":
 			Art.shadow(self, Vector2.ZERO, 12)
-			var bob := sin(anim * 4.0) * 1.5
-			draw_rect(Rect2(-11, -30 + bob, 22, 30), Art.OUTLINE)
-			draw_rect(Rect2(-10, -29 + bob, 20, 28), Color(0.28, 0.27, 0.33) * flash)
-			draw_rect(Rect2(-7, -22 + bob, 4, 3), Color(0.6, 0.95, 0.85))
-			draw_rect(Rect2(3, -22 + bob, 4, 3), Color(0.6, 0.95, 0.85))
+			draw_rect(Rect2(-11, -30, 22, 30), Art.OUTLINE)
+			draw_rect(Rect2(-10, -29, 20, 28), Color(0.28, 0.27, 0.33) * flash)
 		else:
-			var flap := absf(sin(anim * 14.0)) * 8.0
 			Art.shadow(self, Vector2.ZERO, 6)
-			draw_colored_polygon(PackedVector2Array([Vector2(0, -18), Vector2(-6 - flap, -26), Vector2(-4, -12)]), Color(0.85, 0.45, 0.2) * flash)
-			draw_colored_polygon(PackedVector2Array([Vector2(0, -18), Vector2(6 + flap, -26), Vector2(4, -12)]), Color(0.85, 0.45, 0.2) * flash)
-			draw_circle(Vector2(0, -18), 4, Art.OUTLINE)
+			draw_circle(Vector2(0, -18), 6, Color(0.85, 0.45, 0.2) * flash)
 
 var game                 # main.gd
 var active := false
-var floor_n := 0
+var floor_n := 0         # the street number, 1-12
 var hp := MAX_HP
 var invulnerable := 0.0
 var walls := {}          # Vector2i -> true
-var rocks := {}          # Vector2i -> "ore" | "coal"
+var rocks := {}          # Vector2i -> "ore" | "coal" | "stone"
+var hidden_ore := {}     # Vector2i -> true for plain-looking rubble with ore inside
 var ladder_up := Vector2i.ZERO
-var ladder_down := Vector2i.ZERO
+var ladder_down := Vector2i.ZERO   # the far end: stair, gate or sealed door
+var lantern := Vector2i.ZERO
 var shopfront := Vector2i(-1, -1)
+var flare_left := 0.0
 var monsters: Array = []
 var rng := RandomNumberGenerator.new()
 
@@ -71,7 +74,7 @@ func _ready() -> void:
 	rng.randomize()
 	z_index = 0
 
-# ============================================================ floors
+# ============================================================ streets
 
 func enter(n: int) -> void:
 	active = true
@@ -83,52 +86,76 @@ func enter(n: int) -> void:
 func leave() -> void:
 	active = false
 	visible = false
+	flare_left = 0.0
 	for m in monsters:
 		m.queue_free()
 	monsters.clear()
 
 func inner() -> Rect2i:
-	return RECT.grow(-1)
+	return Rect2i(RECT.position.x + 1, STREET_TOP, RECT.size.x - 2, STREET_BOTTOM - STREET_TOP + 1)
+
+func street_name() -> String:
+	return Data.STREETS[clampi(floor_n - 1, 0, Data.STREETS.size() - 1)]
+
+## What blocks the far end: "" (open stair), "gate" or "sealed".
+func far_end() -> String:
+	if floor_n >= MAX_FLOOR:
+		return "sealed"
+	if Data.GATES.has(floor_n) and not game.gs.s["gates"].has(floor_n):
+		return "gate"
+	return ""
 
 func build_floor() -> void:
 	for m in monsters:
 		m.queue_free()
 	monsters.clear()
+	var mid := (STREET_TOP + STREET_BOTTOM) / 2
+	ladder_up = Vector2i(RECT.position.x + 1, mid)
+	ladder_down = Vector2i(RECT.end.x - 2, mid)
+	lantern = Vector2i(RECT.position.x + 3, STREET_TOP)
 	for attempt in 30:
 		walls.clear()
 		rocks.clear()
+		hidden_ore.clear()
 		for y in range(RECT.position.y, RECT.end.y):
 			for x in range(RECT.position.x, RECT.end.x):
 				var t := Vector2i(x, y)
-				if not inner().has_point(t) or rng.randf() < 0.12:
-					walls[t] = true
-		ladder_up = inner().position + Vector2i(1, 1)
-		ladder_down = inner().end - Vector2i(2 + rng.randi_range(0, 6), 2 + rng.randi_range(0, 4))
-		for t in [ladder_up, ladder_down, ladder_up + Vector2i(0, 1), ladder_up + Vector2i(1, 0)]:
-			walls.erase(t)
+				if not inner().has_point(t):
+					walls[t] = true      # house fronts above, cellar walls below
+				elif rng.randf() < 0.08 and absi(x - ladder_up.x) > 2 and absi(x - ladder_down.x) > 1:
+					walls[t] = true      # fallen masonry
+		walls.erase(lantern)
 		if reachable(ladder_up).has(ladder_down):
 			break
 	var open := reachable(ladder_up).keys()
-	open.erase(ladder_up)
-	open.erase(ladder_down)
+	for t in [ladder_up, ladder_down, lantern, lantern + Vector2i(0, 1)]:
+		open.erase(t)
 	open.shuffle()
 	shopfront = Vector2i(-1, -1)
-	if floor_n % 5 == 0 and open.size() > 0:
-		shopfront = open.pop_back()
-	for i in mini(10 + floor_n, open.size() / 3):
+	if screens_has_shopfront():
+		shopfront = Vector2i(RECT.position.x + 10 + rng.randi_range(0, 4), RECT.position.y + 3)
+	# rubble: plenty of it, some with ore or coal showing, some hiding ore
+	for i in mini(26 + floor_n * 2, open.size() / 2):
 		var rt: Vector2i = open.pop_back()
 		if rt.distance_to(ladder_up) < 2.5 or rt.distance_to(ladder_down) < 1.5:
-			continue   # keep the ladders clear
-		rocks[rt] = "coal" if rng.randf() < 0.3 else "ore"
-	for i in mini(2 + floor_n / 2, 10):
+			continue
+		var r := rng.randf()
+		rocks[rt] = "ore" if r < 0.18 else ("coal" if r < 0.32 else "stone")
+		if rocks[rt] == "stone" and rng.randf() < 0.15 + floor_n * 0.01:
+			hidden_ore[rt] = true
+	for i in mini(2 + floor_n / 2, 9):
 		if open.is_empty():
 			break
 		var t: Vector2i = open.pop_back()
-		if t.distance_to(ladder_up) < 5:
+		if t.distance_to(ladder_up) < 6:
 			continue
 		spawn_monster(t, "moth" if rng.randf() < 0.35 else "hollow")
 
-## Every floor tile you can walk to from `from`.
+## Streets with an old shopfront to read (Screens.SHOPFRONTS).
+func screens_has_shopfront() -> bool:
+	return floor_n in [3, 5, 7, 9, 12]
+
+## Every floor tile you can walk to from `from`, ignoring rubble (it can be dug).
 func reachable(from: Vector2i) -> Dictionary:
 	var seen := {from: true}
 	var todo := [from]
@@ -144,7 +171,7 @@ func reachable(from: Vector2i) -> Dictionary:
 func spawn_monster(t: Vector2i, kind: String) -> void:
 	var m := Monster.new()
 	m.kind = kind
-	var tough := 1.0 + floor_n * 0.12
+	var tough := 1.0 + floor_n * 0.15
 	if kind == "hollow":
 		m.hp = int(30 * tough)
 		m.speed = 42.0
@@ -159,7 +186,7 @@ func spawn_monster(t: Vector2i, kind: String) -> void:
 	monsters.append(m)
 
 func blocks(t: Vector2i) -> bool:
-	return walls.has(t) or rocks.has(t) or not RECT.has_point(t)
+	return walls.has(t) or rocks.has(t) or not RECT.has_point(t) or t == lantern or t == shopfront
 
 # ============================================================ every frame
 
@@ -167,9 +194,14 @@ func _process(delta: float) -> void:
 	if not active or game.menu.is_open():
 		return
 	invulnerable = maxf(0.0, invulnerable - delta)
+	if flare_left > 0:
+		flare_left = maxf(0.0, flare_left - delta)
+		queue_redraw()
 	var pp: Vector2 = game.player.position
 	for m in monsters:
 		m.cooldown = maxf(0.0, m.cooldown - delta)
+		if m.stun > 0:
+			continue
 		var to: Vector2 = pp - m.position
 		if to.length() < 22:
 			if m.cooldown <= 0 and invulnerable <= 0:
@@ -205,18 +237,49 @@ func attack(power: int) -> void:
 				game.do("loot", {"item": drop, "n": 1, "xp": 8})
 				game.toast("The %s crumbles. You found %s." % ["Hollow" if m.kind == "hollow" else "rust-moth", Data.ITEMS[drop]["name"].to_lower()])
 
-## Break a rock with the pickaxe. Deeper floors give more.
+## Break a rock with the pickaxe. Deeper streets give more.
 func mine(t: Vector2i) -> bool:
 	if not rocks.has(t):
 		return false
-	var id := "coal" if rocks[t] == "coal" else "iron_ore"
+	var kind: String = rocks[t]
 	rocks.erase(t)
-	game.do("loot", {"item": id, "n": 1 + floor_n / 4, "xp": 6, "grit": 4})
+	if hidden_ore.has(t):
+		hidden_ore.erase(t)
+		kind = "ore"
+	if kind == "stone":
+		game.do("loot", {"item": "coal", "n": 1, "xp": 2, "grit": 3} if rng.randf() < 0.12 else {"item": "", "n": 0, "grit": 3})
+	else:
+		game.do("loot", {"item": "coal" if kind == "coal" else "iron_ore", "n": 1 + floor_n / 4, "xp": 6, "grit": 4})
 	queue_redraw()
 	return true
 
+## Splitting wedge: cracks every rock in a line in front of you.
+func split_line(from: Vector2i, dir: Vector2i) -> int:
+	var n := 0
+	var t := from
+	for i in 10:
+		if walls.has(t) or not inner().has_point(t) or n >= Data.WEDGE_REACH:
+			break
+		if rocks.has(t):
+			mine(t)
+			n += 1
+		t += dir
+	return n
+
+## Flare lantern: stuns monsters nearby and shows the ore hidden in rubble.
+func flare(at: Vector2) -> void:
+	flare_left = Data.FLARE_SECONDS
+	for m in monsters:
+		if m.position.distance_to(at) < 6 * T:
+			m.stun = Data.FLARE_SECONDS
+	for t in hidden_ore.keys():
+		if (Vector2(t) * T).distance_to(at) < 7 * T:
+			rocks[t] = "ore"
+			hidden_ore.erase(t)
+	queue_redraw()
+
 func area_name() -> String:
-	return "The Old Town, floor %d" % floor_n
+	return "Old Town: %s (%d of %d)" % [street_name(), floor_n, MAX_FLOOR]
 
 # ============================================================ drawing
 
@@ -242,10 +305,22 @@ func _draw() -> void:
 				draw_rect(Rect2(p.x, p.y, T, 6), Color(0.3, 0.27, 0.3))
 			elif (x + y) % 3 == 0:
 				draw_rect(Rect2(p.x + 4, p.y + 4, 24, 24), Color(1, 1, 1, 0.02))
+	# the buried house fronts along the top of the street
+	for x in range(RECT.position.x + 1, RECT.end.x - 1, 3):
+		var wp := Vector2(x, STREET_TOP - 2) * T
+		draw_rect(Rect2(wp.x + 6, wp.y + 6, 20, 26), Color(0.1, 0.08, 0.1))
+		draw_rect(Rect2(wp.x + 6, wp.y + 6, 20, 3), Color(0.35, 0.3, 0.32))
+		draw_line(wp + Vector2(16, 9), wp + Vector2(16, 32), Color(0.3, 0.26, 0.28), 2)
+	draw_string(ThemeDB.fallback_font, Vector2(RECT.position.x + 6, STREET_TOP - 2.6) * T, street_name(), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(0.95, 0.85, 0.6))
 	for t in rocks:
 		Art.rock(self, Vector2(t) * T, rocks[t])
 	draw_ladder(ladder_up, "Up")
-	draw_ladder(ladder_down, "Down" if floor_n < MAX_FLOOR else "Sealed")
+	draw_far_end()
+	draw_lantern()
+	if flare_left > 0:
+		var a := clampf(flare_left / Data.FLARE_SECONDS, 0, 1)
+		draw_circle(game.player.position + Vector2(0, -16), 6 * T, Color(1, 0.75, 0.35, 0.10 * a))
+		draw_circle(game.player.position + Vector2(0, -16), 3 * T, Color(1, 0.85, 0.5, 0.12 * a))
 	if shopfront.x >= 0 and Art.prop(self, "shopfront", Vector2(shopfront) * T + Vector2(16, 32)):
 		pass
 	elif shopfront.x >= 0:
@@ -265,3 +340,38 @@ func draw_ladder(t: Vector2i, label: String) -> void:
 	for i in 4:
 		draw_rect(Rect2(p.x + 6, p.y + 4 + i * 8, 20, 3), Color(0.55, 0.38, 0.2))
 	draw_string(ThemeDB.fallback_font, p + Vector2(2, -4), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color.WHITE)
+
+## The far end of the street: a stair down, a blocked gate, or the sealed door.
+func draw_far_end() -> void:
+	var p := Vector2(ladder_down) * T
+	match far_end():
+		"":
+			draw_ladder(ladder_down, "Down")
+		"gate":
+			draw_rect(Rect2(p.x - 2, p.y - 20, 36, 52), Art.OUTLINE)
+			draw_rect(Rect2(p.x, p.y - 18, 32, 48), Color(0.22, 0.2, 0.24))
+			for i in 5:
+				draw_rect(Rect2(p.x + 3 + i * 6, p.y - 16, 3, 44), Color(0.5, 0.36, 0.28))
+			draw_string(ThemeDB.fallback_font, p + Vector2(-6, -26), "Blocked", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1, 0.8, 0.6))
+		"sealed":
+			draw_rect(Rect2(p.x - 6, p.y - 30, 44, 62), Art.OUTLINE)
+			draw_rect(Rect2(p.x - 4, p.y - 28, 40, 58), Color(0.08, 0.07, 0.1))
+			for i in 6:
+				var sp := p + Vector2(6 + (i % 2) * 20, -18 + (i / 2) * 16)
+				draw_circle(sp, 3, Color(0.85, 0.7, 0.35) if i != 5 else Color(0.6, 0.9, 1.0, 0.5 + 0.5 * sin(Time.get_ticks_msec() / 300.0)))
+			draw_string(ThemeDB.fallback_font, p + Vector2(-6, -36), "Sealed", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color.WHITE)
+
+## The street's old lantern: dark until you relight it with coal.
+func draw_lantern() -> void:
+	var p := Vector2(lantern) * T
+	var lit: bool = game.gs.s["lanterns"].has(floor_n)
+	if lit:
+		draw_circle(p + Vector2(16, -2), 70, Color(1, 0.8, 0.45, 0.10))
+		draw_circle(p + Vector2(16, -2), 34, Color(1, 0.85, 0.5, 0.14))
+	var t := Art.tex("prop_lamp")
+	if t:
+		Art.draw2x(self, t, p + Vector2(16, 32), 0, 0, 0, 0, false, Color.WHITE if lit else Color(0.35, 0.35, 0.45))
+	else:
+		draw_rect(Rect2(p.x + 14, p.y - 4, 4, 36), Art.OUTLINE)
+		draw_rect(Rect2(p.x + 9, p.y - 12, 14, 12), Color(1, 0.85, 0.45) if lit else Color(0.2, 0.2, 0.25))
+
