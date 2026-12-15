@@ -15,6 +15,8 @@ var scroll: ScrollContainer
 var cooldown := 0.0   # ignores the button press that opened the menu
 var last_title := ""
 var fields := {}      # key -> LineEdit
+var sfx               # sfx.gd, for clicks (set by main.gd)
+var quiet := 0.0      # no click for the focus the menu itself sets
 
 func _ready() -> void:
 	var sb := StyleBoxFlat.new()
@@ -37,6 +39,11 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	cooldown = maxf(0.0, cooldown - delta)
+	quiet = maxf(0.0, quiet - delta)
+
+func click(name: String) -> void:
+	if sfx and quiet <= 0:
+		sfx.play(name, 1.0, 0.02)
 
 func is_open() -> bool:
 	return visible
@@ -86,9 +93,11 @@ func open(title: String, text: String, options: Array) -> void:
 		if o.size() > 2 and o[2]:
 			b.disabled = true
 		else:
+			b.pressed.connect(func(): click("menu_ok"))
 			b.pressed.connect(o[1])
 			if first == null:
 				first = b
+		b.focus_entered.connect(func(): click("menu_move"))
 		box.add_child(b)
 	visible = true
 	var screen := get_viewport_rect().size
@@ -98,6 +107,7 @@ func open(title: String, text: String, options: Array) -> void:
 	reset_size()
 	position = (screen - size) / 2
 	cooldown = 0.2
+	quiet = 0.1
 	if keep >= 0 and keep < box.get_child_count() and box.get_child(keep) is Button and not box.get_child(keep).disabled:
 		call_deferred("_focus", box.get_child(keep))
 	elif first:

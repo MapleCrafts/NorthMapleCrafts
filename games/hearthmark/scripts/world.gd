@@ -335,17 +335,72 @@ func _draw() -> void:
 			draw_tile(ground[y * W + x], x, y)
 	for f in fences:
 		draw_fence(Vector2(f) * T, (fences.has(f + Vector2i(0, 1)) or fences.has(f - Vector2i(0, 1))) and not fences.has(f + Vector2i(1, 0)) and not fences.has(f - Vector2i(1, 0)))
-	for b in buildings:
-		var r: Rect2i = b["rect"]
-		Art.building(self, Rect2(Vector2(r.position) * T, Vector2(r.size) * T), b["wall"], b["roof"], Vector2(b["door"]) * T, b["name"])
 	var dm := Vector2(store_door_in) * T
 	draw_rect(Rect2(dm.x + 2, dm.y + 4, 28, 24), Color(0.55, 0.25, 0.2))
-	label(font, dm + Vector2(16, 46), "Exit", 13)
+	label(self, font, dm + Vector2(16, 46), "Exit", 13)
 	for p in props:
-		if show_shop or not shop_only.has(p["tile"]):
-			draw_prop(p["type"], Vector2(p["tile"]) * T, font)
+		if p["type"] in FLAT_PROPS and (show_shop or not shop_only.has(p["tile"])):
+			draw_prop(self, p["type"], Vector2(p["tile"]) * T, font)
+	for n in standing:
+		if n.kind == "prop":
+			n.visible = show_shop or not shop_only.has(n.item["tile"])
+
+# ------------------------------------------------------------------ depth
+
+## Props that lie flat on the ground. Everything else stands up, so people
+## can walk in front of it or behind it.
+const FLAT_PROPS := ["rug"]
+
+var standing := []   # Standing nodes, made by make_standing()
+
+## One tall thing on the map (a tree, building or prop), drawn on its own node
+## whose position is its foot. main.gd puts these and every person in one
+## y-sorted layer, so whoever is further down the screen is drawn in front.
+class Standing extends Node2D:
+	var world
+	var kind := ""
+	var item
+
+	func _draw() -> void:
+		world.draw_standing(self, kind, item, -position)
+
+## Makes a Standing node for every tree, building and tall prop, under `layer`.
+func make_standing(layer: Node2D) -> void:
+	var add := func(kind: String, item, foot: Vector2) -> void:
+		var n := Standing.new()
+		n.world = self
+		n.kind = kind
+		n.item = item
+		n.position = foot
+		layer.add_child(n)
+		standing.append(n)
+	for b in buildings:
+		var r: Rect2i = b["rect"]
+		add.call("building", b, Vector2(r.position.x + r.size.x / 2.0, r.end.y) * T - Vector2(0, 2))
+	for p in props:
+		if not p["type"] in FLAT_PROPS:
+			add.call("prop", p, Vector2(p["tile"]) * T + Vector2(16, 28))
 	for t in trees:
-		Art.tree(self, Vector2(t) * T, hash2(t.x, t.y))
+		add.call("tree", t, Vector2(t) * T + Vector2(16, 28))
+
+## Draws one standing thing, shifted by `off` (minus the node's position, so
+## the drawing stays local to the node and Godot can cull it properly).
+## Hides the outdoor trees, buildings and props while you're indoors or below
+## (they would otherwise peek in at the edges of the screen).
+func show_outdoors(on: bool) -> void:
+	for n in standing:
+		if not INTERIOR.has_point(Vector2i(n.position / T)):
+			n.visible = on
+
+func draw_standing(ci: CanvasItem, kind: String, item, off: Vector2) -> void:
+	match kind:
+		"building":
+			var r: Rect2i = item["rect"]
+			Art.building(ci, Rect2(Vector2(r.position) * T + off, Vector2(r.size) * T), item["wall"], item["roof"], Vector2(item["door"]) * T + off, item["name"])
+		"prop":
+			draw_prop(ci, item["type"], Vector2(item["tile"]) * T + off, ThemeDB.fallback_font)
+		"tree":
+			Art.tree(ci, Vector2(item) * T + off, hash2(item.x, item.y))
 
 ## Art file for each kind of ground (art/tile_<name>.png).
 const TILE_ART := {G.GRASS: "tile_grass", G.PATH: "tile_path", G.COBBLE: "tile_cobble", G.WATER: "tile_water", G.BRIDGE: "tile_bridge",
@@ -447,121 +502,121 @@ func draw_fence(p: Vector2, upright := false) -> void:
 	draw_rect(Rect2(p.x + 13, p.y + 5, 6, 24), wood)
 	draw_rect(Rect2(p.x + 13, p.y + 5, 6, 3), wood.lightened(0.2))
 
-func label(font: Font, center: Vector2, text: String, size: int) -> void:
+func label(ci: CanvasItem, font: Font, center: Vector2, text: String, size: int) -> void:
 	var wd := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x
-	draw_rect(Rect2(center.x - wd / 2 - 4, center.y - size, wd + 8, size + 5), Color(0, 0, 0, 0.45))
-	draw_string(font, Vector2(center.x - wd / 2, center.y), text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color.WHITE)
+	ci.draw_rect(Rect2(center.x - wd / 2 - 4, center.y - size, wd + 8, size + 5), Color(0, 0, 0, 0.45))
+	ci.draw_string(font, Vector2(center.x - wd / 2, center.y), text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, Color.WHITE)
 
 ## Where each prop's art sits: bottom-centre, relative to its tile's top-left.
 const PROP_ANCHOR := {"wagon": Vector2(32, 38), "wagon2": Vector2(32, 38), "rug": Vector2(16, 40), "forge": Vector2(16, 32)}
 const PROP_LABELS := {"pact_stone": ["The Pact Stone", -40], "board": ["Market board", -14], "well": ["The old well", -14],
 	"wagon": ["Saffi's caravan", -26], "forge": ["Forge", -22], "rack": ["Tanning rack", -14], "bench": ["Sewing bench", -8]}
 
-func draw_prop(type: String, p: Vector2, font: Font) -> void:
-	if Art.prop(self, type, p + PROP_ANCHOR.get(type, Vector2(16, 32))):
+func draw_prop(ci: CanvasItem, type: String, p: Vector2, font: Font) -> void:
+	if Art.prop(ci, type, p + PROP_ANCHOR.get(type, Vector2(16, 32))):
 		if PROP_LABELS.has(type):
-			label(font, p + Vector2(16, PROP_LABELS[type][1]), PROP_LABELS[type][0], 12)
+			label(ci, font, p + Vector2(16, PROP_LABELS[type][1]), PROP_LABELS[type][0], 12)
 		return
 	var O := Art.OUTLINE
 	match type:
 		"pact_stone":
-			Art.shadow(self, p + Vector2(16, 30), 16)
-			draw_rect(Rect2(p.x + 3, p.y - 20, 26, 50), O)
-			draw_rect(Rect2(p.x + 4, p.y - 19, 24, 48), Color(0.55, 0.55, 0.6))
-			draw_rect(Rect2(p.x + 4, p.y - 19, 6, 48), Color(0.62, 0.62, 0.67))
+			Art.shadow(ci, p + Vector2(16, 30), 16)
+			ci.draw_rect(Rect2(p.x + 3, p.y - 20, 26, 50), O)
+			ci.draw_rect(Rect2(p.x + 4, p.y - 19, 24, 48), Color(0.55, 0.55, 0.6))
+			ci.draw_rect(Rect2(p.x + 4, p.y - 19, 6, 48), Color(0.62, 0.62, 0.67))
 			for i in 6:
 				var sp := p + Vector2(10 + (i % 2) * 12, -12 + (i / 2) * 13)
-				draw_circle(sp, 3.5, Color(0.85, 0.75, 0.4) if i != 5 else Color(0.45, 0.45, 0.5))
-			label(font, p + Vector2(16, -28), "The Pact Stone", 13)
+				ci.draw_circle(sp, 3.5, Color(0.85, 0.75, 0.4) if i != 5 else Color(0.45, 0.45, 0.5))
+			label(ci, font, p + Vector2(16, -28), "The Pact Stone", 13)
 		"board":
-			draw_rect(Rect2(p.x + 13, p.y + 20, 6, 12), Color(0.4, 0.27, 0.15))
-			draw_rect(Rect2(p.x, p.y, 32, 24), O)
-			draw_rect(Rect2(p.x + 2, p.y + 2, 28, 20), Color(0.55, 0.37, 0.22))
-			draw_rect(Rect2(p.x + 5, p.y + 5, 10, 12), Color(0.95, 0.92, 0.8))
-			draw_rect(Rect2(p.x + 17, p.y + 6, 10, 9), Color(0.95, 0.92, 0.8))
-			label(font, p + Vector2(16, -6), "Market board", 13)
+			ci.draw_rect(Rect2(p.x + 13, p.y + 20, 6, 12), Color(0.4, 0.27, 0.15))
+			ci.draw_rect(Rect2(p.x, p.y, 32, 24), O)
+			ci.draw_rect(Rect2(p.x + 2, p.y + 2, 28, 20), Color(0.55, 0.37, 0.22))
+			ci.draw_rect(Rect2(p.x + 5, p.y + 5, 10, 12), Color(0.95, 0.92, 0.8))
+			ci.draw_rect(Rect2(p.x + 17, p.y + 6, 10, 9), Color(0.95, 0.92, 0.8))
+			label(ci, font, p + Vector2(16, -6), "Market board", 13)
 		"well":
-			Art.shadow(self, p + Vector2(16, 28), 16)
-			draw_circle(p + Vector2(16, 16), 16, O)
-			draw_circle(p + Vector2(16, 16), 15, Color(0.5, 0.5, 0.53))
-			draw_circle(p + Vector2(16, 16), 9, Color(0.04, 0.04, 0.07))
-			draw_line(p + Vector2(4, 8), p + Vector2(28, 24), Color(0.5, 0.35, 0.2), 5)
-			draw_line(p + Vector2(28, 8), p + Vector2(4, 24), Color(0.5, 0.35, 0.2), 5)
-			label(font, p + Vector2(16, -4), "The old well", 12)
+			Art.shadow(ci, p + Vector2(16, 28), 16)
+			ci.draw_circle(p + Vector2(16, 16), 16, O)
+			ci.draw_circle(p + Vector2(16, 16), 15, Color(0.5, 0.5, 0.53))
+			ci.draw_circle(p + Vector2(16, 16), 9, Color(0.04, 0.04, 0.07))
+			ci.draw_line(p + Vector2(4, 8), p + Vector2(28, 24), Color(0.5, 0.35, 0.2), 5)
+			ci.draw_line(p + Vector2(28, 8), p + Vector2(4, 24), Color(0.5, 0.35, 0.2), 5)
+			label(ci, font, p + Vector2(16, -4), "The old well", 12)
 		"anvil":
-			draw_rect(Rect2(p.x + 4, p.y + 10, 24, 9), O)
-			draw_rect(Rect2(p.x + 5, p.y + 11, 22, 7), Color(0.3, 0.3, 0.33))
-			draw_rect(Rect2(p.x + 11, p.y + 18, 10, 12), Color(0.25, 0.25, 0.28))
+			ci.draw_rect(Rect2(p.x + 4, p.y + 10, 24, 9), O)
+			ci.draw_rect(Rect2(p.x + 5, p.y + 11, 22, 7), Color(0.3, 0.3, 0.33))
+			ci.draw_rect(Rect2(p.x + 11, p.y + 18, 10, 12), Color(0.25, 0.25, 0.28))
 		"forge":
-			draw_rect(Rect2(p.x - 2, p.y - 6, 36, 38), O)
-			draw_rect(Rect2(p.x, p.y - 4, 32, 34), Color(0.5, 0.42, 0.38))
-			draw_rect(Rect2(p.x + 6, p.y + 8, 20, 14), Color(0.98, 0.5, 0.15))
-			draw_rect(Rect2(p.x + 10, p.y + 12, 12, 6), Color(1.0, 0.85, 0.4))
-			label(font, p + Vector2(32, -12), "Forge", 12)
+			ci.draw_rect(Rect2(p.x - 2, p.y - 6, 36, 38), O)
+			ci.draw_rect(Rect2(p.x, p.y - 4, 32, 34), Color(0.5, 0.42, 0.38))
+			ci.draw_rect(Rect2(p.x + 6, p.y + 8, 20, 14), Color(0.98, 0.5, 0.15))
+			ci.draw_rect(Rect2(p.x + 10, p.y + 12, 12, 6), Color(1.0, 0.85, 0.4))
+			label(ci, font, p + Vector2(32, -12), "Forge", 12)
 		"rack":
-			draw_rect(Rect2(p.x + 2, p.y, 4, 32), Color(0.4, 0.27, 0.15))
-			draw_rect(Rect2(p.x + 26, p.y, 4, 32), Color(0.4, 0.27, 0.15))
-			draw_rect(Rect2(p.x + 6, p.y + 4, 20, 20), Color(0.7, 0.5, 0.35))
-			label(font, p + Vector2(16, -4), "Tanning rack", 12)
+			ci.draw_rect(Rect2(p.x + 2, p.y, 4, 32), Color(0.4, 0.27, 0.15))
+			ci.draw_rect(Rect2(p.x + 26, p.y, 4, 32), Color(0.4, 0.27, 0.15))
+			ci.draw_rect(Rect2(p.x + 6, p.y + 4, 20, 20), Color(0.7, 0.5, 0.35))
+			label(ci, font, p + Vector2(16, -4), "Tanning rack", 12)
 		"trough":
-			draw_rect(Rect2(p.x, p.y + 10, 32, 16), O)
-			draw_rect(Rect2(p.x + 1, p.y + 11, 30, 14), Color(0.5, 0.35, 0.2))
-			draw_rect(Rect2(p.x + 3, p.y + 13, 26, 6), Color(0.85, 0.75, 0.4))
+			ci.draw_rect(Rect2(p.x, p.y + 10, 32, 16), O)
+			ci.draw_rect(Rect2(p.x + 1, p.y + 11, 30, 14), Color(0.5, 0.35, 0.2))
+			ci.draw_rect(Rect2(p.x + 3, p.y + 13, 26, 6), Color(0.85, 0.75, 0.4))
 		"wagon":
-			Art.shadow(self, p + Vector2(32, 34), 36)
-			draw_rect(Rect2(p.x - 2, p.y - 18, 68, 42), O)
-			draw_rect(Rect2(p.x, p.y - 16, 64, 30), Color(0.9, 0.86, 0.74))
-			draw_rect(Rect2(p.x, p.y + 14, 64, 10), Color(0.6, 0.38, 0.22))
+			Art.shadow(ci, p + Vector2(32, 34), 36)
+			ci.draw_rect(Rect2(p.x - 2, p.y - 18, 68, 42), O)
+			ci.draw_rect(Rect2(p.x, p.y - 16, 64, 30), Color(0.9, 0.86, 0.74))
+			ci.draw_rect(Rect2(p.x, p.y + 14, 64, 10), Color(0.6, 0.38, 0.22))
 			for wx in [12.0, 52.0]:
-				draw_circle(p + Vector2(wx, 28), 8, O)
-				draw_circle(p + Vector2(wx, 28), 6, Color(0.45, 0.3, 0.18))
-			label(font, p + Vector2(32, -24), "Saffi's caravan", 13)
+				ci.draw_circle(p + Vector2(wx, 28), 8, O)
+				ci.draw_circle(p + Vector2(wx, 28), 6, Color(0.45, 0.3, 0.18))
+			label(ci, font, p + Vector2(32, -24), "Saffi's caravan", 13)
 		"lamp":
-			draw_rect(Rect2(p.x + 14, p.y + 2, 4, 30), O)
-			draw_rect(Rect2(p.x + 9, p.y - 4, 14, 12), O)
-			draw_rect(Rect2(p.x + 11, p.y - 2, 10, 8), Color(1.0, 0.85, 0.45))
+			ci.draw_rect(Rect2(p.x + 14, p.y + 2, 4, 30), O)
+			ci.draw_rect(Rect2(p.x + 9, p.y - 4, 14, 12), O)
+			ci.draw_rect(Rect2(p.x + 11, p.y - 2, 10, 8), Color(1.0, 0.85, 0.45))
 		"barricade", "sign":
-			draw_rect(Rect2(p.x + 14, p.y + 10, 4, 22), Color(0.4, 0.27, 0.15))
-			draw_rect(Rect2(p.x + 1, p.y + 3, 30, 16), O)
-			draw_rect(Rect2(p.x + 2, p.y + 4, 28, 14), Color(0.8, 0.65, 0.4) if type == "sign" else Color(0.85, 0.3, 0.2))
+			ci.draw_rect(Rect2(p.x + 14, p.y + 10, 4, 22), Color(0.4, 0.27, 0.15))
+			ci.draw_rect(Rect2(p.x + 1, p.y + 3, 30, 16), O)
+			ci.draw_rect(Rect2(p.x + 2, p.y + 4, 28, 14), Color(0.8, 0.65, 0.4) if type == "sign" else Color(0.85, 0.3, 0.2))
 			if type == "barricade":
 				for i in 3:
-					draw_line(p + Vector2(4 + i * 9, 18), p + Vector2(10 + i * 9, 4), Color(0.95, 0.9, 0.8), 2)
+					ci.draw_line(p + Vector2(4 + i * 9, 18), p + Vector2(10 + i * 9, 4), Color(0.95, 0.9, 0.8), 2)
 		"counter":
-			draw_rect(Rect2(p.x, p.y + 2, 32, 28), O)
-			draw_rect(Rect2(p.x, p.y + 4, 32, 24), Color(0.46, 0.31, 0.18))
-			draw_rect(Rect2(p.x, p.y + 4, 32, 7), Color(0.6, 0.42, 0.26))
+			ci.draw_rect(Rect2(p.x, p.y + 2, 32, 28), O)
+			ci.draw_rect(Rect2(p.x, p.y + 4, 32, 24), Color(0.46, 0.31, 0.18))
+			ci.draw_rect(Rect2(p.x, p.y + 4, 32, 7), Color(0.6, 0.42, 0.26))
 		"register":
-			draw_rect(Rect2(p.x + 6, p.y + 16, 20, 12), O)
-			draw_rect(Rect2(p.x + 7, p.y + 17, 18, 10), Color(0.8, 0.68, 0.3))
+			ci.draw_rect(Rect2(p.x + 6, p.y + 16, 20, 12), O)
+			ci.draw_rect(Rect2(p.x + 7, p.y + 17, 18, 10), Color(0.8, 0.68, 0.3))
 		"shelf":
-			draw_rect(Rect2(p.x, p.y - 10, 32, 42), O)
-			draw_rect(Rect2(p.x + 2, p.y - 8, 28, 38), Color(0.44, 0.29, 0.17))
-			draw_rect(Rect2(p.x + 4, p.y + 8, 24, 3), Color(0.3, 0.2, 0.1))
-			draw_rect(Rect2(p.x + 4, p.y + 22, 24, 3), Color(0.3, 0.2, 0.1))
+			ci.draw_rect(Rect2(p.x, p.y - 10, 32, 42), O)
+			ci.draw_rect(Rect2(p.x + 2, p.y - 8, 28, 38), Color(0.44, 0.29, 0.17))
+			ci.draw_rect(Rect2(p.x + 4, p.y + 8, 24, 3), Color(0.3, 0.2, 0.1))
+			ci.draw_rect(Rect2(p.x + 4, p.y + 22, 24, 3), Color(0.3, 0.2, 0.1))
 		"bed", "bed_foot":
-			draw_rect(Rect2(p.x + 1, p.y - (2 if type == "bed" else 0), 30, 34), O)
-			draw_rect(Rect2(p.x + 3, p.y, 26, 32), Color(0.5, 0.3, 0.25))
+			ci.draw_rect(Rect2(p.x + 1, p.y - (2 if type == "bed" else 0), 30, 34), O)
+			ci.draw_rect(Rect2(p.x + 3, p.y, 26, 32), Color(0.5, 0.3, 0.25))
 			if type == "bed":
-				draw_rect(Rect2(p.x + 6, p.y + 4, 20, 11), Color(0.96, 0.95, 0.9))
+				ci.draw_rect(Rect2(p.x + 6, p.y + 4, 20, 11), Color(0.96, 0.95, 0.9))
 			else:
-				draw_rect(Rect2(p.x + 3, p.y, 26, 26), Color(0.65, 0.28, 0.28))
-				draw_line(p + Vector2(3, 10), p + Vector2(29, 10), Color(0.8, 0.5, 0.4), 2)
+				ci.draw_rect(Rect2(p.x + 3, p.y, 26, 26), Color(0.65, 0.28, 0.28))
+				ci.draw_line(p + Vector2(3, 10), p + Vector2(29, 10), Color(0.8, 0.5, 0.4), 2)
 		"bench":
-			draw_rect(Rect2(p.x + 1, p.y + 5, 30, 22), O)
-			draw_rect(Rect2(p.x + 2, p.y + 6, 28, 20), Color(0.62, 0.46, 0.3))
-			draw_rect(Rect2(p.x + 8, p.y + 2, 6, 10), Color(0.9, 0.9, 0.95))
-			draw_rect(Rect2(p.x + 18, p.y + 10, 8, 8), Color(0.75, 0.3, 0.3))
-			label(font, p + Vector2(16, -4), "Sewing bench", 12)
+			ci.draw_rect(Rect2(p.x + 1, p.y + 5, 30, 22), O)
+			ci.draw_rect(Rect2(p.x + 2, p.y + 6, 28, 20), Color(0.62, 0.46, 0.3))
+			ci.draw_rect(Rect2(p.x + 8, p.y + 2, 6, 10), Color(0.9, 0.9, 0.95))
+			ci.draw_rect(Rect2(p.x + 18, p.y + 10, 8, 8), Color(0.75, 0.3, 0.3))
+			label(ci, font, p + Vector2(16, -4), "Sewing bench", 12)
 		"desk":
-			draw_rect(Rect2(p.x + 1, p.y + 7, 30, 20), O)
-			draw_rect(Rect2(p.x + 2, p.y + 8, 28, 18), Color(0.5, 0.35, 0.22))
-			draw_rect(Rect2(p.x + 10, p.y + 10, 12, 8), Color(0.96, 0.93, 0.85))
+			ci.draw_rect(Rect2(p.x + 1, p.y + 7, 30, 20), O)
+			ci.draw_rect(Rect2(p.x + 2, p.y + 8, 28, 18), Color(0.5, 0.35, 0.22))
+			ci.draw_rect(Rect2(p.x + 10, p.y + 10, 12, 8), Color(0.96, 0.93, 0.85))
 		"stove":
-			draw_rect(Rect2(p.x, p.y, 32, 30), O)
-			draw_rect(Rect2(p.x + 1, p.y + 1, 30, 28), Color(0.42, 0.4, 0.4))
-			draw_rect(Rect2(p.x + 6, p.y + 12, 20, 14), Color(0.98, 0.55, 0.2))
-			draw_rect(Rect2(p.x + 10, p.y + 16, 12, 6), Color(1.0, 0.85, 0.45))
+			ci.draw_rect(Rect2(p.x, p.y, 32, 30), O)
+			ci.draw_rect(Rect2(p.x + 1, p.y + 1, 30, 28), Color(0.42, 0.4, 0.4))
+			ci.draw_rect(Rect2(p.x + 6, p.y + 12, 20, 14), Color(0.98, 0.55, 0.2))
+			ci.draw_rect(Rect2(p.x + 10, p.y + 16, 12, 6), Color(1.0, 0.85, 0.45))
 		"rug":
-			draw_rect(Rect2(p.x - 16, p.y, 64, 40), Color(0.6, 0.25, 0.22))
-			draw_rect(Rect2(p.x - 12, p.y + 4, 56, 32), Color(0.75, 0.55, 0.3), false, 2)
+			ci.draw_rect(Rect2(p.x - 16, p.y, 64, 40), Color(0.6, 0.25, 0.22))
+			ci.draw_rect(Rect2(p.x - 12, p.y + 4, 56, 32), Color(0.75, 0.55, 0.3), false, 2)

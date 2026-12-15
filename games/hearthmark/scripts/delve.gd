@@ -216,6 +216,9 @@ func _process(delta: float) -> void:
 func hurt_player(n: int, dir: Vector2) -> void:
 	hp -= n
 	invulnerable = 0.6
+	game.sfx.play("hurt")
+	game.add_shake(0.5)
+	game.fx.burst(game.player.position + Vector2(0, -20), [Color(1, 0.4, 0.35), Color(1, 0.8, 0.7)], 6, 70.0)
 	var push: Vector2 = game.player.position + dir * 18
 	if not game.blocked(push):
 		game.player.position = push
@@ -225,13 +228,19 @@ func hurt_player(n: int, dir: Vector2) -> void:
 ## Swing the sword in front of the player.
 func attack(power: int) -> void:
 	var spot: Vector2 = game.player.position + Vector2(game.player.facing) * 26 + Vector2(0, -8)
+	game.sfx.play("swish")
 	for m in monsters.duplicate():
 		if m.position.distance_to(spot) < 34:
+			game.sfx.play("hit")
+			game.add_shake(0.25)
+			game.fx.burst(m.position + Vector2(0, -12), [Color(0.75, 0.7, 0.9), Color(0.4, 0.35, 0.55)], 7, 90.0)
 			m.hp -= power
 			m.hurt = 0.2
 			m.position += Vector2(game.player.facing) * 20
 			if m.hp <= 0:
 				monsters.erase(m)
+				game.sfx.play("monster_die")
+				game.fx.burst(m.position + Vector2(0, -12), [Color(0.5, 0.45, 0.6), Color(0.85, 0.8, 0.95), Color(0.3, 0.25, 0.35)], 16, 130.0)
 				m.queue_free()
 				var drop := "old_coin" if rng.randf() < 0.15 + floor_n * 0.01 else "hollow_dust"
 				game.do("loot", {"item": drop, "n": 1, "xp": 8})
@@ -243,6 +252,9 @@ func mine(t: Vector2i) -> bool:
 		return false
 	var kind: String = rocks[t]
 	rocks.erase(t)
+	game.sfx.play("rock_break")
+	game.add_shake(0.3)
+	game.fx.burst(Vector2(t) * T + Vector2(16, 18), [Color(0.55, 0.5, 0.48), Color(0.4, 0.37, 0.36), Color(0.7, 0.66, 0.6)], 12, 130.0)
 	if hidden_ore.has(t):
 		hidden_ore.erase(t)
 		kind = "ore"
@@ -269,6 +281,8 @@ func split_line(from: Vector2i, dir: Vector2i) -> int:
 ## Flare lantern: stuns monsters nearby and shows the ore hidden in rubble.
 func flare(at: Vector2) -> void:
 	flare_left = Data.FLARE_SECONDS
+	game.sfx.play("flare")
+	game.fx.sparkle(at + Vector2(0, -20), Color(1, 0.85, 0.5))
 	for m in monsters:
 		if m.position.distance_to(at) < 6 * T:
 			m.stun = Data.FLARE_SECONDS

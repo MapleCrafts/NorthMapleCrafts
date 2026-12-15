@@ -16,10 +16,13 @@ class Person extends Node2D:
 	var title := ""
 	var bubble := false   # "!" over villagers you haven't talked to today
 	var swing := 0.0      # seconds left on a sword swing (drawn as an arc)
+	var tool_id := ""     # the tool being swung (hoe, can, pickaxe...)
+	var tool_t := 0.0     # seconds left on that swing
 
 	func _process(delta: float) -> void:
 		walk += delta * (11.0 if moving else 0.0)
 		swing = maxf(0.0, swing - delta)
+		tool_t = maxf(0.0, tool_t - delta)
 		queue_redraw()
 
 	func _draw() -> void:
@@ -28,6 +31,14 @@ class Person extends Node2D:
 			var mid := Vector2(facing).angle()
 			var k := 1.0 - swing / 0.25
 			draw_arc(Vector2(0, -16), 30, mid - 1.0 + k * 0.6, mid + 1.0 - (1.0 - k) * 0.6, 10, Color(1, 1, 1, 0.85 * swing / 0.25), 4)
+		if tool_t > 0 and tool_id != "":
+			var k := 1.0 - tool_t / 0.22
+			var side := Vector2(facing)
+			var flip := -1.0 if facing.x < 0 else 1.0
+			var ang := (-1.3 + k * 1.9) * flip
+			draw_set_transform(Vector2(0, -20) + side * (10 + 8 * k), ang, Vector2(0.75, 0.75))
+			Art.icon(self, tool_id, Vector2.ZERO)
+			draw_set_transform(Vector2.ZERO)
 		if title != "":
 			Art.name_tag(self, title, -58)
 		if bubble:

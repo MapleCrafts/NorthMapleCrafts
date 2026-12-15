@@ -50,9 +50,10 @@ func title() -> void:
 	if game.net.available():
 		opts.append(["Join a friend's store (online co-op)", join])
 	opts.append(["How to play", func(): help(title)])
+	opts.append(["Settings", func(): settings(title)])
 	if not OS.has_feature("web"):
 		opts.append(["Quit", func(): game.get_tree().quit()])
-	show("Hearthmark", "Run the general store at the crossroads. Choose what you make, what you buy, and who you depend on.\n\nTest build with placeholder art. Plays with an Xbox controller or keyboard and mouse.", opts)
+	show("Hearthmark", "Run the general store at the crossroads. Choose what you make, what you buy, and who you depend on.\n\nTest build with stand-in art and sound. Plays with an Xbox controller or keyboard and mouse.", opts)
 
 const TRADE_BLURBS := {
 	"tailor": "Start at Varga Tailoring. Sew shirts, gloves, hats, boots and coats.",
@@ -105,7 +106,7 @@ func coop_info() -> void:
 # ============================================================ pause and help
 
 func pause() -> void:
-	var opts := [["Resume", close], ["How to play", func(): help(pause)], ["Skills", skills]]
+	var opts := [["Resume", close], ["How to play", func(): help(pause)], ["Skills", skills], ["Settings", func(): settings(pause)]]
 	if game.is_host() and game.net.available() and not game.net.active():
 		opts.append(["Open store to co-op (host)", func(): game.open_coop()])
 	elif game.net.active() and game.is_host():
@@ -114,6 +115,26 @@ func pause() -> void:
 	opts.append([quit_label, func(): game.leave_session("")])
 	var note := "Your partner's store saves when everyone sleeps." if game.is_client() else "The game saves each time the day ends."
 	show("Paused", "%s, %s. %s" % [gs.date_text(), gs.time_text(), note], opts)
+
+## Sound, screen shake, the controls line and fullscreen. Saved on this
+## computer (not in the store's save), so each co-op player keeps their own.
+func settings(back: Callable = close) -> void:
+	var g = game
+	var pct := func(v: float) -> String: return "%d%%" % int(round(v * 100))
+	var step := func(v: float) -> float: return 0.0 if v >= 0.99 else minf(1.0, snappedf(v + 0.2, 0.2))
+	var changed := func() -> void:
+		g.save_profile()
+		settings(back)
+	var opts := [
+		["Sound effects: %s" % pct.call(g.sfx.sfx_volume), func(): g.sfx.sfx_volume = step.call(g.sfx.sfx_volume); g.sfx.play("coin"); changed.call()],
+		["Music: %s" % pct.call(g.sfx.music_volume), func(): g.sfx.music_volume = step.call(g.sfx.music_volume); changed.call()],
+		["Screen shake: %s" % ("on" if g.settings_shake else "off"), func(): g.settings_shake = not g.settings_shake; changed.call()],
+		["Controls reminder at the bottom: %s" % ("on" if g.settings_hints else "off"), func(): g.settings_hints = not g.settings_hints; changed.call()],
+	]
+	if not OS.has_feature("web"):
+		opts.append(["Fullscreen: %s" % ("on" if g.settings_fullscreen else "off"), func(): g.settings_fullscreen = not g.settings_fullscreen; g.apply_fullscreen(); changed.call()])
+	opts.append(["Back", back])
+	show("Settings", "Press a setting to change it. These are saved on this computer.", opts)
 
 func help(back: Callable = close) -> void:
 	show("How to play",

@@ -25,6 +25,9 @@ const Screens = preload("res://scripts/screens.gd")
 const Actions = preload("res://scripts/actions.gd")
 const NetScript = preload("res://scripts/net.gd")
 const DelveScript = preload("res://scripts/delve.gd")
+const LightsScript = preload("res://scripts/lights.gd")
+const FxScript = preload("res://scripts/fx.gd")
+const SfxScript = preload("res://scripts/sfx.gd")
 
 const T := 32
 const WALK_SPEED := 150.0
@@ -51,8 +54,20 @@ var menu
 var net
 var delve            # the Old Town floors (runs on this machine only)
 var player: Actors.Person
+var sorted: Node2D   # the y-sorted layer
 var cam: Camera2D
 var shade: CanvasModulate
+var lights           # evening lamps and your lantern (lights.gd)
+var fx               # bits, sparkles and floating words (fx.gd)
+var sfx              # sound effects and music (sfx.gd)
+var settings_shake := true      # screen shake on/off (pause menu > Settings)
+var settings_fullscreen := false
+var settings_hints := true      # the controls line at the bottom of the screen
+var step_timer := 0.0           # footsteps
+var coins_seen := -1            # to chime when coins come in
+var using_pad := false          # last input came from a controller (changes the button names shown)
+var shake := 0.0     # screen shake left (0..1)
+var inv_seen := {}   # item -> count last frame, to show "+2 Wheat" when you gain things
 var ui: CanvasLayer
 
 # --- people and animals on the map
@@ -84,7 +99,10 @@ var toasts := []
 # ============================================================ set-up
 
 func _ready() -> void:
+	RenderingServer.set_default_clear_color(Color(0.05, 0.04, 0.06))
 	setup_input()
+	sfx = SfxScript.new()
+	add_child(sfx)
 	load_profile()
 	world = WorldScript.new()
 	add_child(world)
@@ -95,16 +113,26 @@ func _ready() -> void:
 	delve.game = self
 	delve.visible = false
 	add_child(delve)
+	sorted = Node2D.new()   # people, trees, buildings and props, drawn by how far down they stand
+	sorted.y_sort_enabled = true
+	add_child(sorted)
+	world.make_standing(sorted)
+	fx = FxScript.new()
+	fx.z_index = 5
 	player = Actors.Person.new()
-	player.z_index = 2
-	add_child(player)
+	sorted.add_child(player)
 	cam = Camera2D.new()
 	cam.zoom = Vector2(1.6, 1.6)
 	cam.position_smoothing_enabled = true
 	cam.position_smoothing_speed = 8.0
 	player.add_child(cam)
+	add_child(fx)
 	shade = CanvasModulate.new()
 	add_child(shade)
+	lights = LightsScript.new()
+	lights.game = self
+	add_child(lights)
+	lights.setup(world)
 	ui = CanvasLayer.new()
 	ui.layer = 10
 	add_child(ui)
@@ -114,6 +142,7 @@ func _ready() -> void:
 	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui.add_child(hud)
 	menu = MenuScript.new()
+	menu.sfx = sfx
 	ui.add_child(menu)
 	net = NetScript.new()
 	net.name = "Net"
@@ -138,12 +167,28 @@ func load_profile() -> void:
 		last_address = cfg.get_value("player", "last_address", "")
 	else:
 		profile_name = fallback
+	sfx.sfx_volume = cfg.get_value("settings", "sfx", 0.8)
+	sfx.music_volume = cfg.get_value("settings", "music", 0.6)
+	settings_shake = cfg.get_value("settings", "shake", true)
+	settings_hints = cfg.get_value("settings", "hints", true)
+	settings_fullscreen = cfg.get_value("settings", "fullscreen", false)
+	apply_fullscreen()
 
 func save_profile() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("player", "name", profile_name)
 	cfg.set_value("player", "last_address", last_address)
+	cfg.set_value("settings", "sfx", sfx.sfx_volume)
+	cfg.set_value("settings", "music", sfx.music_volume)
+	cfg.set_value("settings", "shake", settings_shake)
+	cfg.set_value("settings", "hints", settings_hints)
+	cfg.set_value("settings", "fullscreen", settings_fullscreen)
 	cfg.save(PROFILE_PATH)
+
+func apply_fullscreen() -> void:
+	if OS.has_feature("web"):
+		return
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if settings_fullscreen else DisplayServer.WINDOW_MODE_WINDOWED)
 
 ## Keyboard, mouse and Xbox controller bindings.
 func setup_input() -> void:
@@ -328,6 +373,8 @@ func perform(pid: String, action: String, args: Dictionary) -> void:
 func state_toast(msg: String, pid: String = "") -> void:
 	if pid == "" or pid == me:
 		toast(msg)
+		if "new skill point" in msg:
+			sfx.play("levelup")
 	if net.active() and not is_client():
 		net.toast_to.rpc(msg, pid)
 
@@ -347,6 +394,7 @@ func receive_state(state: Dictionary) -> void:
 # ============================================================ sleep and days
 
 func go_to_sleep() -> void:
+	sfx.play("sleep")
 	screens.sleeping()
 	do("sleep")
 
@@ -405,8 +453,7 @@ func refresh_people() -> void:
 			node.data = list[i]
 			node.pen = world.PEN
 			node.position = Vector2(world.PEN.position.x + 1 + (i % 4) * 1.4, world.PEN.position.y + 1 + (i / 4) * 2.5) * T
-			node.z_index = 1
-			add_child(node)
+			sorted.add_child(node)
 			animal_nodes.append(node)
 	else:
 		for i in list.size():
@@ -443,8 +490,7 @@ func spawn_npcs() -> void:
 			tile = Data.FESTIVAL_SPOTS[fest_i]   # everyone's at the festival in the square
 			fest_i += 1
 		p.position = Vector2(tile) * T + Vector2(16, 26)
-		p.z_index = 1
-		add_child(p)
+		sorted.add_child(p)
 		npcs[id] = p
 		npc_tiles[tile] = id
 
@@ -454,8 +500,7 @@ func move_remote(pname: String, p: Vector2, facing: Vector2i, moving: bool, home
 	if not remotes.has(pname):
 		var r := Actors.Person.new()
 		r.title = pname
-		r.z_index = 2
-		add_child(r)
+		sorted.add_child(r)
 		remotes[pname] = r
 	var node: Actors.Person = remotes[pname]
 	node.look = look_for(gs.trade_of(pname))
@@ -482,8 +527,7 @@ func tick_shop() -> void:
 	c.shelf = stocked[randi() % stocked.size()]
 	c.position = Vector2(world.store_door_in) * T + Vector2(16, 10)
 	c.target = Vector2(world.shelf_tiles[c.shelf] + Vector2i(0, 1)) * T + Vector2(16, 26)
-	c.z_index = 1
-	add_child(c)
+	sorted.add_child(c)
 	customers.append(c)
 
 func someone_in_store() -> bool:
@@ -501,7 +545,15 @@ func update_customers(delta: float) -> void:
 			c.wait -= delta
 			c.moving = false
 			if c.wait <= 0:
-				actions.customer_decides(c.shelf, someone_in_store())
+				var before: int = gs.s["coins"]
+				var sold: bool = actions.customer_decides(c.shelf, someone_in_store())
+				var above: Vector2 = c.position + Vector2(0, -60)
+				if sold:
+					fx.float_text(above, "+%d" % (int(gs.s["coins"]) - before), Color(1, 0.85, 0.3))
+					if c.visible:
+						sfx.play("sell")
+				else:
+					fx.float_text(above, "Too pricey", Color(0.85, 0.8, 0.75))
 				net.dirty = true
 				c.phase = 2
 				c.target = Vector2(world.store_door_in) * T + Vector2(16, 20)
@@ -533,8 +585,7 @@ func show_crowd(list: Array) -> void:
 		return
 	while crowd_nodes.size() < list.size():
 		var c := Actors.Person.new()
-		c.z_index = 1
-		add_child(c)
+		sorted.add_child(c)
 		crowd_nodes.append(c)
 	while crowd_nodes.size() > list.size():
 		crowd_nodes.pop_back().queue_free()
@@ -555,9 +606,16 @@ func _process(delta: float) -> void:
 		m["t"] -= delta
 	toasts = toasts.filter(func(m): return m["t"] > 0)
 	if in_title or gs.s.is_empty():
+		sfx.music("day")
 		return
+	pick_music()
+	watch_coins()
 	area_name = delve.area_name() if in_delve() else world.zone_name(player_tile())
 	update_light()
+	fade_cover(delta)
+	watch_pack()
+	shake = maxf(0.0, shake - delta * 3.0)
+	cam.offset = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * 7.0 * shake * shake if settings_shake else Vector2.ZERO
 	if menu.is_open():
 		player.moving = false
 	else:
@@ -605,29 +663,144 @@ func move_player(delta: float) -> void:
 		if step.x != 0 and blocked(p + Vector2(step.x, 0)) and absf(v.y) < 0.3:
 			p.y = slide_toward(p.y, floorf((p.y - 4) / T) * T + 26, speed * delta, p, false)
 		player.position = p
+		step_timer -= delta * speed / WALK_SPEED
+		if step_timer <= 0:
+			step_timer = 0.3
+			sfx.play(step_sound(), 0.8, 0.12)
 	# walking out of the shop puts you back at the door you came in by
 	if player_tile() == world.store_door_in:
+		sfx.play("door")
 		current_home = ""
 		world.show_shop = true
 		world.queue_redraw()
 		teleport(exit_door + Vector2i(0, 1))
 		player.facing = Vector2i(0, 1)
 
+## Day tune, night tune, or the Old Town.
+func pick_music() -> void:
+	var m: int = gs.s["minutes"]
+	if in_delve():
+		sfx.music("delve")
+	elif m >= 1200 or m < 330:
+		sfx.music("night")
+	else:
+		sfx.music("day")
+
+func watch_coins() -> void:
+	var c: int = gs.s["coins"]
+	if coins_seen >= 0 and c > coins_seen:
+		sfx.play("coin")
+		hud.coin_flash(c - coins_seen)
+	coins_seen = c
+
+## Shows "+2 Wheat" over your head whenever the pack gains something.
+func watch_pack() -> void:
+	var now := {}
+	for it in gs.s["inv"]:
+		if it != null:
+			now[it["id"]] = int(now.get(it["id"], 0)) + int(it["n"])
+	if not inv_seen.is_empty():
+		var y := 0
+		for id in now:
+			var gain: int = now[id] - int(inv_seen.get(id, 0))
+			if gain > 0 and Data.ITEMS[id]["kind"] != "tool":
+				fx.float_text(player.position + Vector2(0, -64 - y), "+%d %s" % [gain, gs.item_name(id)], Color(1, 0.95, 0.75))
+				y += 16
+				sfx.play("pickup", 0.7)
+	inv_seen = now
+
+func add_shake(amount: float) -> void:
+	shake = minf(1.0, shake + amount)
+
+## The look and feel of using a tool on tile t (runs before the action).
+func tool_fx(id: String, t: Vector2i) -> void:
+	var k := GameState.key(t)
+	var c := Vector2(t) * T + Vector2(16, 20)
+	var kind: String = Data.ITEMS[id]["kind"]
+	if kind == "tool":
+		player.tool_id = id
+		player.tool_t = 0.22
+	if in_delve():
+		return
+	match id:
+		"hoe":
+			if world.is_tillable(t) and not gs.s["tilled"].has(k):
+				fx.burst(c, [Color(0.45, 0.3, 0.18), Color(0.55, 0.38, 0.22), Color(0.35, 0.5, 0.22)], 9)
+				sfx.play("dig")
+		"can":
+			if gs.s["tilled"].has(k):
+				fx.splash(c)
+				sfx.play("water")
+		"pickaxe":
+			if gs.s["rocks"].has(k):
+				fx.burst(c, [Color(0.6, 0.58, 0.55), Color(0.45, 0.43, 0.42), Color(0.75, 0.72, 0.68)], 10, 120.0)
+				add_shake(0.35)
+				sfx.play("rock")
+			else:
+				sfx.play("swish")
+		_:
+			if kind == "seed" and gs.s["tilled"].has(k) and gs.s["tilled"][k]["crop"] == "":
+				fx.burst(c, [Color(0.4, 0.65, 0.3), Color(0.6, 0.8, 0.4)], 5, 50.0)
+				sfx.play("plant")
+			elif kind == "tool":
+				sfx.play("swish")
+
+## Trees you walk behind turn see-through, so you never lose yourself.
+func fade_cover(delta: float) -> void:
+	var p := player.position
+	for n in world.standing:
+		if n.kind != "tree":
+			continue
+		var d: Vector2 = p - n.position
+		if absf(d.x) > 80 or absf(d.y) > 120:
+			if n.modulate.a < 1.0:
+				n.modulate.a = 1.0
+			continue
+		var behind: bool = d.y < -2 and d.y > -84 and absf(d.x) < 34
+		n.modulate.a = move_toward(n.modulate.a, 0.4 if behind else 1.0, delta * 4.0)
+
+var last_where := ""
+const NIGHT := Color(0.24, 0.27, 0.48)
+const DUSK := Color(0.98, 0.74, 0.58)
+
+## Sunlight: warm at dusk, deep blue at night, pale at dawn. The lights in
+## lights.gd glow in proportion to `dark`.
+func step_sound() -> String:
+	if in_delve():
+		return "step_stone"
+	if indoors():
+		return "step_wood"
+	var G = WorldScript.G
+	if world.get_g(player_tile()) in [G.COBBLE, G.PATH, G.QUARRY, G.BRIDGE]:
+		return "step_stone"
+	return "step_grass"
+
 func update_light() -> void:
 	var m: float = gs.s["minutes"]
 	var c := Color.WHITE
+	var dark := 0.0
+	var where := "out"
 	if in_delve():
-		c = Color(0.62, 0.6, 0.75)
+		c = Color(0.34, 0.32, 0.44)
+		where = "delve"
 	elif indoors():
-		c = Color(1, 0.95, 0.88)
-	elif m >= 1080:
-		var k := clampf((m - 1080) / 180.0, 0.0, 1.0)
-		c = Color.WHITE.lerp(Color(0.95, 0.75, 0.6), clampf(k * 2, 0, 1)).lerp(Color(0.42, 0.45, 0.7), clampf(k * 1.5 - 0.5, 0, 1))
-	elif m < 420:
-		c = Color(0.8, 0.8, 0.95)
-	if gs.s["rain"] and not indoors() and not in_delve():
-		c = c * Color(0.85, 0.88, 0.95)
+		c = Color(1, 0.95, 0.88) if m < 1140 else Color(0.86, 0.78, 0.72)
+		where = "in"
+	elif m >= 1050:   # 5:30 PM on: golden hour, then dusk, then night
+		var k := clampf((m - 1050) / 180.0, 0.0, 1.0)
+		c = Color.WHITE.lerp(DUSK, clampf(k * 2.0, 0, 1)).lerp(NIGHT, clampf(k * 1.6 - 0.6, 0, 1))
+		dark = clampf(k * 1.5 - 0.35, 0.0, 1.0)
+	elif m < 420:     # dawn
+		var k := clampf((m - 360) / 60.0, 0.0, 1.0)
+		c = Color(0.62, 0.64, 0.86).lerp(Color.WHITE, k)
+		dark = 0.4 * (1.0 - k)
+	if gs.s["rain"] and where == "out":
+		c = c * Color(0.82, 0.85, 0.93)
 	shade.color = c
+	if where != last_where:
+		last_where = where
+		world.show_outdoors(where == "out")
+	lights.update(dark, where, gs.grit(me), get_process_delta_time())
 
 # ============================================================ position helpers
 
@@ -839,11 +1012,24 @@ func tool_prompt() -> String:
 
 # ============================================================ input
 
+func _input(event: InputEvent) -> void:
+	if event is InputEventJoypadButton or (event is InputEventJoypadMotion and absf(event.axis_value) > 0.5):
+		using_pad = true
+	elif event is InputEventKey or event is InputEventMouseButton:
+		using_pad = false
+
+## Swaps "A / E" style button names for the device you're actually using.
+func buttons(text: String) -> String:
+	if using_pad:
+		return text.replace("A / E", "A").replace("X / Space", "X")
+	return text.replace("A / E", "E").replace("X / Space", "Space")
+
 func _unhandled_input(event: InputEvent) -> void:
 	if in_title:
 		return
 	if menu.is_open():
 		if event.is_action_pressed("back") and menu.cooldown <= 0 and menu.last_title != "Sleeping":
+			sfx.play("menu_back")
 			screens.close()
 			get_viewport().set_input_as_handled()
 		return
@@ -897,8 +1083,16 @@ func act() -> void:
 	var f := focus()
 	match f.get("kind", ""):
 		"npc": screens.talk(f["id"])
-		"animal": do("tend", {"index": f["index"]})
-		"harvest": do("harvest", {"tile": f["tile"]})
+		"animal":
+			sfx.play("animal")
+			fx.sparkle(animal_nodes[f["index"]].position + Vector2(0, -20), Color(1, 0.6, 0.7))
+			do("tend", {"index": f["index"]})
+		"harvest":
+			sfx.play("harvest")
+			var hc: Vector2 = Vector2(f["tile"]) * T + Vector2(16, 14)
+			fx.sparkle(hc)
+			fx.burst(hc, [Color(0.4, 0.7, 0.3), Color(0.6, 0.8, 0.35)], 6, 70.0)
+			do("harvest", {"tile": f["tile"]})
 		"thing": use_thing(f["data"])
 		"delve": delve_act(f["what"])
 		"placed":
@@ -914,6 +1108,8 @@ func use_thing(d: Dictionary) -> void:
 		"bed": screens.bed()
 		"station":
 			if gs.s["stations"][d["station"]]["done"].size() > 0:
+				sfx.play("craft_done")
+				fx.sparkle(player.position + Vector2(Vector2(player.facing)) * 30 + Vector2(0, -20))
 				do("collect", {"station": d["station"]})
 			else:
 				screens.station(d["station"])
@@ -928,6 +1124,7 @@ func enter_property(trade: String) -> void:
 	if not gs.owns(trade):
 		toast("%s is %s's. Get to know them, and maybe one day they'll sell." % [prop["name"], Data.NPCS[prop["owner"]]["name"].split(" ")[0]])
 		return
+	sfx.play("door")
 	go_home(trade)
 	teleport(world.store_door_in + Vector2i(0, -1))
 	player.facing = Vector2i(0, -1)
@@ -957,6 +1154,7 @@ func use_tool() -> void:
 		return
 	if in_delve():
 		if id == "pickaxe":
+			tool_fx(id, target_tile())
 			if not delve.mine(target_tile()):
 				toast("Nothing to break there.")
 		elif id == "wedge":
@@ -974,6 +1172,7 @@ func use_tool() -> void:
 			delve.hp = mini(DelveScript.MAX_HP, delve.hp + 25)
 			do("use", {"slot": selected, "tile": target_tile(), "dir": player.facing, "home": "delve"})
 		return
+	tool_fx(id, target_tile())
 	do("use", {"slot": selected, "tile": target_tile(), "dir": player.facing, "home": place_home()})
 
 # ============================================================ the Old Town delves
@@ -1046,6 +1245,16 @@ func _debug_cmd(args: Array) -> void:
 				delve.leave()
 				current_home = ""
 			teleport(Vector2i(int(p[1]), int(p[2])))
+		"above_tree":   # stand just north of the nearest tree (depth test)
+			var best: Vector2i = world.trees[0]
+			for t in world.trees:
+				if t.distance_to(player_tile()) < best.distance_to(player_tile()) and t.y > 2:
+					best = t
+			teleport(best + Vector2i(0, -1))
+		"above_rock":   # stand just north of a quarry rock, facing it
+			var rk: Vector2i = gs.unkey(gs.s["rocks"].keys()[0])
+			teleport(rk + Vector2i(0, -1))
+			player.facing = Vector2i(0, 1)
 		"face": player.facing = Vector2i(int(p[1]), int(p[2]))
 		"time": gs.s["minutes"] = int(p[1])
 		"give": gs.add_item(p[1], int(p[2]))

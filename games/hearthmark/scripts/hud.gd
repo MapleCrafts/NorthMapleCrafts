@@ -11,8 +11,15 @@ const Art = preload("res://scripts/art.gd")
 const SLOT := 50.0   # hotbar slot size in pixels
 
 var game   # main.gd
+var flash := 0.0        # seconds left on the "+45" next to your coins
+var flash_amount := 0
 
-func _process(_delta: float) -> void:
+func coin_flash(n: int) -> void:
+	flash_amount = n if flash <= 0 else flash_amount + n
+	flash = 1.6
+
+func _process(delta: float) -> void:
+	flash = maxf(0.0, flash - delta)
 	queue_redraw()
 
 func panel(r: Rect2) -> void:
@@ -27,7 +34,7 @@ func text_width(t: String, size: int) -> float:
 
 ## Where the hotbar sits on screen (also used for mouse clicks).
 func hotbar_rect() -> Rect2:
-	return Rect2(size.x / 2 - Data.HOTBAR * SLOT / 2, size.y - 70, Data.HOTBAR * SLOT, SLOT)
+	return Rect2(size.x / 2 - Data.HOTBAR * SLOT / 2, size.y - 80, Data.HOTBAR * SLOT, SLOT)
 
 func hotbar_slot_at(pos: Vector2) -> int:
 	var r := hotbar_rect()
@@ -46,7 +53,9 @@ func _draw() -> void:
 	if game.in_delve():
 		draw_health()
 	draw_toasts()
-	text(Vector2(16, size.y - 8), "Controller: A act  X use  LB/RB item  Y skills  Start help  B pause      Keys: E act  Space use  Q/R item  K skills  H help  Esc pause", 12, Color(1, 1, 1, 0.6))
+	if game.settings_hints:
+		var hint := "A act   X use   LB / RB item   Y skills   Start help   B pause" if game.using_pad else "E act   Space use   Q / R or wheel: item   K skills   H help   Esc pause"
+		text(Vector2(size.x - 16 - text_width(hint, 12), size.y - 8), hint, 12, Color(1, 1, 1, 0.55))
 	if s["rain"] and not game.indoors() and not game.in_delve():
 		for i in 90:
 			var rx := fmod(i * 97.3 + game.anim * 300.0, size.x)
@@ -67,6 +76,9 @@ func draw_clock(s: Dictionary) -> void:
 	text(Vector2(30, 44), game.gs.date_text(), 18)
 	text(Vector2(30, 70), game.gs.time_text() + ("   Rain" if s["rain"] else "   Clear"), 18, Color(1, 0.92, 0.7))
 	text(Vector2(30, 96), "%d coins" % s["coins"], 18, Color(1, 0.85, 0.3))
+	if flash > 0:
+		var a := clampf(flash / 0.5, 0.0, 1.0)
+		text(Vector2(40 + text_width("%d coins" % s["coins"], 18), 96 - (1.6 - flash) * 6), "+%d" % flash_amount, 18, Color(0.6, 1, 0.5, a))
 
 func draw_area() -> void:
 	var area: String = game.area_name
@@ -112,11 +124,11 @@ func draw_hotbar(s: Dictionary) -> void:
 	var sel = inv[game.selected]
 	var label: String = game.gs.item_name(sel["id"]) if sel != null else "Empty hands"
 	if sel != null and Data.ITEMS[sel["id"]]["kind"] == "food":
-		label += "  (X / Space to eat, +%d grit)" % Data.ITEMS[sel["id"]]["grit"]
+		label += game.buttons("  (X / Space to eat, +%d grit)" % Data.ITEMS[sel["id"]]["grit"])
 	text(Vector2(r.position.x, r.position.y - 16), label, 16)
 
 func draw_prompt() -> void:
-	var prompt: String = game.prompt_text()
+	var prompt: String = game.buttons(game.prompt_text())
 	if prompt == "":
 		return
 	var w := text_width(prompt, 16) + 28
