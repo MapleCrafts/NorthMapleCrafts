@@ -1,4 +1,4 @@
-# Hearthmark (test build 4, placeholder art)
+# Hearthmark (test build 5, stand-in art and sound)
 
 A store-centred life sim made in **Godot 4.3** (free, open source). All art is
 drawn in code for now, so the project has no image files yet.
@@ -27,6 +27,9 @@ Every script sits in `scripts/` and starts with a comment block that explains it
 | `hud.gd` | Clock, coins, grit lantern, hotbar, prompts, co-op roster, messages | change the on-screen display |
 | `menu.gd` | The one dialog-box widget every screen uses | change how menus look or navigate |
 | `net.gd` | Online co-op (ENet, host-authoritative, up to 4 players) | change networking |
+| `lights.gd` | Evening and night lights: street lamps, windows, your grit lantern | change how night looks |
+| `fx.gd` | Little effects: dirt, splashes, sparkles, floating "+2 Wheat" words | add juice to an action |
+| `sfx.gd` | Sound effects, music and ambience (real files in `sound/` replace stand-ins in `sound/stand-in/`) | add or swap a sound |
 | `delve.gd` | The Old Town under the well: random floors, Hollows and rust-moths, ore rocks, lore shopfronts | change combat, monsters or floors |
 
 **Rule of thumb:** screens never change the save directly. A button calls
@@ -69,6 +72,23 @@ straight there. The smith makes splitting wedges (crack a line of rubble) and
 flare lanterns (stun monsters, show hidden ore) at the forge. Monsters run
 locally on each player's machine; loot and progress go through `game.do()`.
 Knocked out = wake at home, minus up to 10% of coins (max 200).
+
+## Depth (walking behind things)
+
+Trees, buildings and tall props are separate nodes (`world.gd` Standing) in
+one y-sorted layer with every person, so whoever stands lower on screen is
+drawn in front. Trees you're behind fade (`main.gd` fade_cover).
+
+## Requests, courting, chests
+
+Help wanted (`Data.REQUEST_WANTS`, `gs.new_requests`), courting and marriage
+(`Data.ROMANCEABLE`, `actions.romance_gift`), storage chests (`s["chests"]`,
+`actions.chest_put / chest_take`).
+
+## Sound
+
+`python3 tools/standin_sound/make_standin_sound.py` (needs numpy and ffmpeg)
+makes every stand-in sound, tune and ambience loop.
 
 ## Art
 
