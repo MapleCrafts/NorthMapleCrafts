@@ -11,7 +11,7 @@ extends RefCounted
 
 const Data = preload("res://scripts/data.gd")
 const SAVE_PATH := "user://hearthmark_save.json"
-const SAVE_VERSION := 2
+const SAVE_VERSION := 3
 
 var s := {}                     # the whole saved game
 var rng := RandomNumberGenerator.new()
@@ -39,6 +39,7 @@ func new_game(trade: String, host_name: String) -> void:
 		"host": host_name,     # the player who owns this save
 		"players": {},         # player name -> {name, trade, grit}; one per co-op player
 		"start_trade": trade,  # the host's trade
+		"owned": [],           # trades whose property the store owns (start trade + buy-outs + partners')
 		"day": 1, "season": 0, "year": 1,
 		"minutes": Data.DAY_START,
 		"coins": Data.START_COINS,
@@ -82,6 +83,8 @@ func add_player(pid: String, pname: String, trade: String) -> void:
 	if s["players"].has(pid):
 		return
 	s["players"][pid] = {"name": pname, "trade": trade, "grit": Data.MAX_GRIT}
+	if not owns(trade):
+		s["owned"].append(trade)   # a partner brings their own property into the business
 	s["xp"][trade] = maxi(int(s["xp"][trade]), 200)   # you arrive trained: level 2
 	var kit: Dictionary = Data.START_KITS[trade]
 	for pair in kit["items"]:
@@ -271,7 +274,7 @@ func eat(id: String, pid: String) -> void:
 ## Selling another villager's kind of goods quietly eats into their trade.
 ## Nothing in the UI ever shows this number.
 func hurt_trade(trade: String, n: int) -> void:
-	if trade == "" or player_trades().has(trade):
+	if trade == "" or owns(trade):
 		return
 	for id in Data.NPCS:
 		if Data.NPCS[id]["trade"] == trade:
@@ -281,16 +284,34 @@ func help_villager(id: String, n: int) -> void:
 	if s["livelihood"].has(id):
 		s["livelihood"][id] = mini(100, int(s["livelihood"][id]) + n)
 
+func owns(trade: String) -> bool:
+	return trade in s.get("owned", [])
+
+## True once enough trades are owned that bought-out villagers lose their homes.
+func homeless_now() -> bool:
+	return s.get("owned", []).size() >= Data.HOMELESS_AT
+
+## Where a villager stands in the story: "working", "moved" (bought out) or "homeless".
+func villager_status(id: String) -> String:
+	if not unemployed(id):
+		return "working"
+	return "homeless" if homeless_now() else "moved"
+
+## Price to buy out a villager's business. A struggling business is cheaper.
+func buyout_price(trade: String) -> int:
+	var owner: String = Data.PROPERTIES[trade]["owner"]
+	var health: float = float(s["livelihood"].get(owner, 70)) / 100.0
+	return int(round(Data.BUYOUT_BASE * (0.6 + 0.6 * health) / 50.0)) * 50
+
 func player_trades() -> Array:
 	var out := []
 	for pid in s.get("players", {}):
 		out.append(s["players"][pid]["trade"])
 	return out
 
-## A villager whose trade a player took is out of work. In co-op with several
-## trades, these villagers gather in the tent village by the river.
+## A villager whose property the store owns no longer runs their business.
 func unemployed(id: String) -> bool:
-	return Data.NPCS[id]["trade"] != "" and player_trades().has(Data.NPCS[id]["trade"])
+	return Data.NPCS[id]["trade"] != "" and owns(Data.NPCS[id]["trade"])
 
 # ============================================================ stations
 

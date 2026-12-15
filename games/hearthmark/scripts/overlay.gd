@@ -34,8 +34,13 @@ func _draw() -> void:
 			Art.icon(self, sh["id"], Vector2.ZERO)
 			draw_set_transform(Vector2.ZERO)
 			draw_string(ThemeDB.fallback_font, sp + Vector2(5, 30), "x%d" % int(sh["n"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color.WHITE)
+	if not game.gs.owns("rancher"):   # Cal's herd, until the ranch is yours
+		for c in game.world.WILD_COWS:
+			draw_set_transform(c * T + Vector2(0, 14))
+			Art.animal(self, "cow", int(c.x) % 2 == 0, 0.0)
+			draw_set_transform(Vector2.ZERO)
 	if s.get("trough", 0) > 0:
-		draw_string(ThemeDB.fallback_font, Vector2(54, 6) * T + Vector2(10, 4), "%d" % int(s["trough"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color.WHITE)
+		draw_string(ThemeDB.fallback_font, Vector2(game.world.TROUGH_TILE) * T + Vector2(10, 4), "%d" % int(s["trough"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color.WHITE)
 	if not game.menu.is_open() and not game.in_title:
 		var tt: Vector2i = game.target_tile()
 		var r := Rect2(Vector2(tt) * T, Vector2(T, T))

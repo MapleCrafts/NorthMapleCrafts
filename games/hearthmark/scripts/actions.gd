@@ -40,6 +40,7 @@ func perform(pid: String, action: String, a: Dictionary) -> bool:
 		"buy_upgrade": buy_upgrade(pid, a["tool"])
 		"forge_tool": forge_tool(pid, a["tool"])
 		"buy_animal": buy_animal(pid, a["npc"], a["kind"])
+		"buy_out": buy_out(pid, a["trade"])
 		"craft": craft(pid, a["station"], a["recipe"])
 		"collect": collect(pid, a["station"])
 		"stock": stock(int(a["shelf"]), a["item"])
@@ -82,7 +83,17 @@ func farm_cost(base: int, pid: String) -> int:
 		c -= 1
 	return maxi(1, c)
 
+## Every workplace belongs to someone. You can use it once the store owns it.
+func need_property(trade: String, pid: String) -> bool:
+	if gs.owns(trade):
+		return true
+	var owner: String = Data.PROPERTIES[trade]["owner"]
+	toast("That belongs to %s. Buy out %s to use it." % [Data.NPCS[owner]["name"].split(" ")[0], Data.PROPERTIES[trade]["name"]], pid)
+	return false
+
 func till(pid: String, t: Vector2i, dir: Vector2i) -> void:
+	if world.is_tillable(t) and not need_property("farmer", pid):
+		return
 	var reach := 3 if int(gs.s["tools"]["hoe"]) > 1 else 1
 	var n := 0
 	for i in reach:
@@ -92,7 +103,7 @@ func till(pid: String, t: Vector2i, dir: Vector2i) -> void:
 			gs.s["tilled"][k] = {"w": gs.s["rain"], "crop": "", "age": 0}
 			n += 1
 	if n == 0:
-		toast("You can only till the soil in your yard behind the store.", pid)
+		toast("You can only till the soil in the Ostby fields.", pid)
 		return
 	gs.burn(pid, farm_cost(3, pid) * n)
 	gs.gain_xp("farmer", 2 * n)
@@ -168,6 +179,8 @@ func is_trough(t: Vector2i) -> bool:
 
 ## Moves wheat from the pack into the feed trough (up to 20 waiting).
 func fill_trough(pid: String) -> void:
+	if not need_property("rancher", pid):
+		return
 	var room: int = 20 - int(gs.s["trough"])
 	var n := mini(gs.count("wheat"), room)
 	if n <= 0:
@@ -182,6 +195,8 @@ func fill_trough(pid: String) -> void:
 ## Pets an animal and collects anything it has made.
 func tend_animal(pid: String, i: int) -> void:
 	if i < 0 or i >= gs.s["animals"].size():
+		return
+	if not need_property("rancher", pid):
 		return
 	var a: Dictionary = gs.s["animals"][i]
 	var got := []
@@ -205,6 +220,8 @@ func tend_animal(pid: String, i: int) -> void:
 		toast("From %s: %s." % [a["name"], ", ".join(got)], pid)
 
 func buy_animal(pid: String, npc: String, kind: String) -> void:
+	if not need_property("rancher", pid):
+		return
 	var price := animal_price(npc, kind)
 	if gs.s["animals"].size() >= Data.MAX_ANIMALS:
 		toast("Your pen is full.", pid)
@@ -223,6 +240,8 @@ func animal_price(npc: String, kind: String) -> int:
 # ============================================================ crafting stations
 
 func craft(pid: String, station: String, recipe_id: String) -> void:
+	if not need_property(Data.STATIONS[station]["trade"], pid):
+		return
 	for r in Data.RECIPES:
 		if r["id"] == recipe_id and r["station"] == station:
 			for m in r["needs"]:
@@ -321,6 +340,8 @@ func buy_upgrade(pid: String, tool: String) -> void:
 
 ## At the forge: make a basic tool from 1 iron bar, or upgrade one with 3.
 func forge_tool(pid: String, tool: String) -> void:
+	if not need_property("smith", pid):
+		return
 	var lvl: int = gs.s["tools"][tool]
 	var bars := 1 if lvl == 0 else int(upgrade_info(tool)["bars"])
 	if lvl >= 2 or gs.count("iron_bar") < bars:
@@ -332,6 +353,42 @@ func forge_tool(pid: String, tool: String) -> void:
 	gs.burn(pid, gs.grit_cost(8, "smith", pid))
 	gs.gain_xp("smith", 30)
 	toast("You forged %s." % ("a " + Data.ITEMS[tool]["name"] if lvl == 0 else "the " + upgrade_info(tool)["name"]), pid)
+
+# ============================================================ buy-outs
+
+## What stops you buying out a trade right now ("" if nothing does).
+func buyout_blocker(trade: String) -> String:
+	var owner: String = Data.PROPERTIES[trade]["owner"]
+	var hearts := int(gs.s["friend"][owner]) / 25
+	if gs.owns(trade):
+		return "Already yours."
+	if hearts < Data.BUYOUT_HEARTS:
+		return "%s won't sell to someone they barely know (%d of %d hearts)." % [Data.NPCS[owner]["name"].split(" ")[0], hearts, Data.BUYOUT_HEARTS]
+	if int(gs.s["coins"]) < gs.buyout_price(trade):
+		return "You need %d coins." % gs.buyout_price(trade)
+	return ""
+
+## Buys a villager's business and property. They move out to a new home.
+func buy_out(pid: String, trade: String) -> void:
+	if buyout_blocker(trade) != "":
+		return
+	var prop: Dictionary = Data.PROPERTIES[trade]
+	var price: int = gs.buyout_price(trade)
+	gs.s["coins"] = int(gs.s["coins"]) - price
+	gs.s["owned"].append(trade)
+	gs.s["xp"][trade] = maxi(int(gs.s["xp"][trade]), 100)   # they show you the basics on the way out
+	var extras: Dictionary = Data.BUYOUT_EXTRAS[trade]
+	for pair in extras["items"]:
+		if Data.ITEMS[pair[0]]["kind"] == "tool":
+			if int(gs.s["tools"][pair[0]]) > 0:
+				continue
+			gs.s["tools"][pair[0]] = 1
+		gs.add_item(pair[0], pair[1])
+	for kind in extras["animals"]:
+		if gs.s["animals"].size() < Data.MAX_ANIMALS:
+			gs.add_animal(kind)
+	var owner: String = Data.NPCS[prop["owner"]]["name"].split(" ")[0]
+	toast("%s is yours for %d coins. %s is packing up and moving out." % [prop["name"], price, owner])
 
 # ============================================================ store shelves
 

@@ -39,7 +39,7 @@ func play(trade: String) -> void:
 	check((game.gs.count("hoe") > 0) == (trade == "farmer"), "only the farmer starts with a hoe")
 	match trade:
 		"farmer":
-			game.teleport(Vector2i(36, 8))
+			game.teleport(Vector2i(17, 44))
 			game.player.facing = Vector2i(1, 0)
 			game.selected = slot_of("hoe")
 			game.use_tool(); game.tool_cooldown = 0
@@ -48,12 +48,12 @@ func play(trade: String) -> void:
 			game.use_tool(); game.tool_cooldown = 0
 			game.selected = slot_of("can")
 			game.use_tool(); game.tool_cooldown = 0
-			var k := GameState.key(Vector2i(37, 8))
+			var k := GameState.key(Vector2i(18, 44))
 			check(s["tilled"][k]["crop"] == "wheat" and s["tilled"][k]["w"], "seed planted and watered")
 			for d in 4:
 				s["tilled"][k]["w"] = true
 				game.run_night(false)
-			game.teleport(Vector2i(36, 8))
+			game.teleport(Vector2i(17, 44))
 			game.player.facing = Vector2i(1, 0)
 			var before: int = game.gs.count("wheat")
 			game.act()
@@ -99,7 +99,10 @@ func play(trade: String) -> void:
 			game.do("collect", {"station": "stove"})
 			check(game.gs.count("bread") >= 4, "baked bread")
 		"tailor":
-			check(game.gs.unemployed("ines"), "Ines is out of work in a tailor start")
+			check(game.gs.villager_status("ines") == "moved", "Ines has moved out in a tailor start")
+			check(not game.gs.owns("smith") and game.gs.count("iron_bar") == 0, "the smithy isn't yours yet")
+			game.do("craft", {"station": "forge", "recipe": "iron_bar"})
+			check(s["stations"]["forge"]["job"] == "", "can't use Greta's forge before buying it")
 			game.do("craft", {"station": "bench", "recipe": "shirt"})
 			for i in 100:
 				game.gs.tick_stations()
@@ -122,11 +125,21 @@ func play(trade: String) -> void:
 	check(game.gs.grit(me) == 20, "work burns grit")
 	game.go_to_sleep()
 	check(game.gs.grit(me) == Data.MAX_GRIT and game.menu.last_title.begins_with("Morning"), "sleeping ends the day and refills the lantern")
+	# buy-outs: needs coins and 3 hearts
+	var target: String = "rancher" if trade != "rancher" else "farmer"
+	var owner: String = Data.PROPERTIES[target]["owner"]
+	s["coins"] = 5000
+	game.do("buy_out", {"trade": target})
+	check(not game.gs.owns(target), "no buy-out without friendship")
+	s["friend"][owner] = 80
+	game.do("buy_out", {"trade": target})
+	check(game.gs.owns(target) and int(s["coins"]) < 5000, "bought out %s" % Data.PROPERTIES[target]["name"])
+	check(game.gs.villager_status(owner) == "moved" and not game.tent_village(), "the owner moved house, nobody homeless yet")
 	# co-op rules, without a network: add a partner with another trade
-	var other: String = "cook" if trade != "cook" else "smith"
+	var other: String = "cook" if trade != "cook" and target != "cook" else "smith"
 	game.player_joined("Partner", other)
-	check(game.gs.player_trades().size() == 2, "a co-op partner joins with their own trade")
-	check(game.tent_village(), "two villagers out of work move to the tents")
+	check(game.gs.player_trades().size() == 2 and game.gs.owns(other), "a co-op partner joins and brings their property")
+	check(game.tent_village() and game.gs.villager_status(owner) == "homeless", "with 3 trades owned, bought-out villagers end up in the tents")
 	game.actions.perform("Partner", "buy", {"npc": "saffi", "item": "coal", "n": 1})
 	check(game.gs.count("coal") >= 1, "a partner's purchase lands in the shared pack")
 	game.screens.close()

@@ -63,6 +63,7 @@ var remotes := {}       # partner name -> Person
 
 # --- this machine
 var me := ""                 # my player name (the key into gs.s["players"])
+var exit_door := Vector2i.ZERO   # the property door I came into the shop through
 var profile_name := "Shopkeeper"
 var last_address := ""
 var pending_join := {}       # name and trade to send once connected
@@ -114,7 +115,7 @@ func _ready() -> void:
 	gs.toast = state_toast
 	actions = Actions.new(gs, world)
 	screens = Screens.new(self)
-	player.position = Vector2(world.store_door_out) * T + Vector2(16, 60)
+	player.position = Vector2(50, 36) * T
 	screens.title()
 	setup_debug()
 
@@ -202,6 +203,7 @@ func start_session() -> void:
 	in_title = false
 	npc_layout = "?"
 	refresh_people()
+	exit_door = Data.PROPERTIES[gs.trade_of(me)]["door"]
 	next_customer = maxf(Data.SHOP_OPEN, float(gs.s["minutes"])) + randf_range(0, 20)
 	teleport(bed_spot())
 
@@ -257,7 +259,7 @@ func joined_as(pname: String, state: Dictionary) -> void:
 	me = pname
 	gs.s = state
 	start_session()
-	teleport(world.store_door_out + Vector2i(0, 2))
+	teleport(exit_door + Vector2i(0, 1))
 	var trade: String = gs.trade_of(me)
 	screens.show("You joined %s's store" % gs.s["host"],
 		"You're the store's %s. Coins, pack and shelves are shared with your partners, but your lantern is your own.\n\nThe day ends when everyone is in bed. Press H or Start for help." % Data.TRADES[trade].to_lower(),
@@ -374,7 +376,7 @@ func bed_spot() -> Vector2i:
 
 ## Puts villagers and animals where the current state says they should be.
 func refresh_people() -> void:
-	var layout := ",".join(gs.player_trades()) + str(tent_village())
+	var layout := ",".join(gs.s["owned"]) + str(tent_village())
 	if layout != npc_layout:
 		npc_layout = layout
 		spawn_npcs()
@@ -396,20 +398,15 @@ func refresh_people() -> void:
 			animal_nodes[i].data = list[i]   # new state, same animals
 	player.look = PLAYER_LOOKS[gs.trade_of(me)]
 
-## True when two or more villagers are out of work (co-op with mixed trades).
+## True once bought-out villagers have lost their homes and camp in the tents.
 func tent_village() -> bool:
-	var n := 0
-	for id in Data.NPCS:
-		if gs.unemployed(id):
-			n += 1
-	return n >= 2
+	return gs.homeless_now()
 
 func spawn_npcs() -> void:
 	for n in npcs.values():
 		n.queue_free()
 	npcs.clear()
 	npc_tiles.clear()
-	var tents := tent_village()
 	var tent_i := 0
 	for id in Data.NPCS:
 		var d: Dictionary = Data.NPCS[id]
@@ -417,13 +414,13 @@ func spawn_npcs() -> void:
 		var p := Actors.Person.new()
 		p.look = {"body": d["body"], "hat": d["hat"], "hair": d["hair"], "sprite": "npc_" + id}
 		p.title = d["name"].split(" ")[0]
-		if gs.unemployed(id):
-			p.look["body"] = d["body"].darkened(0.35)
-			if tents:
+		match gs.villager_status(id):
+			"moved":
+				tile = Data.MOVED[id]["tile"]
+			"homeless":
+				p.look["body"] = d["body"].darkened(0.4)
 				tile = Data.TENT_VILLAGE[tent_i]
 				tent_i += 1
-			else:
-				tile = Data.UNEMPLOYED[id]["tile"]
 		p.position = Vector2(tile) * T + Vector2(16, 26)
 		p.z_index = 1
 		add_child(p)
@@ -583,13 +580,9 @@ func move_player(delta: float) -> void:
 		if step.x != 0 and blocked(p + Vector2(step.x, 0)) and absf(v.y) < 0.3:
 			p.y = slide_toward(p.y, floorf((p.y - 4) / T) * T + 26, speed * delta, p, false)
 		player.position = p
-	# the store's door
-	var pt := player_tile()
-	if pt == world.store_door_out:
-		teleport(world.store_door_in + Vector2i(0, -1))
-		player.facing = Vector2i(0, -1)
-	elif pt == world.store_door_in:
-		teleport(world.store_door_out + Vector2i(0, 1))
+	# walking out of the shop puts you back at the door you came in by
+	if player_tile() == world.store_door_in:
+		teleport(exit_door + Vector2i(0, 1))
 		player.facing = Vector2i(0, 1)
 
 func update_light() -> void:
@@ -720,6 +713,9 @@ func thing_prompt(d: Dictionary) -> String:
 		"note": return "Read the note"
 		"old_well": return "Look at the old well"
 		"door": return "Knock"
+		"property":
+			var prop: Dictionary = Data.PROPERTIES[d["trade"]]
+			return ("Enter your shop (%s)" % prop["name"]) if gs.owns(d["trade"]) else ("Knock at " + prop["name"])
 		"sign": return "Read the sign"
 	return "Look"
 
@@ -817,7 +813,18 @@ func use_thing(d: Dictionary) -> void:
 				screens.station(d["station"])
 		"trough": do("feed")
 		"board": screens.board()
+		"property": enter_property(d["trade"])
 		_: screens.lore(d)
+
+## Every property you own opens into your shop. Someone else's is just a knock.
+func enter_property(trade: String) -> void:
+	var prop: Dictionary = Data.PROPERTIES[trade]
+	if not gs.owns(trade):
+		toast("%s is %s's. Get to know them, and maybe one day they'll sell." % [prop["name"], Data.NPCS[prop["owner"]]["name"].split(" ")[0]])
+		return
+	exit_door = prop["door"]
+	teleport(world.store_door_in + Vector2i(0, -1))
+	player.facing = Vector2i(0, -1)
 
 ## X / Space: use the selected hotbar item on the tile in front of you.
 func use_tool() -> void:
@@ -849,6 +856,7 @@ func _debug_cmd(args: Array) -> void:
 		"time": gs.s["minutes"] = int(p[1])
 		"give": gs.add_item(p[1], int(p[2]))
 		"coins": gs.s["coins"] = int(p[1])
+		"friend": gs.s["friend"][p[1]] = int(p[2])
 		"select": selected = int(p[1])
 		"act": act()
 		"use": use_tool(); tool_cooldown = 0.0

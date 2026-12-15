@@ -153,7 +153,7 @@ const PERKS := {
 }
 
 # --- Villagers -----------------------------------------------------------------------
-# "trade" villagers are out of work in a run that starts in their trade (see UNEMPLOYED).
+# A villager with a "trade" owns that trade's property until you buy them out.
 # sells / buys: [item, price]. buys = "all" means they buy anything at a road price.
 const NPCS := {
 	"maren": {
@@ -242,32 +242,60 @@ const NPCS := {
 	},
 }
 
-# When you start in a villager's trade, they stay in town but out of work.
-const UNEMPLOYED := {
-	"maren": {"tile": Vector2i(63, 54), "role": "Out of work, used to farm the Ostby fields", "lines": [
-		"The blight took my fields. Now someone else grows the town's food. That's you, I suppose.",
-		"I do odd jobs at the Lantern. Pip says we should leave. I'm not ready.",
-		"If you ever need a hand in the yard, I still know my way around a hoe."]},
-	"ines": {"tile": Vector2i(46, 40), "role": "Out of work, used to run Varga Tailoring", "lines": [
-		"My eyes went, and the shop went with them. The town buys its shirts from you now.",
-		"Forty years with a needle and nobody needs me. Funny how quick that happens.",
-		"Teo went to the city. I stayed. One of us was wrong."]},
-	"cal": {"tile": Vector2i(64, 33), "role": "Out of work, used to run Whitlock Ranch", "lines": [
-		"The herd's sold to pay the debts. I'm a rancher with no ranch.",
-		"Junie won't talk about it. Neither will I.",
-		"Treat those animals right. They know when you don't."]},
-	"hob": {"tile": Vector2i(44, 41), "role": "Out of work, used to keep the Lantern", "lines": [
-		"The Lantern burned. I still wake at four to knead dough nobody wants.",
-		"Sela says we'll rebuild. Sela is usually right. Usually.",
-		"You cook? Then cook well. This town deserves a warm meal."]},
-	"greta": {"tile": Vector2i(58, 31), "role": "Out of work, used to run the smithy", "lines": [
-		"I went down the old well once. My arm never forgave me.",
-		"The forge is cold. My hands don't know what to do with themselves.",
-		"Ansel took me in. He talks too much. I let him."]},
+# --- Properties and buy-outs ------------------------------------------------------------
+# Every trade has a home on the map. You start owning your own trade's property
+# (your shop's front door is there). To take on another trade you buy out that
+# villager: it costs coins AND their friendship. A struggling business sells cheaper.
+const PROPERTIES := {
+	"tailor": {"name": "Varga Tailoring", "door": Vector2i(83, 28), "owner": "ines"},
+	"cook": {"name": "The Lantern", "door": Vector2i(69, 52), "owner": "hob"},
+	"smith": {"name": "Strand Smithy", "door": Vector2i(73, 28), "owner": "greta"},
+	"rancher": {"name": "Whitlock Ranch", "door": Vector2i(12, 18), "owner": "cal"},
+	"farmer": {"name": "Ostby Farm", "door": Vector2i(8, 46), "owner": "maren"},
+}
+const BUYOUT_BASE := 2500      # coins, before the business-health discount
+const BUYOUT_HEARTS := 3       # friendship hearts the owner must have with you
+const HOMELESS_AT := 3         # once this many trades are owned, bought-out villagers lose their homes
+# What comes with each property when you buy it.
+const BUYOUT_EXTRAS := {
+	"rancher": {"animals": ["cow", "cow"], "items": []},
+	"farmer": {"animals": [], "items": [["hoe", 1], ["can", 1], ["wheat_seeds", 10]]},
+	"smith": {"animals": [], "items": [["pickaxe", 1], ["coal", 3]]},
+	"tailor": {"animals": [], "items": [["cotton", 3]]},
+	"cook": {"animals": [], "items": [["wheat", 4]]},
 }
 
-# In co-op, when two or more villagers are out of work they camp together in
-# tents by the river instead of at their usual spots.
+# Where a bought-out villager moves, and what they say there.
+const MOVED := {
+	"maren": {"tile": Vector2i(63, 54), "role": "Sold the Ostby fields, lodges at the Lantern now", "lines": [
+		"You own my fields now. I hope you're kind to the soil. It remembers.",
+		"I do odd jobs at the Lantern. Pip says we should leave town. I'm not ready.",
+		"The money was good. It won't last forever, but it was good."]},
+	"ines": {"tile": Vector2i(46, 40), "role": "Sold Varga Tailoring, lives above the square", "lines": [
+		"My eyes were going anyway. Still, it's strange watching someone else run my shop.",
+		"Forty years with a needle. Now I count coins and wait.",
+		"Teo went to the city. I stayed. One of us was wrong."]},
+	"cal": {"tile": Vector2i(64, 33), "role": "Sold Whitlock Ranch, rents a room on the east road", "lines": [
+		"Three generations of Whitlocks, and I signed it away in an afternoon.",
+		"Junie won't talk about it. Neither will I.",
+		"Treat those animals right. They know when you don't."]},
+	"hob": {"tile": Vector2i(44, 41), "role": "Sold the Lantern, sleeps at his sister's", "lines": [
+		"I still wake at four to knead dough nobody needs from me.",
+		"Sela says the money will see us through. Sela is usually right. Usually.",
+		"You cook? Then cook well. This town deserves a warm meal."]},
+	"greta": {"tile": Vector2i(58, 31), "role": "Sold the smithy, stays with Ansel", "lines": [
+		"My hands don't know what to do without a hammer in them.",
+		"The coin's fine. It's the quiet I can't stand.",
+		"Ansel took me in. He talks too much. I let him."]},
+}
+# What they say once too many trades are gone and they've lost their homes.
+const HOMELESS_LINES := [
+	"The buy-out money's gone. Turns out a town with no trades left doesn't hire.",
+	"We keep each other warm out here. Don't look at me like that.",
+	"Funny. Every shop in town has your name over the door now.",
+]
+
+# Villagers who have lost their homes camp together in tents by the river.
 const TENT_VILLAGE := [Vector2i(92, 47), Vector2i(96, 47), Vector2i(100, 47), Vector2i(94, 51), Vector2i(98, 51)]
 
 # Pen space for animals, and how much a road trader charges over the ranch price.

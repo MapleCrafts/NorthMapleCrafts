@@ -20,7 +20,7 @@ Every script sits in `scripts/` and starts with a comment block that explains it
 | `actions.gd` | Everything a player can do: till, plant, mine, tend animals, craft, buy, sell, stock shelves, sleep | add a new thing players can do |
 | `screens.gd` | Every dialog: title, trade choice, villagers, shops, crafting, shelves, skills, help, co-op | change any menu or the text on it |
 | `main.gd` | Builds the scene, reads input, moves the player and camera, runs the clock and customers, connects everything | change controls, movement or the camera |
-| `world.gd` | The town map (110 x 80 tiles of 32 px) and the store interior | move buildings, roads, fences, props |
+| `world.gd` | The town map (110 x 80 tiles of 32 px), each trade's property and workplace, and the shop interior | move buildings, roads, fences, props |
 | `art.gd` | All placeholder drawing (people, animals, trees, rocks, icons, buildings) | improve the placeholder look |
 | `actors.gd` | Things that move: people, customers, animals | change how villagers or animals behave |
 | `overlay.gd` | Map things that change: soil and crops, quarry rocks, shelf goods, tents | change how crops or shelves look |
@@ -32,6 +32,15 @@ Every script sits in `scripts/` and starts with a comment block that explains it
 `game.do(action, args)`. The host runs the action in `actions.gd` and in co-op
 sends the new state to everyone. Adding a feature usually means one function
 in `actions.gd`, one line in `actions.perform()`, and a button in `screens.gd`.
+
+## Properties and buy-outs
+
+Each trade owns a property (`Data.PROPERTIES`). You start owning your own
+trade's property; its door opens into your shop. Workplaces (forge, bench,
+stove, tanning rack, fields, pasture) only work on property the store owns
+(`gs.owns(trade)`). Buying out a villager (`actions.buy_out`) costs coins and
+3 hearts; they move to `Data.MOVED`, and once `HOMELESS_AT` trades are owned
+they camp in the riverside tents.
 
 ## Drop-in art
 

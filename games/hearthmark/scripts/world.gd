@@ -13,6 +13,7 @@ extends Node2D
 ## ---------------------------------------------------------------------------
 
 const Art = preload("res://scripts/art.gd")
+const Data = preload("res://scripts/data.gd")
 
 enum G { GRASS, PATH, COBBLE, WATER, BRIDGE, YARD, FIELD, FLOOR, WALL, VOID, PEN, QUARRY }
 
@@ -21,7 +22,7 @@ const W := 132
 const H := 80
 const OUT_W := 110
 const INTERIOR := Rect2i(114, 8, 16, 13)    # the store, walls included
-const PEN := Rect2(49.6, 7.6, 6.0, 7.0)      # where your animals wander (tiles)
+const PEN := Rect2(19.6, 10.0, 9.8, 11.0)    # where your animals wander in Whitlock pasture (tiles)
 
 var ground := PackedByteArray()
 var solid := PackedByteArray()
@@ -31,9 +32,9 @@ var fences := []      # Vector2i
 var props := []       # {type, tile}
 var interact := {}    # Vector2i -> {type: String, ...}
 var zones := []       # {rect: Rect2i, name}
-var wild_cows := []   # Cal's herd at Whitlock Ranch (decoration)
+const WILD_COWS := [Vector2(21.5, 12.5), Vector2(25.5, 15.5), Vector2(23.5, 20.5), Vector2(27, 11.5)]  # Cal's herd, until you own the ranch
+const TROUGH_TILE := Vector2i(28, 9)
 
-var store_door_out := Vector2i(45, 26)
 var store_door_in := Vector2i(121, 20)
 var shelf_tiles := [Vector2i(116, 17), Vector2i(118, 17), Vector2i(120, 17), Vector2i(123, 17), Vector2i(125, 17), Vector2i(127, 17)]
 var bed_tile := Vector2i(127, 10)
@@ -66,7 +67,7 @@ func fill(r: Rect2i, g: int) -> void:
 			set_g(Vector2i(x, y), g)
 
 func is_tillable(t: Vector2i) -> bool:
-	return get_g(t) == G.YARD and not is_solid(t)
+	return get_g(t) == G.FIELD and not is_solid(t)
 
 func zone_name(t: Vector2i) -> String:
 	for z in zones:
@@ -90,7 +91,7 @@ func build() -> void:
 			set_solid(Vector2i(x, y))
 
 	zones = [
-		{"rect": Rect2i(33, 4, 25, 23), "name": "Your store and yard"},
+		{"rect": Rect2i(33, 4, 25, 23), "name": "Town plots"},
 		{"rect": Rect2i(36, 28, 28, 16), "name": "Crossing Square"},
 		{"rect": Rect2i(2, 6, 30, 28), "name": "Whitlock Ranch"},
 		{"rect": Rect2i(2, 36, 30, 20), "name": "Ostby Fields"},
@@ -101,7 +102,7 @@ func build() -> void:
 		{"rect": TENTS, "name": "Riverside Tents"},
 		{"rect": Rect2i(62, 60, 17, 12), "name": "The Old Quarry"},
 		{"rect": Rect2i(30, 59, 80, 21), "name": "Eastwood"},
-		{"rect": INTERIOR, "name": "Hearthmark General Store"},
+		{"rect": INTERIOR, "name": "Your shop"},
 	]
 
 	# Border of trees, with closed roads where future areas will join
@@ -113,8 +114,7 @@ func build() -> void:
 		add_tree(Vector2i(OUT_W - 1, y))
 
 	# Roads
-	fill(Rect2i(53, 17, 2, 12), G.PATH)          # yard gate down to the square
-	fill(Rect2i(44, 26, 3, 3), G.PATH)           # store door
+	fill(Rect2i(8, 47, 8, 1), G.PATH)            # Ostby house to the field gate
 	fill(Rect2i(36, 29, 28, 14), G.COBBLE)       # Crossing Square
 	fill(Rect2i(1, 34, 35, 3), G.PATH)           # west road (the Gilt Road)
 	fill(Rect2i(64, 34, 45, 3), G.PATH)          # east road (to the caravan road)
@@ -126,7 +126,6 @@ func build() -> void:
 	fill(Rect2i(66, 31, 2, 3), G.PATH)
 	fill(Rect2i(62, 53, 14, 2), G.PATH)          # in front of the Lantern
 	fill(Rect2i(90, 31, 16, 3), G.PATH)          # caravan camp
-	fill(Rect2i(36, 20, 5, 5), G.PATH)           # forge yard beside the store
 	fill(Rect2i(62, 65, 2, 2), G.PATH)           # spur to the quarry
 	fill(QUARRY_RECT, G.QUARRY)
 
@@ -138,28 +137,21 @@ func build() -> void:
 			if get_g(Vector2i(x, y)) == G.WATER:
 				set_solid(Vector2i(x, y))
 
-	# Your yard: tillable soil on the left, an animal pen on the right
-	fill(Rect2i(34, 5, 14, 12), G.YARD)
-	fill(Rect2i(48, 5, 9, 12), G.PEN)
-	for x in range(33, 58):
-		add_fence(Vector2i(x, 4))
-		if x != 53 and x != 54:
-			add_fence(Vector2i(x, 17))
-	for y in range(5, 17):
-		add_fence(Vector2i(33, y))
-		add_fence(Vector2i(57, y))
-		if y != 10 and y != 11:
-			add_fence(Vector2i(48, y))
-	add_prop("trough", Vector2i(54, 6), true, {"type": "trough"})
-	add_prop("trough", Vector2i(55, 6), true, {"type": "trough"})
-	add_prop("rack", Vector2i(50, 15), true, {"type": "station", "station": "rack"})
+	# Each trade's workplace sits on its own property. You can only use a
+	# workplace once you own that property (your own trade, or a buy-out).
+	# Smithy: forge and anvil
+	add_prop("forge", Vector2i(75, 31), true, {"type": "station", "station": "forge"})
+	add_prop("anvil", Vector2i(77, 31), true, {"type": "station", "station": "forge"})
+	# Varga Tailoring: an outdoor cutting bench
+	add_prop("bench", Vector2i(86, 31), true, {"type": "station", "station": "bench"})
+	# The Lantern: the kitchen stoves out back
+	add_prop("stove", Vector2i(74, 53), true, {"type": "station", "station": "stove"})
+	add_prop("stove", Vector2i(75, 53), true, {"type": "station", "station": "stove"})
 
-	# Forge beside the store (anyone can use it; smiths are fastest)
-	add_prop("forge", Vector2i(37, 21), true, {"type": "station", "station": "forge"})
-	add_prop("anvil", Vector2i(39, 21), true, {"type": "station", "station": "forge"})
+	# Town plots where the old store stood: room for town building later
+	add_prop("sign", Vector2i(45, 26), true, {"type": "sign", "text": "Town plots. Empty for now: this is where new town buildings will go (town building comes in a later build)."})
 
 	# Buildings
-	add_building(Rect2i(41, 18, 9, 9), Color(0.66, 0.48, 0.32), Color(0.6, 0.22, 0.16), store_door_out, "Hearthmark General Store")
 	add_building(Rect2i(7, 11, 10, 8), Color(0.62, 0.26, 0.2), Color(0.38, 0.32, 0.3), Vector2i(12, 18), "Whitlock Barn")
 	add_building(Rect2i(5, 40, 7, 7), Color(0.74, 0.64, 0.48), Color(0.42, 0.36, 0.26), Vector2i(8, 46), "Ostby House")
 	add_building(Rect2i(70, 22, 8, 7), Color(0.45, 0.44, 0.46), Color(0.28, 0.28, 0.32), Vector2i(73, 28), "Strand Smithy")
@@ -175,9 +167,13 @@ func build() -> void:
 	for y in range(9, 24):
 		add_fence(Vector2i(18, y))
 		add_fence(Vector2i(30, y))
-	wild_cows = [Vector2(21.5, 12.5), Vector2(25.5, 15.5), Vector2(23.5, 20.5), Vector2(28, 11.5), Vector2(27.5, 19)]
-	for c in wild_cows:
-		set_solid(Vector2i(int(c.x), int(c.y)))
+	fill(Rect2i(19, 9, 11, 15), G.PEN)
+	for x in [20, 21]:   # gate onto the ranch lane
+		solid[idx(Vector2i(x, 24))] = 0
+		fences.erase(Vector2i(x, 24))
+	add_prop("trough", TROUGH_TILE, true, {"type": "trough"})
+	add_prop("trough", TROUGH_TILE + Vector2i(1, 0), true, {"type": "trough"})
+	add_prop("rack", Vector2i(25, 22), true, {"type": "station", "station": "rack"})
 
 	# Ostby fields (Maren's crops)
 	fill(Rect2i(16, 41, 14, 12), G.FIELD)
@@ -185,14 +181,14 @@ func build() -> void:
 		add_fence(Vector2i(x, 40))
 		add_fence(Vector2i(x, 53))
 	for y in range(41, 53):
-		add_fence(Vector2i(15, y))
+		if y != 47:   # gate from the Ostby house path
+			add_fence(Vector2i(15, y))
 		add_fence(Vector2i(30, y))
 
 	# Town props
 	add_prop("pact_stone", Vector2i(50, 36), true, {"type": "pact_stone"})
 	add_prop("board", Vector2i(42, 30), true, {"type": "board"})
 	add_prop("well", Vector2i(59, 21), true, {"type": "old_well"})
-	add_prop("anvil", Vector2i(76, 31), true, {})
 	add_prop("wagon", Vector2i(100, 31), true, {})
 	add_prop("wagon2", Vector2i(101, 31), true, {})
 	add_prop("lamp", Vector2i(38, 30), true, {})
@@ -229,18 +225,13 @@ func build() -> void:
 			set_solid(t, get_g(t) == G.WALL)
 	set_g(store_door_in, G.FLOOR)
 	set_solid(store_door_in, false)
-	set_g(store_door_out, G.PATH)
-	set_solid(store_door_out, false)
 	for x in range(116, 120):
 		add_prop("counter", Vector2i(x, 14), true, {})
 	for i in shelf_tiles.size():
 		add_prop("shelf", shelf_tiles[i], true, {"type": "shelf", "index": i})
 	add_prop("bed", bed_tile, true, {"type": "bed"})
 	add_prop("bed_foot", bed_tile + Vector2i(0, 1), true, {"type": "bed"})
-	add_prop("bench", Vector2i(115, 10), true, {"type": "station", "station": "bench"})
 	add_prop("desk", Vector2i(119, 9), true, {"type": "note"})
-	add_prop("stove", Vector2i(123, 9), true, {"type": "station", "station": "stove"})
-	add_prop("stove", Vector2i(124, 9), true, {"type": "station", "station": "stove"})
 	add_prop("rug", Vector2i(121, 12), false, {})
 	add_prop("register", Vector2i(117, 13), false, {})
 
@@ -267,8 +258,10 @@ func add_building(r: Rect2i, wall: Color, roof: Color, door: Vector2i, bname: St
 	for y in range(r.position.y, r.end.y):
 		for x in range(r.position.x, r.end.x):
 			set_solid(Vector2i(x, y))
-	if door != store_door_out:
-		interact[door] = {"type": "door", "name": bname}
+	interact[door] = {"type": "door", "name": bname}
+	for trade in Data.PROPERTIES:
+		if Data.PROPERTIES[trade]["door"] == door:
+			interact[door] = {"type": "property", "trade": trade}
 
 ## Places trees at random in a rectangle, only on open grass.
 func scatter(r: Rect2i, density: float, rng: RandomNumberGenerator) -> void:
@@ -322,10 +315,6 @@ func _draw() -> void:
 	label(font, dm + Vector2(16, 46), "Exit", 13)
 	for p in props:
 		draw_prop(p["type"], Vector2(p["tile"]) * T, font)
-	for c in wild_cows:
-		draw_set_transform(c * T + Vector2(0, 14))
-		Art.animal(self, "cow", int(c.x) % 2 == 0, 0.0)
-		draw_set_transform(Vector2.ZERO)
 	for t in trees:
 		Art.tree(self, Vector2(t) * T, hash2(t.x, t.y))
 
@@ -476,7 +465,7 @@ func draw_prop(type: String, p: Vector2, font: Font) -> void:
 			draw_rect(Rect2(p.x + 2, p.y + 6, 28, 20), Color(0.62, 0.46, 0.3))
 			draw_rect(Rect2(p.x + 8, p.y + 2, 6, 10), Color(0.9, 0.9, 0.95))
 			draw_rect(Rect2(p.x + 18, p.y + 10, 8, 8), Color(0.75, 0.3, 0.3))
-			label(font, p + Vector2(28, -4), "Sewing bench", 12)
+			label(font, p + Vector2(16, -4), "Sewing bench", 12)
 		"desk":
 			draw_rect(Rect2(p.x + 1, p.y + 7, 30, 20), O)
 			draw_rect(Rect2(p.x + 2, p.y + 8, 28, 18), Color(0.5, 0.35, 0.22))

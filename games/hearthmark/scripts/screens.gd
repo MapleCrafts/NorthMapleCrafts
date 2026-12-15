@@ -55,11 +55,11 @@ func title() -> void:
 	show("Hearthmark", "Run the general store at the crossroads. Choose what you make, what you buy, and who you depend on.\n\nTest build with placeholder art. Plays with an Xbox controller or keyboard and mouse.", opts)
 
 const TRADE_BLURBS := {
-	"tailor": "Sew shirts, gloves, hats, boots and coats at the bench in your store.",
-	"cook": "Bake and stew at the store's kitchen stove. Food also refuels your lantern.",
-	"smith": "Mine ore in the Old Quarry, smelt bars and forge goods and tools.",
-	"rancher": "Start with two cows and two sheep. Feed them, tend them, tan their hides.",
-	"farmer": "Till the yard behind your store and grow wheat, cotton and potatoes.",
+	"tailor": "Start at Varga Tailoring. Sew shirts, gloves, hats, boots and coats.",
+	"cook": "Start at the Lantern. Bake and stew; food also refuels your lantern.",
+	"smith": "Start at the Strand Smithy. Mine the quarry, smelt bars, forge goods and tools.",
+	"rancher": "Start at Whitlock Ranch with two cows and two sheep. Feed, tend, tan hides.",
+	"farmer": "Start at the Ostby Farm. Till the fields and grow wheat, cotton and potatoes.",
 }
 
 func pick_trade() -> void:
@@ -71,7 +71,7 @@ func pick_trade() -> void:
 
 func intro(trade: String) -> void:
 	show("Your great-aunt's store",
-		"The Hearthmark General Store has been shut for years. Now it's yours.\n\nYou came here as a %s. The town needs every trade: farmers, ranchers, tailors, cooks and smiths. You can make goods yourself, or buy them from the villagers who make them.\n\nStock your shelves inside the store, set your prices, and sell from 9 AM to 6 PM. Sleep in the bed at the back to end the day. Press H or Start any time for help." % Data.TRADES[trade].to_lower(),
+		"Your great-aunt left you money and a name: Hearthmark. You used it to buy %s, and its front room is now your shop.\n\nYou came here as a %s. The town needs every trade: farmers, ranchers, tailors, cooks and smiths. Make goods yourself, or buy them from the villagers who make them. Make good friends, and one day they might sell you their business too.\n\nStock your shelves, set your prices, and sell from 9 AM to 6 PM. Sleep in the bed at the back to end the day. Press H or Start any time for help." % [Data.PROPERTIES[trade]["name"], Data.TRADES[trade].to_lower()],
 		[["Start", close]])
 
 # ============================================================ co-op
@@ -119,7 +119,9 @@ func help(back: Callable = close) -> void:
 	show("How to play",
 		"Move: left stick, D-pad, WASD or arrows\nAct (talk, harvest, open, tend animals): A, E or right-click\nUse the selected item or tool (and eat food): X, Space or left-click\nChange item: LB / RB, Q / R, mouse wheel or 1-0\nSkills: Y or K      Back / pause: B or Esc\n\n" +
 		"THE STORE: put goods on your shelves and set a price. Customers come in from 9 AM to 6 PM, faster when someone is in the store. Prices move every day, and selling lots of one thing drives its price down.\n\n" +
-		"MAKING THINGS: the sewing bench and kitchen stove are inside the store, the forge is beside it, and the tanning rack is in the animal pen. Start a job and it works while you do other things. Come back to collect it. Your own trade works twice as fast.\n\n" +
+		"YOUR PROPERTY: each trade has a home on the map: the ranch, the farm, the smithy, the tailor's and the Lantern. Any property you own opens into your shop. Its workplace (forge, sewing bench, stove, tanning rack, fields, pasture) only works for you once you own it.\n\n" +
+		"MAKING THINGS: start a job at a workplace and it runs while you do other things. Come back to collect it. Your own trade works twice as fast.\n\n" +
+		"GROWING: make friends with a villager (3 hearts) and save up, and you can buy out their business. They move out to a new home in town.\n\n" +
 		"BUYING INSTEAD: every villager sells what they make. Buying saves your time and grit.\n\n" +
 		"YOUR LANTERN: work burns grit. A low lantern makes you slower but never stops you. Eat food to refuel and sleep before 2 AM.",
 		[["Back", back]])
@@ -132,12 +134,14 @@ func talk(id: String) -> void:
 	var d: Dictionary = Data.NPCS[id]
 	var lines: Array = d["lines"]
 	var role: String = d["role"]
-	var jobless: bool = gs.unemployed(id)
-	if jobless:
-		lines = Data.UNEMPLOYED[id]["lines"].duplicate()
-		role = Data.UNEMPLOYED[id]["role"]
-		if game.tent_village():
-			lines.append("There are more of us out here in the tents every week. Funny, that.")
+	var status: String = gs.villager_status(id)
+	var jobless: bool = status != "working"
+	if status == "moved":
+		lines = Data.MOVED[id]["lines"]
+		role = Data.MOVED[id]["role"]
+	elif status == "homeless":
+		lines = Data.HOMELESS_LINES
+		role = "Lives in the riverside tents"
 	var day_index: int = int(s["day"]) + int(s["season"]) * Data.SEASON_DAYS
 	var line: String = lines[day_index % lines.size()]
 	var liv: int = s["livelihood"].get(id, 70)
@@ -157,8 +161,22 @@ func talk(id: String) -> void:
 		opts.append(["Tools and upgrades", greta_tools])
 	if (id == "cal" and not jobless) or id == "saffi":
 		opts.append(["Buy animals", func(): animals(id)])
+	if not jobless and d["trade"] != "":
+		opts.append(["Ask about buying %s" % Data.PROPERTIES[d["trade"]]["name"], func(): buy_out(id)])
 	opts.append(["Goodbye", close])
 	show(d["name"], text, opts)
+
+func buy_out(id: String) -> void:
+	var trade: String = Data.NPCS[id]["trade"]
+	var prop: Dictionary = Data.PROPERTIES[trade]
+	var price: int = gs.buyout_price(trade)
+	var blocker: String = game.actions.buyout_blocker(trade)
+	var text := "%s would sell %s, its workplace and everything that comes with it for %d coins. You have %d.\n\nThey'd move out to a new home elsewhere in town." % [Data.NPCS[id]["name"].split(" ")[0], prop["name"], price, s["coins"]]
+	if blocker != "":
+		text += "\n\n" + blocker
+	show("Buy " + prop["name"], text,
+		[["Buy it for %d coins" % price, func(): act("buy_out", {"trade": trade}); close(), blocker != ""],
+		["Not now", func(): talk(id)]])
 
 func buy(id: String) -> void:
 	var d: Dictionary = Data.NPCS[id]
@@ -219,7 +237,7 @@ func animals(npc: String) -> void:
 		var info: Dictionary = Data.ANIMALS[kind]
 		opts.append(["A %s: %d coins (gives %s)" % [info["name"].to_lower(), price, Data.ITEMS[info["product"]]["name"].to_lower()], func(): act("buy_animal", {"npc": npc, "kind": kind}), full or coins < price])
 	opts.append(["Back", func(): talk(npc)])
-	var note := "Your pen holds %d animals. You have %d. Fill the trough with wheat; each animal eats one a night, and fed animals produce every morning." % [Data.MAX_ANIMALS, s["animals"].size()]
+	var note := "Your animals live in the Whitlock pasture once you own the ranch. It holds %d animals. You have %d. Fill the trough with wheat; each animal eats one a night, and fed animals produce every morning." % [Data.MAX_ANIMALS, s["animals"].size()]
 	if npc == "saffi":
 		note = "Road prices: a quarter more than the ranch. " + note
 	show("Animals for sale", note + "\n\nYou have %d coins." % coins, opts, func(): animals(npc))
@@ -231,6 +249,10 @@ func station(name: String) -> void:
 	var st: Dictionary = s["stations"][name]
 	var trade: String = info["trade"]
 	var opts := []
+	if not gs.owns(trade):
+		var prop: Dictionary = Data.PROPERTIES[trade]
+		show(info["name"], "This belongs to %s at %s. Buy out the business to use it." % [Data.NPCS[prop["owner"]]["name"], prop["name"]], [["Close", close]])
+		return
 	var done: Array = st["done"]
 	if done.size() > 0:
 		opts.append(["Collect %d finished %s" % [done.size(), "item" if done.size() == 1 else "items"], func(): act("collect", {"station": name})])
