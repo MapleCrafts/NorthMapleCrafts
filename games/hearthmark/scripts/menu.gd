@@ -17,6 +17,7 @@ var last_title := ""
 var fields := {}      # key -> LineEdit
 var sfx               # sfx.gd, for clicks (set by main.gd)
 var quiet := 0.0      # no click for the focus the menu itself sets
+var anchor_y := 0.5   # where the box's middle sits, as a share of the screen height
 
 func _ready() -> void:
 	var sb := StyleBoxFlat.new()
@@ -62,11 +63,12 @@ func open(title: String, text: String, options: Array) -> void:
 	for ch in box.get_children():
 		box.remove_child(ch)
 		ch.queue_free()
-	var h := Label.new()
-	h.text = title
-	h.add_theme_font_size_override("font_size", 26)
-	h.add_theme_color_override("font_color", Color(1, 0.85, 0.5))
-	box.add_child(h)
+	if title != "":
+		var h := Label.new()
+		h.text = title
+		h.add_theme_font_size_override("font_size", 26)
+		h.add_theme_color_override("font_color", Color(1, 0.85, 0.5))
+		box.add_child(h)
 	if text != "":
 		var l := Label.new()
 		l.text = text
@@ -105,7 +107,7 @@ func open(title: String, text: String, options: Array) -> void:
 	reset_size()
 	scroll.custom_minimum_size.y = minf(box.get_combined_minimum_size().y, screen.y - 140)
 	reset_size()
-	position = (screen - size) / 2
+	position = Vector2((screen.x - size.x) / 2, clampf(screen.y * anchor_y - size.y / 2, 20, screen.y - size.y - 20))
 	cooldown = 0.2
 	quiet = 0.1
 	if keep >= 0 and keep < box.get_child_count() and box.get_child(keep) is Button and not box.get_child(keep).disabled:

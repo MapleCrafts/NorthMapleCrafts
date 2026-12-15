@@ -61,6 +61,9 @@ func new_game(trade: String, host_name: String) -> void:
 		"tools": {"hoe": 0, "can": 0, "pickaxe": 0, "sword": 0},
 		"delve_best": 0,       # furthest Old Town street reached
 		"gates": [],           # Old Town gates opened (street numbers)
+		"requests": [],        # help wanted: {npc, item, n, reward, days}
+		"courting": "",        # the villager you gave a Hearth Ribbon to
+		"spouse": "",          # the villager you share the shop's home with
 		"lanterns": [1],       # Old Town street lanterns relit (you can climb down to these)
 		"rain": false, "event": "",
 		"day_log": {"earned": 0, "sold": 0},
@@ -83,6 +86,7 @@ func new_game(trade: String, host_name: String) -> void:
 	add_player(host_name, host_name, trade)
 	add_item("bread", 3)
 	respawn_rocks()
+	new_requests()
 
 ## Adds a player and their trade's starting kit. Co-op partners share the
 ## store, coins and pack (a joint corporation); each has their own grit.
@@ -136,6 +140,17 @@ func load_save() -> bool:
 		s["placed"] = {}
 	# Old Town streets (added in build 5): fill in for older saves, ints again after JSON
 	s["gates"] = (s.get("gates", []) as Array).map(func(v): return int(v))
+	for id in Data.ITEMS:   # items added since this save was made
+		if not s["market"].has(id):
+			s["market"][id] = 1.0
+	if not s.has("requests"):
+		s["requests"] = []
+	for k in ["courting", "spouse"]:
+		if not s.has(k):
+			s[k] = ""
+	for r in s["requests"]:
+		for k in ["n", "reward", "days"]:
+			r[k] = int(r[k])
 	s["lanterns"] = (s.get("lanterns", [1]) as Array).map(func(v): return int(v))
 	s["delve_best"] = int(s.get("delve_best", 0))
 	for it in s["inv"]:
@@ -467,6 +482,34 @@ func start_day() -> void:
 	if not fest.is_empty():
 		for id in fest["items"]:
 			s["market"][id] = clampf(float(s["market"][id]) + fest["items"][id], 0.5, 1.8)
+	new_requests()
+
+## Help wanted: old requests lapse, and up to two villagers post new ones.
+func new_requests() -> void:
+	var keep := []
+	for r in s["requests"]:
+		r["days"] = int(r["days"]) - 1
+		if int(r["days"]) > 0:
+			keep.append(r)
+	s["requests"] = keep
+	var asking := keep.map(func(r): return r["npc"])
+	var who := Data.REQUEST_WANTS.keys().filter(func(id): return not asking.has(id) and villager_status(id) != "homeless")
+	for i in Data.REQUESTS_PER_DAY:
+		if who.is_empty() or s["requests"].size() >= 4:
+			break
+		var npc: String = who.pop_at(rng.randi_range(0, who.size() - 1))
+		var wants: Array = Data.REQUEST_WANTS[npc]
+		var item: String = wants[rng.randi_range(0, wants.size() - 1)]
+		var base: int = Data.ITEMS[item].get("base", 50)
+		var n := rng.randi_range(3, 6) if base < 60 else (rng.randi_range(2, 3) if base < 150 else 1)
+		var reward := int(round(market_price(item) * n * Data.REQUEST_BONUS / 5.0)) * 5
+		s["requests"].append({"npc": npc, "item": item, "n": n, "reward": reward, "days": Data.REQUEST_DAYS})
+
+func request_for(npc: String) -> int:
+	for i in s["requests"].size():
+		if s["requests"][i]["npc"] == npc:
+			return i
+	return -1
 
 ## Overnight: crops grow, animals eat and produce, villagers' trades recover.
 ## Returns lines for the end-of-day summary.

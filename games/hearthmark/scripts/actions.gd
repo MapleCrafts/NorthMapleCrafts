@@ -45,6 +45,7 @@ func perform(pid: String, action: String, a: Dictionary) -> bool:
 		"feed": fill_trough(pid)
 		"tend": tend_animal(pid, int(a["index"]))
 		"talk": talk(pid, a["npc"])
+		"deliver": deliver(pid, a["npc"])
 		"buy": buy(pid, a["npc"], a["item"], int(a["n"]))
 		"sell": sell(pid, a["npc"], a["item"], int(a["n"]))
 		"buy_tool": buy_tool(pid, a["tool"])
@@ -388,6 +389,22 @@ func talk(pid: String, npc: String) -> void:
 	var pts := 30 if not gs.festival_today().is_empty() else 15   # festivals count double
 	gs.s["friend"][npc] = mini(250, int(gs.s["friend"][npc]) + pts)
 
+## Hand over what a villager asked for on the market board.
+func deliver(pid: String, npc: String) -> void:
+	var i: int = gs.request_for(npc)
+	if i < 0:
+		return
+	var r: Dictionary = gs.s["requests"][i]
+	if gs.count(r["item"]) < int(r["n"]):
+		toast("You need %d %s for that." % [r["n"], gs.item_name(r["item"])], pid)
+		return
+	gs.remove_item(r["item"], int(r["n"]))
+	gs.add_coins(int(r["reward"]))
+	gs.s["friend"][npc] = mini(250, int(gs.s["friend"][npc]) + Data.REQUEST_FRIENDSHIP)
+	gs.s["requests"].remove_at(i)
+	gs.s["delivered"] = int(gs.s.get("delivered", 0)) + 1
+	toast("%s is delighted: +%d coins and a warmer welcome." % [Data.NPCS[npc]["name"].split(" ")[0], r["reward"]], pid)
+
 ## How a villager feels about an item: "loved", "liked" or "neutral".
 static func taste(npc: String, item: String) -> String:
 	if item in Data.NPCS[npc]["loves"]:
@@ -402,6 +419,9 @@ func give_gift(pid: String, npc: String, slot: int) -> void:
 	if it == null or gs.s["gifted"].has(npc) or Data.ITEMS[it["id"]]["kind"] in ["tool"]:
 		return
 	var item: String = it["id"]
+	if item == "ribbon" or item == "pact_ring":
+		romance_gift(pid, npc, item)
+		return
 	var t := taste(npc, item)
 	var pts: int = Data.GIFT_POINTS[t] * (3 if gs.is_birthday(npc) else 1)
 	gs.remove_item(item, 1)
@@ -410,6 +430,42 @@ func give_gift(pid: String, npc: String, slot: int) -> void:
 	var first: String = Data.NPCS[npc]["name"].split(" ")[0]
 	var reaction := {"loved": "%s's face lights up. \"How did you know? I love this!\"", "liked": "%s smiles. \"That's thoughtful. Thank you.\"", "neutral": "%s nods politely. \"Oh. Thanks.\""}
 	toast(reaction[t] % first + (" It's their birthday!" if gs.is_birthday(npc) else ""), pid)
+
+## The Hearth Ribbon starts courting; the Pact Ring asks them to share your hearth.
+func romance_gift(pid: String, npc: String, item: String) -> void:
+	var first: String = Data.NPCS[npc]["name"].split(" ")[0]
+	var hearts: int = int(gs.s["friend"][npc]) / 25
+	if not npc in Data.ROMANCEABLE:
+		toast("%s smiles, but hands it back. \"Keep that for someone special.\"" % first, pid)
+		return
+	if gs.s["spouse"] != "":
+		toast("You already share your hearth with %s." % Data.NPCS[gs.s["spouse"]]["name"].split(" ")[0], pid)
+		return
+	if item == "ribbon":
+		if gs.s["courting"] == npc:
+			toast("%s is already wearing your ribbon." % first, pid)
+		elif gs.s["courting"] != "":
+			toast("You're already courting %s." % Data.NPCS[gs.s["courting"]]["name"].split(" ")[0], pid)
+		elif hearts < Data.RIBBON_HEARTS:
+			toast("%s blushes, but shakes their head. \"Not yet. Let's get to know each other first.\" (needs %d hearts)" % [first, Data.RIBBON_HEARTS], pid)
+		else:
+			gs.remove_item("ribbon", 1)
+			gs.s["courting"] = npc
+			gs.s["gifted"][npc] = true
+			toast("%s ties the ribbon around their wrist. \"Well. I suppose this means we're courting.\"" % first, pid)
+		return
+	# the ring
+	if gs.s["courting"] != npc:
+		toast("%s looks startled. \"A ring? We haven't even been courting!\"" % first, pid)
+	elif hearts < Data.RING_HEARTS:
+		toast("\"Ask me again when we're closer,\" %s says softly. (needs %d hearts)" % [first, Data.RING_HEARTS], pid)
+	else:
+		gs.remove_item("pact_ring", 1)
+		gs.s["spouse"] = npc
+		gs.s["courting"] = ""
+		gs.s["gifted"][npc] = true
+		gs.s["wedding"] = npc
+		toast("%s says yes. The town will gather at the Pact Stone tomorrow morning." % first, pid)
 
 func buy(pid: String, npc: String, item: String, n: int) -> void:
 	var price := -1
@@ -431,7 +487,7 @@ func offer(npc: String, item: String) -> int:
 	var buys = Data.NPCS[npc]["buys"]
 	if typeof(buys) == TYPE_STRING:
 		var it: Dictionary = Data.ITEMS[item]
-		return int(gs.market_price(item) * 0.6) if it.has("base") and it["kind"] != "tool" else -1
+		return int(gs.market_price(item) * 0.6) if int(it.get("base", 0)) > 0 and not it["kind"] in ["tool", "keepsake"] else -1
 	for pair in buys:
 		if pair[0] == item:
 			return int(round(pair[1] * float(gs.s["market"][item])))
@@ -557,11 +613,15 @@ func customer_decides(i: int, someone_inside: bool) -> bool:
 		willing *= 0.95   # nobody at the counter to talk them into it
 	if price > willing:
 		toast("A customer thought the %s was too pricey." % Data.ITEMS[id]["name"])
+		gs.s["day_log"]["walked"] = int(gs.s["day_log"].get("walked", 0)) + 1
 		return false
 	var n := 2 if gs.rng.randf() < 0.15 and int(sh["n"]) >= 2 else 1
 	sh["n"] = int(sh["n"]) - n
 	gs.add_coins(price * n)
 	gs.s["day_log"]["sold"] = int(gs.s["day_log"]["sold"]) + n
+	var by_item: Dictionary = gs.s["day_log"].get("items", {})
+	by_item[id] = int(by_item.get(id, 0)) + n
+	gs.s["day_log"]["items"] = by_item
 	gs.s["market"][id] = maxf(0.5, float(gs.s["market"][id]) - 0.04 * n)
 	gs.hurt_trade(Data.ITEMS[id].get("trade", ""), 2 * n)
 	toast("Sold %s%s for %d coins." % ["2 x " if n == 2 else "", Data.ITEMS[id]["name"], price * n])
@@ -593,6 +653,15 @@ func sleep(pid: String, on: bool) -> void:
 func end_day(passed_out: bool) -> Array:
 	var log: Dictionary = gs.s["day_log"]
 	var lines := ["You earned %d coins today and sold %d goods in the store." % [log["earned"], log["sold"]]]
+	var by_item: Dictionary = log.get("items", {})
+	if by_item.size() > 0:
+		var best: String = by_item.keys()[0]
+		for id in by_item:
+			if int(by_item[id]) > int(by_item[best]):
+				best = id
+		lines.append("Best seller: %s (%d sold)." % [gs.item_name(best), by_item[best]])
+	if int(log.get("walked", 0)) > 0:
+		lines.append("%d customer%s left without buying because of the price." % [log["walked"], "" if int(log["walked"]) == 1 else "s"])
 	if passed_out:
 		var lost := mini(int(int(gs.s["coins"]) * 0.1), 100)
 		gs.s["coins"] = int(gs.s["coins"]) - lost
@@ -603,6 +672,17 @@ func end_day(passed_out: bool) -> Array:
 		gs.s["players"][pid]["grit"] = 60 if passed_out else Data.MAX_GRIT
 	if gs.s["event"] != "":
 		lines.append("News: " + gs.s["event"])
+	var sp: String = gs.s.get("spouse", "")
+	if gs.s.get("wedding", "") != "":
+		lines.append("This morning the whole town gathered at the Pact Stone, and you and %s shared a hearth. %s has moved into your home behind the shop." % [Data.NPCS[sp]["name"].split(" ")[0], Data.NPCS[sp]["name"].split(" ")[0]])
+		gs.s["wedding"] = ""
+	elif sp != "" and gs.rng.randf() < 0.75 and gs.villager_status(sp) != "homeless":
+		var g: Array = Data.SPOUSE_GIFTS[sp]
+		if gs.add_item(g[0], int(g[1])):
+			lines.append("%s left you %d %s on the table." % [Data.NPCS[sp]["name"].split(" ")[0], g[1], gs.item_name(g[0]).to_lower()])
+	for r in gs.s["requests"]:
+		if int(r["days"]) == Data.REQUEST_DAYS:
+			lines.append("Help wanted: %s would pay %d coins for %d %s." % [Data.NPCS[r["npc"]]["name"].split(" ")[0], r["reward"], r["n"], gs.item_name(r["item"]).to_lower()])
 	if gs.s["rain"]:
 		lines.append("It's raining, so the soil is already watered.")
 	return lines

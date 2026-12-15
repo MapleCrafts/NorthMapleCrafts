@@ -41,7 +41,10 @@ func hotbar_slot_at(pos: Vector2) -> int:
 	return int((pos.x - r.position.x) / SLOT) if r.has_point(pos) else -1
 
 func _draw() -> void:
-	if game == null or game.in_title or game.gs.s.is_empty():
+	if game != null and game.in_title:
+		draw_logo()
+		return
+	if game == null or game.gs.s.is_empty():
 		return
 	var s: Dictionary = game.gs.s
 	draw_clock(s)
@@ -61,6 +64,21 @@ func _draw() -> void:
 			var rx := fmod(i * 97.3 + game.anim * 300.0, size.x)
 			var ry := fmod(i * 53.7 + game.anim * 700.0, size.y)
 			draw_line(Vector2(rx, ry), Vector2(rx - 4, ry + 14), Color(0.75, 0.85, 1.0, 0.45), 1.5)
+
+## The title screen's name plate (stand-in until a real logo is drawn).
+func draw_logo() -> void:
+	var font := ThemeDB.fallback_font
+	var t := "Hearthmark"
+	var big := 78
+	var w := font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, big).x
+	var p := Vector2(size.x / 2 - w / 2, size.y * 0.24)
+	draw_string_outline(font, p + Vector2(0, 5), t, HORIZONTAL_ALIGNMENT_LEFT, -1, big, 14, Color(0.1, 0.06, 0.04, 0.55))
+	draw_string_outline(font, p, t, HORIZONTAL_ALIGNMENT_LEFT, -1, big, 12, Color(0.22, 0.13, 0.08))
+	draw_string(font, p, t, HORIZONTAL_ALIGNMENT_LEFT, -1, big, Color(1, 0.86, 0.5))
+	var sub := "A general store at the crossroads"
+	var sw := font.get_string_size(sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
+	draw_string_outline(font, Vector2(size.x / 2 - sw / 2, p.y + 42), sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, 6, Color(0.15, 0.09, 0.06))
+	draw_string(font, Vector2(size.x / 2 - sw / 2, p.y + 42), sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(1, 0.95, 0.85))
 
 ## Health only matters below, in the Old Town.
 func draw_health() -> void:

@@ -7,7 +7,7 @@ PAL = {
     "path": hexc("c9a978"), "path_d": hexc("a9875a"),
     "cobble": hexc("9c958a"), "water": hexc("3f7fb0"), "water_l": hexc("7fb6d8"),
     "wood": hexc("8a5a34"), "wood_d": hexc("5e3a22"), "wood_l": hexc("b07a48"),
-    "soil": hexc("7a5434"), "soil_wet": hexc("4e3422"),
+    "soil": hexc("5c3b24"), "soil_wet": hexc("38251a"),
     "stone": hexc("8d8a86"), "stone_d": hexc("5f5c5c"), "leaf": hexc("3f7a3a"),
 }
 
@@ -127,8 +127,14 @@ def t_soil(rng, i):
     rect(im, 1, 1, 14, 14, base)
     noise_fill(im, 1, 1, 14, 14, base, rng, 0.08)
     for y in (4, 8, 12):
-        rect(im, 2, y, 12, 1, dark(base, 0.3)); rect(im, 2, y - 1, 12, 1, light(base, 0.12))
-    outline(im, dark(base, 0.45))
+        rect(im, 2, y, 12, 1, dark(base, 0.3)); rect(im, 2, y - 1, 12, 1, light(base, 0.18))
+    for _ in range(4):   # crumbs catch the light, so freshly worked soil reads at a glance
+        px(im, rng.randrange(2, 14), rng.randrange(2, 14), light(base, 0.35))
+    if i == 1:           # watered: a wet sheen
+        for _ in range(3):
+            x, y = rng.randrange(3, 12), rng.randrange(3, 13)
+            rect(im, x, y, 2, 1, hexc("55606a"))
+    outline(im, dark(base, 0.5))
     return im
 
 def t_delve_floor(rng, i):

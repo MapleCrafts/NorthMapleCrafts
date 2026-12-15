@@ -439,7 +439,7 @@ func look_for(trade: String) -> Dictionary:
 	return l
 
 func refresh_people() -> void:
-	var layout := ",".join(gs.s["owned"]) + str(tent_village()) + str(gs.festival_today().is_empty())
+	var layout: String = ",".join(gs.s["owned"]) + str(tent_village()) + str(gs.festival_today().is_empty()) + gs.s.get("spouse", "") + str(spouse_home())
 	if layout != npc_layout:
 		npc_layout = layout
 		spawn_npcs()
@@ -464,6 +464,11 @@ func refresh_people() -> void:
 func tent_village() -> bool:
 	return gs.homeless_now()
 
+## Your spouse works their trade during store hours and is home otherwise.
+func spouse_home() -> bool:
+	var m: int = gs.s["minutes"]
+	return gs.s.get("spouse", "") != "" and (m < Data.SHOP_OPEN or m >= Data.SHOP_CLOSE)
+
 func spawn_npcs() -> void:
 	for n in npcs.values():
 		n.queue_free()
@@ -486,7 +491,9 @@ func spawn_npcs() -> void:
 				p.look["tint"] = Color(0.72, 0.68, 0.66)   # worn and dusty
 				tile = Data.TENT_VILLAGE[tent_i]
 				tent_i += 1
-		if festival and gs.villager_status(id) != "homeless" and fest_i < Data.FESTIVAL_SPOTS.size():
+		if id == gs.s.get("spouse", "") and spouse_home():
+			tile = Data.SPOUSE_SPOT
+		elif festival and gs.villager_status(id) != "homeless" and fest_i < Data.FESTIVAL_SPOTS.size():
 			tile = Data.FESTIVAL_SPOTS[fest_i]   # everyone's at the festival in the square
 			fest_i += 1
 		p.position = Vector2(tile) * T + Vector2(16, 26)
@@ -607,7 +614,9 @@ func _process(delta: float) -> void:
 	toasts = toasts.filter(func(m): return m["t"] > 0)
 	if in_title or gs.s.is_empty():
 		sfx.music("day")
+		title_drift(delta)
 		return
+	player.visible = true
 	pick_music()
 	watch_coins()
 	area_name = delve.area_name() if in_delve() else world.zone_name(player_tile())
@@ -624,7 +633,10 @@ func _process(delta: float) -> void:
 	for c in customers + crowd_nodes:
 		c.visible = see_shop
 	for id in npcs:
+		if world.INTERIOR.has_point(Vector2i(npcs[id].position / T)):
+			npcs[id].visible = in_shop()   # a spouse at home shows only in the shop's home
 		npcs[id].bubble = not gs.s["talked"].has(id)
+		npcs[id].wants = gs.request_for(id) >= 0
 	if is_client():
 		return
 	# Host: the clock. Solo play pauses while a menu is open; co-op never pauses.
@@ -637,6 +649,8 @@ func _process(delta: float) -> void:
 		gs.s["minutes"] = int(gs.s["minutes"]) + 1
 		gs.tick_stations()
 		tick_shop()
+		if int(gs.s["minutes"]) % 30 == 0:
+			refresh_people()
 	update_customers(delta)
 	if int(gs.s["minutes"]) >= Data.DAY_END:
 		run_night(true)
@@ -675,6 +689,22 @@ func move_player(delta: float) -> void:
 		world.queue_redraw()
 		teleport(exit_door + Vector2i(0, 1))
 		player.facing = Vector2i(0, 1)
+
+## Behind the title screen: a slow drift across town in the late afternoon.
+func title_drift(delta: float) -> void:
+	player.visible = false
+	current_home = ""
+	if world.standing.size() > 0 and last_where != "out":
+		last_where = "out"
+		world.show_outdoors(true)
+	update_camera_limits()
+	player.position += Vector2(18.0 * delta, 0)
+	if player.position.x > 98 * T or player.position.y < 20 * T:
+		player.position = Vector2(14, 35) * T
+		cam.reset_smoothing()
+	shade.color = Color(1.0, 0.88, 0.76)
+	lights.update(0.25, "out", 100, delta)
+	lights.player_light.enabled = false
 
 ## Day tune, night tune, or the Old Town.
 func pick_music() -> void:
@@ -862,7 +892,7 @@ func blocked(pos: Vector2) -> bool:
 		if gs.placed_at(place_home(), t) != "":
 			return true
 		if indoors():
-			if world.blocks_at(t, in_shop()):
+			if world.blocks_at(t, in_shop()) or (in_shop() and npc_tiles.has(t)):
 				return true
 		elif world.is_solid(t) or npc_tiles.has(t) or gs.s["rocks"].has(GameState.key(t)):
 			return true
@@ -893,7 +923,7 @@ func focus() -> Dictionary:
 		if t == delve.lantern and not gs.s["lanterns"].has(delve.floor_n):
 			return {"kind": "delve", "what": "lantern"}
 		return {}
-	if npc_tiles.has(t):
+	if npc_tiles.has(t) and (not indoors() or in_shop()):
 		return {"kind": "npc", "id": npc_tiles[t]}
 	var ai := animal_in_front()
 	if ai >= 0:

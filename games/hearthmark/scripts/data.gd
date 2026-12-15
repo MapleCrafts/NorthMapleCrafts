@@ -86,24 +86,26 @@ const ITEMS := {
 	"pumpkin_seeds": {"name": "Pumpkin Seeds", "kind": "seed", "crop": "pumpkin", "base": 40, "color": Color(0.95, 0.6, 0.2)},
 	"corn": {"name": "Corn", "kind": "good", "base": 38, "trade": "farmer", "color": Color(0.98, 0.85, 0.25)},
 	"pumpkin": {"name": "Pumpkin", "kind": "good", "base": 120, "trade": "farmer", "color": Color(0.95, 0.55, 0.15)},
-	"flour": {"name": "Flour", "kind": "good", "base": 100, "trade": "farmer", "color": Color(0.98, 0.96, 0.9)},
+	"flour": {"name": "Flour", "kind": "good", "base": 110, "trade": "farmer", "color": Color(0.98, 0.96, 0.9)},
 	"butter": {"name": "Butter", "kind": "good", "base": 120, "trade": "rancher", "color": Color(1.0, 0.92, 0.55)},
-	"cloth": {"name": "Linen Cloth", "kind": "good", "base": 130, "trade": "tailor", "color": Color(0.9, 0.88, 0.8)},
+	"cloth": {"name": "Linen Cloth", "kind": "good", "base": 140, "trade": "tailor", "color": Color(0.9, 0.88, 0.8)},
 	"wool_cloth": {"name": "Woollen Cloth", "kind": "good", "base": 125, "trade": "tailor", "color": Color(0.6, 0.55, 0.5)},
 	"fine_dress": {"name": "Fine Dress", "kind": "good", "base": 520, "trade": "tailor", "color": Color(0.7, 0.35, 0.55)},
 	"tailored_coat": {"name": "Tailored Coat", "kind": "good", "base": 480, "trade": "tailor", "color": Color(0.3, 0.32, 0.45)},
 	"aged_cheese": {"name": "Aged Cheese", "kind": "food", "grit": 30, "base": 220, "trade": "cook", "color": Color(0.9, 0.7, 0.25)},
-	"pumpkin_soup": {"name": "Pumpkin Soup", "kind": "food", "grit": 45, "base": 190, "trade": "cook", "color": Color(0.95, 0.55, 0.2)},
-	"potato_pie": {"name": "Potato Pie", "kind": "food", "grit": 60, "base": 340, "trade": "cook", "color": Color(0.8, 0.6, 0.3)},
-	"butter_cake": {"name": "Butter Cake", "kind": "food", "grit": 45, "base": 420, "trade": "cook", "color": Color(0.98, 0.88, 0.65)},
-	"cornbread": {"name": "Cornbread", "kind": "food", "grit": 35, "base": 220, "trade": "cook", "color": Color(0.95, 0.78, 0.35)},
-	"steel_bar": {"name": "Steel Bar", "kind": "good", "base": 240, "trade": "smith", "color": Color(0.75, 0.78, 0.82)},
-	"steel_knife": {"name": "Steel Knife", "kind": "good", "base": 400, "trade": "smith", "color": Color(0.8, 0.82, 0.86)},
-	"steel_lantern": {"name": "Steel Lantern", "kind": "good", "base": 390, "trade": "smith", "color": Color(0.95, 0.8, 0.4)},
+	"pumpkin_soup": {"name": "Pumpkin Soup", "kind": "food", "grit": 45, "base": 210, "trade": "cook", "color": Color(0.95, 0.55, 0.2)},
+	"potato_pie": {"name": "Potato Pie", "kind": "food", "grit": 60, "base": 400, "trade": "cook", "color": Color(0.8, 0.6, 0.3)},
+	"butter_cake": {"name": "Butter Cake", "kind": "food", "grit": 45, "base": 500, "trade": "cook", "color": Color(0.98, 0.88, 0.65)},
+	"cornbread": {"name": "Cornbread", "kind": "food", "grit": 35, "base": 290, "trade": "cook", "color": Color(0.95, 0.78, 0.35)},
+	"steel_bar": {"name": "Steel Bar", "kind": "good", "base": 260, "trade": "smith", "color": Color(0.75, 0.78, 0.82)},
+	"steel_knife": {"name": "Steel Knife", "kind": "good", "base": 440, "trade": "smith", "color": Color(0.8, 0.82, 0.86)},
+	"steel_lantern": {"name": "Steel Lantern", "kind": "good", "base": 440, "trade": "smith", "color": Color(0.95, 0.8, 0.4)},
 	# --- found in the Old Town delves
 	"hollow_dust": {"name": "Hollow Dust", "kind": "good", "base": 45, "color": Color(0.45, 0.6, 0.6)},
 	"old_coin": {"name": "Old Town Coin", "kind": "good", "base": 150, "color": Color(0.9, 0.75, 0.3)},
 	# --- made at the forge for the Old Town (instead of bombs)
+	"ribbon": {"name": "Hearth Ribbon", "kind": "keepsake", "base": 0, "color": Color(0.8, 0.27, 0.24)},
+	"pact_ring": {"name": "Pact Ring", "kind": "keepsake", "base": 0, "color": Color(0.9, 0.75, 0.3)},
 	"wedge": {"name": "Splitting Wedge", "kind": "good", "base": 60, "trade": "smith", "color": Color(0.6, 0.62, 0.68)},
 	"flare": {"name": "Flare Lantern", "kind": "good", "base": 55, "trade": "smith", "color": Color(1.0, 0.7, 0.3)},
 	# --- station kits: place them in a home or on land you own
@@ -187,6 +189,8 @@ const RECIPES := [
 	{"id": "steel_bar", "station": "smelter", "needs": {"iron_bar": 2, "coal": 2}, "minutes": 90},
 	{"id": "steel_knife", "station": "forge", "needs": {"steel_bar": 1, "leather": 1}, "minutes": 90},
 	{"id": "steel_lantern", "station": "forge", "needs": {"steel_bar": 1, "iron_bar": 1}, "minutes": 80},
+	{"id": "ribbon", "station": "bench", "needs": {"cloth": 1}, "minutes": 30},
+	{"id": "pact_ring", "station": "forge", "needs": {"steel_bar": 1, "old_coin": 1}, "minutes": 120},
 	{"id": "wedge", "station": "forge", "needs": {"iron_bar": 1}, "minutes": 30},
 	{"id": "flare", "station": "forge", "needs": {"coal": 1, "cloth": 1}, "minutes": 30},
 ]
@@ -258,7 +262,7 @@ const NPCS := {
 		"name": "Ines Varga", "trade": "tailor", "tile": Vector2i(83, 30),
 		"body": Color(0.55, 0.3, 0.5), "hat": Color(0.2, 0.15, 0.2), "hair": Color(0.2, 0.15, 0.15),
 		"role": "Tailor and cobbler",
-		"sells": [["shirt", 185], ["gloves", 170], ["boots", 280]],
+		"sells": [["shirt", 185], ["gloves", 170], ["boots", 280], ["ribbon", 200]],
 		"buys": [["cotton", 38], ["leather", 64], ["wool", 50], ["needles", 100]],
 		"lines": [
 			"A stitch either holds or it doesn't. Mine hold.",
@@ -284,7 +288,7 @@ const NPCS := {
 		"name": "Greta Strand", "trade": "smith", "tile": Vector2i(73, 30),
 		"body": Color(0.35, 0.35, 0.4), "hat": Color(0.15, 0.15, 0.15), "hair": Color(0.85, 0.75, 0.5),
 		"role": "Smith",
-		"sells": [["iron_bar", 85], ["needles", 130], ["horseshoes", 140]],
+		"sells": [["iron_bar", 85], ["needles", 130], ["horseshoes", 140], ["pact_ring", 1500]],
 		"buys": [["iron_ore", 20], ["coal", 16]],
 		"lines": [
 			"Bring coin and I'll make your tools worth holding.",
@@ -409,6 +413,48 @@ const EVENTS := [
 # --- Friendship ---------------------------------------------------------------------
 # Gifts: one a day per villager. Loved +80, liked +45, anything else +20.
 # On their birthday every gift counts three times.
+## "Help wanted" on the market board: what each villager might ask you for.
+## Requests make the trades lean on each other (the cook needs flour and milk,
+## the tailor wool and leather...). Deliver by talking to them.
+const REQUEST_WANTS := {
+	"maren": ["iron_bar", "bread", "stew", "shirt", "horseshoes"],
+	"cal": ["wheat", "corn", "horseshoes", "gloves", "bread"],
+	"ines": ["wool", "leather", "cotton", "bread", "needles"],
+	"hob": ["wheat", "milk", "potato", "butter", "flour", "pumpkin"],
+	"greta": ["coal", "leather", "stew", "bread", "iron_ore"],
+	"otto": ["iron_bar", "cloth", "potato_pie", "coal"],
+	"nell": ["bread", "shirt", "cheese", "pumpkin", "hat"],
+	"saffi": ["boots", "coat", "cheese", "steel_knife", "wool_cloth"],
+}
+const REQUESTS_PER_DAY := 2      # new requests each morning (at most 4 open at once)
+const REQUEST_DAYS := 3          # days before a request lapses
+const REQUEST_BONUS := 1.5       # pays this many times the market price
+const REQUEST_FRIENDSHIP := 40   # friendship points for a delivery (25 = one heart)
+
+# --- Courting and marriage ------------------------------------------------------
+# DESIGN CHOICE TO CONFIRM: every adult villager can be courted, whatever
+# their trade (the open "who is romanceable" question). Edit ROMANCEABLE to change it.
+# 8 hearts: give a Hearth Ribbon (Ines sells it; or sew one from cloth) to start courting.
+# 10 hearts while courting: give a Pact Ring (Greta sells it; or forge steel + an old coin).
+# Your spouse lives in your shop's home, works their trade by day, and brings
+# something from it most mornings.
+const ROMANCEABLE := ["maren", "cal", "ines", "hob", "greta", "saffi", "nell", "otto"]
+const RIBBON_HEARTS := 8
+const RING_HEARTS := 10
+const SPOUSE_GIFTS := {   # what your spouse brings home: [item, count]
+	"maren": ["wheat", 3], "cal": ["milk", 2], "ines": ["cloth", 1], "hob": ["stew", 1],
+	"greta": ["iron_bar", 2], "saffi": ["old_coin", 1], "nell": ["bread", 2], "otto": ["coal", 3],
+}
+const SPOUSE_LINES := [
+	"I left the kettle on for you. Don't let it boil dry this time.",
+	"Busy day? Come sit for a minute before you go back out.",
+	"I keep thinking about the Pact Stone. Six houses, and somehow we ended up sharing one.",
+	"The shop smelled like sawdust and coin this morning. I like it.",
+	"If you're heading out, take something to eat. I mean it.",
+	"Your great-aunt would have liked me. I'm almost sure of it.",
+]
+const SPOUSE_SPOT := Vector2i(124, 11)   # where your spouse stands in the shop's home
+
 const GIFT_POINTS := {"loved": 80, "liked": 45, "neutral": 20}
 
 # Heart scenes: shown once, the first time you talk to someone at that many hearts.

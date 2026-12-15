@@ -26,6 +26,7 @@ var s: Dictionary:
 
 func show(title: String, text: String, options: Array, live: Callable = Callable()) -> void:
 	current = live
+	game.menu.anchor_y = 0.66 if game.in_title else 0.5   # below the logo on the title screen
 	game.menu.open(title, text, options)
 
 func close() -> void:
@@ -53,7 +54,7 @@ func title() -> void:
 	opts.append(["Settings", func(): settings(title)])
 	if not OS.has_feature("web"):
 		opts.append(["Quit", func(): game.get_tree().quit()])
-	show("Hearthmark", "Run the general store at the crossroads. Choose what you make, what you buy, and who you depend on.\n\nTest build with stand-in art and sound. Plays with an Xbox controller or keyboard and mouse.", opts)
+	show("", "Test build with stand-in art and sound. Plays with an Xbox controller or keyboard and mouse.", opts)
 
 const TRADE_BLURBS := {
 	"tailor": "Start at Varga Tailoring. Sew shirts, gloves, hats, boots and coats.",
@@ -174,6 +175,12 @@ func talk(id: String) -> void:
 			line = "I don't know how much longer I can keep this going. Nobody's buying from me anymore."
 		elif liv < 45:
 			line = "Slow week. Folk aren't buying from me like they used to."
+	if s.get("spouse", "") == id:
+		role = "Your spouse. " + role
+		lines = Data.SPOUSE_LINES
+		line = lines[day_index % lines.size()]
+	elif s.get("courting", "") == id:
+		role += ". Wearing your Hearth Ribbon"
 	var hearts := int(s["friend"][id]) / 25
 	# a heart scene the first time you reach 4 or 8 hearts
 	if Data.HEART_EVENTS.has(id):
@@ -190,6 +197,13 @@ func talk(id: String) -> void:
 		extra = "\nIt's %s's birthday today." % d["name"].split(" ")[0]
 	var text := "%s\nFriendship: %d / 10%s\n\n\"%s\"" % [role, hearts, extra, line]
 	var opts := []
+	var ri: int = gs.request_for(id)
+	if ri >= 0:
+		var r: Dictionary = s["requests"][ri]
+		var have: int = gs.count(r["item"])
+		text += "\n\nAsked on the market board for %d %s (%d days left)." % [r["n"], gs.item_name(r["item"]), r["days"]]
+		opts.append(["Deliver %d %s for %d coins (you have %d)" % [r["n"], gs.item_name(r["item"]), r["reward"], have],
+			func(): act("deliver", {"npc": id}); talk(id), have < int(r["n"])])
 	opts.append(["Give a gift" if not s["gifted"].has(id) else "Give a gift (already gave one today)", func(): gift(id), s["gifted"].has(id)])
 	if not jobless and d["sells"].size() > 0:
 		opts.append(["Buy", func(): buy(id)])
@@ -356,7 +370,7 @@ func shelf(i: int) -> void:
 		var id: String = it["id"]
 		seen[id] = true
 		var kind: String = Data.ITEMS[id]["kind"]
-		if kind == "tool" or kind == "seed":
+		if kind == "tool" or kind == "seed" or kind == "keepsake":
 			continue
 		if sh["id"] == "" or sh["id"] == id:
 			opts.append(["Stock all %s (%d)" % [Data.ITEMS[id]["name"], gs.count(id)], func(): act("stock", {"shelf": i, "item": id})])
@@ -380,6 +394,11 @@ func board() -> void:
 			trend = "low"
 		lines.append("%s: %d (%s)" % [Data.ITEMS[id]["name"], gs.market_price(id), trend])
 	var head: String = ("News: " + s["event"] + "\n\n") if s["event"] != "" else ""
+	if s["requests"].size() > 0:
+		var wants := []
+		for r in s["requests"]:
+			wants.append("%s wants %d %s: pays %d coins (%d days left)" % [Data.NPCS[r["npc"]]["name"].split(" ")[0], r["n"], gs.item_name(r["item"]), r["reward"], r["days"]])
+		head += "HELP WANTED (talk to them to deliver)\n" + "\n".join(wants) + "\n\n"
 	var fest: Dictionary = Data.FESTIVALS[int(s["season"])]
 	var cal := ["%s %d: %s" % [Data.SEASONS[s["season"]], Data.FESTIVAL_DAY, fest["name"]]]
 	for npc in Data.NPCS:

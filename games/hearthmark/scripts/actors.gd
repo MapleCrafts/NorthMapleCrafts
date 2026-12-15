@@ -15,6 +15,7 @@ class Person extends Node2D:
 	var walk := 0.0
 	var title := ""
 	var bubble := false   # "!" over villagers you haven't talked to today
+	var wants := false    # a gold "?" when they've asked for something on the market board
 	var swing := 0.0      # seconds left on a sword swing (drawn as an arc)
 	var tool_id := ""     # the tool being swung (hoe, can, pickaxe...)
 	var tool_t := 0.0     # seconds left on that swing
@@ -41,10 +42,11 @@ class Person extends Node2D:
 			draw_set_transform(Vector2.ZERO)
 		if title != "":
 			Art.name_tag(self, title, -58)
-		if bubble:
-			draw_circle(Vector2(0, -76), 8, Art.OUTLINE)
-			draw_circle(Vector2(0, -76), 7, Color(1, 0.95, 0.75))
-			draw_string(ThemeDB.fallback_font, Vector2(-2.5, -71), "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.5, 0.2, 0.1))
+		if bubble or wants:
+			var bob := sin(walk * 0.0 + Time.get_ticks_msec() / 300.0) * 1.5
+			draw_circle(Vector2(0, -76 + bob), 8, Art.OUTLINE)
+			draw_circle(Vector2(0, -76 + bob), 7, Color(1, 0.82, 0.3) if wants else Color(1, 0.95, 0.75))
+			draw_string(ThemeDB.fallback_font, Vector2(-3.5 if wants else -2.5, -71 + bob), "?" if wants else "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.5, 0.2, 0.1))
 
 ## A shopper who walks to a shelf, decides, and leaves.
 class Customer extends Person:

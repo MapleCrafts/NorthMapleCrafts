@@ -286,6 +286,40 @@ func delves() -> void:
 	game.enter_delve(1)
 	game.delve_act("up")
 	check(not game.in_delve() and game.player_tile() == Vector2i(59, 22), "climbed back out by the well")
+	# help wanted on the market board
+	check(s["requests"].size() >= 1, "villagers post requests on the market board")
+	var r: Dictionary = s["requests"][0]
+	var before: int = s["coins"]
+	var fr: int = s["friend"][r["npc"]]
+	game.gs.add_item(r["item"], int(r["n"]))
+	game.do("deliver", {"npc": r["npc"]})
+	check(int(s["coins"]) == before + int(r["reward"]) and int(s["friend"][r["npc"]]) > fr, "delivering a request pays coins and friendship")
+	check(game.gs.request_for(r["npc"]) < 0, "the request is crossed off")
+	for d in 4:
+		game.gs.new_requests()
+	check(s["requests"].size() <= 4, "no more than 4 requests at once")
+	# courting and marriage
+	s["gifted"] = {}
+	s["friend"]["hob"] = 150
+	game.gs.add_item("ribbon", 1)
+	game.do("gift", {"npc": "hob", "slot": slot_of("ribbon")})
+	check(s["courting"] == "" and game.gs.count("ribbon") == 1, "a ribbon below 8 hearts is politely refused")
+	s["friend"]["hob"] = 210
+	game.do("gift", {"npc": "hob", "slot": slot_of("ribbon")})
+	check(s["courting"] == "hob" and game.gs.count("ribbon") == 0, "a ribbon at 8 hearts starts courting")
+	s["gifted"] = {}
+	s["friend"]["hob"] = 250
+	game.gs.add_item("pact_ring", 1)
+	game.do("gift", {"npc": "hob", "slot": slot_of("pact_ring")})
+	check(s["spouse"] == "hob" and s["courting"] == "", "a pact ring at 10 hearts: married")
+	var lines: Array = game.actions.end_day(false)
+	check(" ".join(lines).contains("Pact Stone"), "the wedding is in the morning summary")
+	s["minutes"] = 1200
+	game.refresh_people()
+	check(game.npc_tiles.get(Data.SPOUSE_SPOT, "") == "hob", "your spouse is home in the evening")
+	s["minutes"] = 700
+	game.refresh_people()
+	check(game.npc_tiles.get(Data.SPOUSE_SPOT, "") == "", "and at work during store hours")
 
 func slot_of(id: String) -> int:
 	var inv: Array = game.gs.s["inv"]
