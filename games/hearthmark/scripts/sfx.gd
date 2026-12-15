@@ -16,6 +16,8 @@ var next := 0
 var tune: AudioStreamPlayer
 var tune_name := ""
 var fading: AudioStreamPlayer   # the old tune while it fades out
+var air: AudioStreamPlayer      # background ambience: rain, birds, crickets
+var air_name := ""
 var last_played := {}  # name -> time, so one sound can't stack up in a single frame
 
 func _ready() -> void:
@@ -27,6 +29,23 @@ func _ready() -> void:
 	add_child(tune)
 	fading = AudioStreamPlayer.new()
 	add_child(fading)
+	air = AudioStreamPlayer.new()
+	add_child(air)
+
+## Background ambience ("rain", "birds", "crickets" or "" for none).
+func ambience(name: String) -> void:
+	if name == air_name:
+		return
+	air_name = name
+	air.stop()
+	var s := stream("ambient_" + name) if name != "" else null
+	if s == null:
+		return
+	if s is AudioStreamOggVorbis:
+		s.loop = true
+	air.stream = s
+	air.volume_db = -40.0
+	air.play()
 
 func stream(name: String) -> AudioStream:
 	if cache.has(name):
@@ -83,6 +102,8 @@ func _process(delta: float) -> void:
 	var want := linear_db(music_volume * 0.7)
 	if tune.playing:
 		tune.volume_db = move_toward(tune.volume_db, want, delta * 30.0)
+	if air.playing:
+		air.volume_db = move_toward(air.volume_db, linear_db(sfx_volume * 0.55), delta * 20.0)
 	if fading.playing:
 		fading.volume_db -= delta * 30.0
 		if fading.volume_db < -40.0:

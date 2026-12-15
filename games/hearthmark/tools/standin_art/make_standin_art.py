@@ -64,13 +64,15 @@ for name, (what, look) in PEOPLE.items():
 # ------------------------------------------------------------------ ground tiles
 TILE_WHAT = {"grass": "grass", "yard": "yard grass by homes", "pen": "pasture grass", "path": "dirt path", "cobble": "cobblestone square",
              "water": "river water", "bridge": "bridge planks", "field": "field earth (untilled)", "floor": "wooden floor indoors", "wall": "indoor wall",
-             "quarry": "quarry gravel", "soil": "tilled soil: dry, then watered", "delve_floor": "Old Town floor", "delve_wall": "Old Town wall"}
+             "quarry": "quarry gravel", "grass_autumn": "grass in autumn (dry, fallen leaves)", "grass_winter": "grass in winter (snow)", "soil": "tilled soil: dry, then watered", "delve_floor": "Old Town floor", "delve_wall": "Old Town wall"}
 for name, (fn, n) in wa.TILES.items():
     save("tile_" + name, wa.variants(fn, n, sum(map(ord, name))), "Ground tiles", TILE_WHAT[name],
          "16 x 16 tile" + (", %d variants side by side (the game mixes them)" % n if n > 1 else ""))
 
 # ------------------------------------------------------------------ nature
 save("tree", strip([wa.tree(random.Random(7 + i), i) for i in range(3)]), "Nature", "trees (3 kinds side by side)", "each 32 x 48, trunk base at the bottom centre")
+save("tree_autumn", strip([wa.tree(random.Random(7 + i), i, "autumn") for i in range(3)]), "Nature", "trees in autumn (same 3 kinds)", "each 32 x 48, same layout as tree.png")
+save("tree_winter", strip([wa.tree(random.Random(7 + i), i, "winter") for i in range(3)]), "Nature", "trees in winter (bare, snow)", "each 32 x 48, same layout as tree.png")
 save("bush", wa.bush(random.Random(3), 0), "Nature", "bush", "16 x 16")
 for k in ("ore", "coal", "stone"):
     save("rock_" + k, wa.rock(k), "Nature", {"ore": "iron ore rock", "coal": "coal rock", "stone": "plain rock"}[k], "16 x 16")

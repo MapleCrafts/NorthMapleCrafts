@@ -189,6 +189,20 @@
   "spec": "16 x 16 tile"
  },
  {
+  "file": "tile_grass_autumn.png",
+  "group": "Ground tiles",
+  "what": "grass in autumn (dry, fallen leaves)",
+  "size": "128 x 16",
+  "spec": "16 x 16 tile, 8 variants side by side (the game mixes them)"
+ },
+ {
+  "file": "tile_grass_winter.png",
+  "group": "Ground tiles",
+  "what": "grass in winter (snow)",
+  "size": "128 x 16",
+  "spec": "16 x 16 tile, 8 variants side by side (the game mixes them)"
+ },
+ {
   "file": "tile_quarry.png",
   "group": "Ground tiles",
   "what": "quarry gravel",
@@ -222,6 +236,20 @@
   "what": "trees (3 kinds side by side)",
   "size": "96 x 48",
   "spec": "each 32 x 48, trunk base at the bottom centre"
+ },
+ {
+  "file": "tree_autumn.png",
+  "group": "Nature",
+  "what": "trees in autumn (same 3 kinds)",
+  "size": "96 x 48",
+  "spec": "each 32 x 48, same layout as tree.png"
+ },
+ {
+  "file": "tree_winter.png",
+  "group": "Nature",
+  "what": "trees in winter (bare, snow)",
+  "size": "96 x 48",
+  "spec": "each 32 x 48, same layout as tree.png"
  },
  {
   "file": "bush.png",
@@ -417,6 +445,13 @@
   "group": "Furniture and stations",
   "what": "Flower Box (placed)",
   "size": "16 x 24",
+  "spec": "16 wide, up to 32 tall, bottom aligned"
+ },
+ {
+  "file": "furniture_chest.png",
+  "group": "Furniture and stations",
+  "what": "Storage Chest (placed)",
+  "size": "16 x 16",
   "spec": "16 wide, up to 32 tall, bottom aligned"
  },
  {
@@ -885,6 +920,13 @@
   "file": "item_flowerbox.png",
   "group": "Item icons",
   "what": "Flower Box",
+  "size": "16 x 16",
+  "spec": "16 x 16 icon"
+ },
+ {
+  "file": "item_chest.png",
+  "group": "Item icons",
+  "what": "Storage Chest",
   "size": "16 x 16",
   "spec": "16 x 16 icon"
  },

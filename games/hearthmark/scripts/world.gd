@@ -250,6 +250,7 @@ func add_fence(t: Vector2i) -> void:
 	set_solid(t)
 
 var shop_only := {}   # Vector2i -> true for props that exist only in the shop
+var season := 0       # main.gd sets this; grass and trees change with it
 var show_shop := true # main.gd sets this to whether you're standing in your shop
 
 func add_shop_prop(type: String, t: Vector2i, blocks: bool, data: Dictionary) -> void:
@@ -387,6 +388,16 @@ func make_standing(layer: Node2D) -> void:
 ## the drawing stays local to the node and Godot can cull it properly).
 ## Hides the outdoor trees, buildings and props while you're indoors or below
 ## (they would otherwise peek in at the edges of the screen).
+## Repaints the ground and trees for a new season.
+func set_season(n: int) -> void:
+	if n == season:
+		return
+	season = n
+	queue_redraw()
+	for st in standing:
+		if st.kind == "tree":
+			st.queue_redraw()
+
 func show_outdoors(on: bool) -> void:
 	for n in standing:
 		if not INTERIOR.has_point(Vector2i(n.position / T)):
@@ -400,7 +411,7 @@ func draw_standing(ci: CanvasItem, kind: String, item, off: Vector2) -> void:
 		"prop":
 			draw_prop(ci, item["type"], Vector2(item["tile"]) * T + off, ThemeDB.fallback_font)
 		"tree":
-			Art.tree(ci, Vector2(item) * T + off, hash2(item.x, item.y))
+			Art.tree(ci, Vector2(item) * T + off, hash2(item.x, item.y), season)
 
 ## Art file for each kind of ground (art/tile_<name>.png).
 const TILE_ART := {G.GRASS: "tile_grass", G.PATH: "tile_path", G.COBBLE: "tile_cobble", G.WATER: "tile_water", G.BRIDGE: "tile_bridge",
@@ -409,7 +420,11 @@ const GREEN := [G.GRASS, G.YARD, G.PEN]
 
 func draw_tile(g: int, x: int, y: int) -> void:
 	var p := Vector2(x, y) * T
-	var t: Texture2D = Art.tex(TILE_ART.get(g, ""))
+	var t: Texture2D = null
+	if season >= 2 and g in GREEN:   # autumn and winter grass
+		t = Art.tex(["tile_grass_autumn", "tile_grass_winter"][season - 2])
+	if t == null:
+		t = Art.tex(TILE_ART.get(g, ""))
 	if t:
 		var n: int = Art.frames(t, 16)
 		draw_texture_rect_region(t, Rect2(p, Vector2(T, T)), Rect2((mix_hash(x, y) % n) * 16, 0, 16, 16))
@@ -468,7 +483,7 @@ func draw_edges(g: int, x: int, y: int, p: Vector2) -> void:
 	if g in GREEN or g == G.FLOOR or g == G.WALL or g == G.VOID or g == G.BRIDGE:
 		return
 	var h := hash2(x, y)
-	var tuft := Color(0.36, 0.56, 0.24)
+	var tuft: Color = [Color(0.36, 0.56, 0.24), Color(0.36, 0.56, 0.24), Color(0.55, 0.55, 0.28), Color(0.88, 0.91, 0.95)][season]
 	for d in [Vector2i(0, -1), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(1, 0)]:
 		if not get_g(Vector2i(x, y) + d) in GREEN:
 			continue

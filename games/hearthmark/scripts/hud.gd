@@ -52,7 +52,8 @@ func _draw() -> void:
 	draw_lantern()
 	draw_hotbar(s)
 	draw_prompt()
-	draw_roster(s)
+	var roster_h := draw_roster(s)
+	draw_goals(s, roster_h)
 	if game.in_delve():
 		draw_health()
 	draw_toasts()
@@ -60,10 +61,16 @@ func _draw() -> void:
 		var hint := "A act   X use   LB / RB item   Y skills   Start help   B pause" if game.using_pad else "E act   Space use   Q / R or wheel: item   K skills   H help   Esc pause"
 		text(Vector2(size.x - 16 - text_width(hint, 12), size.y - 8), hint, 12, Color(1, 1, 1, 0.55))
 	if s["rain"] and not game.indoors() and not game.in_delve():
-		for i in 90:
-			var rx := fmod(i * 97.3 + game.anim * 300.0, size.x)
-			var ry := fmod(i * 53.7 + game.anim * 700.0, size.y)
-			draw_line(Vector2(rx, ry), Vector2(rx - 4, ry + 14), Color(0.75, 0.85, 1.0, 0.45), 1.5)
+		if int(s["season"]) == 3:   # winter: snow instead of rain
+			for i in 110:
+				var sx := fmod(i * 97.3 + game.anim * 30.0 + sin(game.anim * 1.3 + i) * 12.0, size.x)
+				var sy := fmod(i * 53.7 + game.anim * (60.0 + (i % 5) * 12.0), size.y)
+				draw_circle(Vector2(sx, sy), 1.5 + (i % 3) * 0.7, Color(1, 1, 1, 0.75))
+		else:
+			for i in 90:
+				var rx := fmod(i * 97.3 + game.anim * 300.0, size.x)
+				var ry := fmod(i * 53.7 + game.anim * 700.0, size.y)
+				draw_line(Vector2(rx, ry), Vector2(rx - 4, ry + 14), Color(0.75, 0.85, 1.0, 0.45), 1.5)
 
 ## The title screen's name plate (stand-in until a real logo is drawn).
 func draw_logo() -> void:
@@ -83,16 +90,26 @@ func draw_logo() -> void:
 ## Health only matters below, in the Old Town.
 func draw_health() -> void:
 	var hp: int = game.delve.hp
-	var r := Rect2(16, 116, 260, 34)
+	var r := Rect2(16, 144, 260, 34)
 	panel(r)
-	text(Vector2(28, 139), "Health", 16)
-	draw_rect(Rect2(96, 126, 166, 14), Color(0.25, 0.08, 0.08))
-	draw_rect(Rect2(96, 126, 166.0 * clampf(hp / 100.0, 0, 1), 14), Color(0.85, 0.25, 0.25))
+	text(Vector2(28, 167), "Health", 16)
+	draw_rect(Rect2(96, 154, 166, 14), Color(0.25, 0.08, 0.08))
+	draw_rect(Rect2(96, 154, 166.0 * clampf(hp / 100.0, 0, 1), 14), Color(0.85, 0.25, 0.25))
 
 func draw_clock(s: Dictionary) -> void:
 	panel(Rect2(16, 16, 260, 92))
+	var m: int = s["minutes"]
+	var open: bool = m >= Data.SHOP_OPEN and m < Data.SHOP_CLOSE
+	var stocked := 0
+	for sh in s["shelves"]:
+		if sh["id"] != "":
+			stocked += 1
+	var store := ("Store open" if open else ("Store opens at 9 AM" if m < Data.SHOP_OPEN else "Store closed")) + "   shelves %d/%d" % [stocked, s["shelves"].size()]
+	panel(Rect2(16, 112, 260, 26))
+	text(Vector2(28, 131), store, 13, Color(0.7, 1, 0.6) if open and stocked > 0 else Color(1, 1, 1, 0.75))
 	text(Vector2(30, 44), game.gs.date_text(), 18)
-	text(Vector2(30, 70), game.gs.time_text() + ("   Rain" if s["rain"] else "   Clear"), 18, Color(1, 0.92, 0.7))
+	var weather := ("   Snow" if int(s["season"]) == 3 else "   Rain") if s["rain"] else "   Clear"
+	text(Vector2(30, 70), game.gs.time_text() + weather, 18, Color(1, 0.92, 0.7))
 	text(Vector2(30, 96), "%d coins" % s["coins"], 18, Color(1, 0.85, 0.3))
 	if flash > 0:
 		var a := clampf(flash / 0.5, 0.0, 1.0)
@@ -141,6 +158,8 @@ func draw_hotbar(s: Dictionary) -> void:
 				text(sr.position + Vector2(4, 44), str(it["n"]), 13)
 	var sel = inv[game.selected]
 	var label: String = game.gs.item_name(sel["id"]) if sel != null else "Empty hands"
+	if sel != null and int(Data.ITEMS[sel["id"]].get("base", 0)) > 0:
+		label += "   (market %d)" % game.gs.market_price(sel["id"])
 	if sel != null and Data.ITEMS[sel["id"]]["kind"] == "food":
 		label += game.buttons("  (X / Space to eat, +%d grit)" % Data.ITEMS[sel["id"]]["grit"])
 	text(Vector2(r.position.x, r.position.y - 16), label, 16)
@@ -155,10 +174,10 @@ func draw_prompt() -> void:
 	text(Vector2(size.x / 2 - w / 2, y + 21), prompt, 16, Color.WHITE, w, HORIZONTAL_ALIGNMENT_CENTER)
 
 ## In co-op: who's here, their trade, and who's already in bed.
-func draw_roster(s: Dictionary) -> void:
+func draw_roster(s: Dictionary) -> float:
 	var online: Array = game.online_players()
 	if online.size() < 2:
-		return
+		return 0.0
 	var h := 16 + online.size() * 24
 	panel(Rect2(size.x - 280, 16, 264, h))
 	var y := 38.0
@@ -167,9 +186,28 @@ func draw_roster(s: Dictionary) -> void:
 		var line := "%s, %s   grit %d%s" % [pid, Data.TRADES.get(p.get("trade", ""), "?"), int(p.get("grit", 0)), "   asleep" if s["sleeping"].has(pid) else ""]
 		text(Vector2(size.x - 268, y), line, 15, Color(1, 0.95, 0.8) if pid == game.me else Color.WHITE)
 		y += 24
+	return h + 8.0
+
+## "First steps" for a new store, top right, until they're all done.
+func draw_goals(s: Dictionary, top: float) -> void:
+	var g: Dictionary = s.get("goals", {"all": true})
+	if g.has("all") or game.in_delve():
+		return
+	var r := Rect2(size.x - 300, 16 + top, 284, 34 + Data.GOALS.size() * 22)
+	panel(r)
+	text(Vector2(r.position.x + 12, r.position.y + 24), "First steps", 16, Color(1, 0.85, 0.5))
+	var y := r.position.y + 48
+	for e in Data.GOALS:
+		var done: bool = g.has(e[0])
+		draw_rect(Rect2(r.position.x + 12, y - 11, 11, 11), Color(1, 1, 1, 0.7), false, 1.5)
+		if done:
+			draw_line(Vector2(r.position.x + 13, y - 6), Vector2(r.position.x + 17, y - 1), Color(0.6, 1, 0.5), 2)
+			draw_line(Vector2(r.position.x + 17, y - 1), Vector2(r.position.x + 24, y - 13), Color(0.6, 1, 0.5), 2)
+		text(Vector2(r.position.x + 30, y), e[1], 13, Color(1, 1, 1, 0.45) if done else Color.WHITE)
+		y += 22
 
 func draw_toasts() -> void:
-	var y := 130.0
+	var y := 188.0 if game.in_delve() else 148.0
 	for m in game.toasts:
 		var a := clampf(m["t"], 0.0, 1.0)
 		var w := text_width(m["text"], 16) + 24

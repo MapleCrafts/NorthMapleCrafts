@@ -286,6 +286,10 @@ func delves() -> void:
 	game.enter_delve(1)
 	game.delve_act("up")
 	check(not game.in_delve() and game.player_tile() == Vector2i(59, 22), "climbed back out by the well")
+	# first steps (a new store shows them; the smoke test has done several by now)
+	game.gs.add_item("coal", 2)
+	game.do("stock", {"shelf": 5, "item": "coal"})
+	check(s["goals"].has("stock") and not s["goals"].has("all"), "first steps tick off as you play")
 	# help wanted on the market board
 	check(s["requests"].size() >= 1, "villagers post requests on the market board")
 	var r: Dictionary = s["requests"][0]
@@ -320,6 +324,19 @@ func delves() -> void:
 	s["minutes"] = 700
 	game.refresh_people()
 	check(game.npc_tiles.get(Data.SPOUSE_SPOT, "") == "", "and at work during store hours")
+	# storage chest
+	var ct := Vector2i(5, 50)
+	game.gs.place("out", ct, "chest")
+	var ck: String = "out|" + game.gs.key(ct)
+	game.gs.add_item("potato", 7)
+	game.do("chest_put", {"chest": ck, "item": "potato"})
+	check(game.gs.count("potato") == 0 and s["chests"][ck][0]["n"] == 7, "put potatoes in a chest")
+	game.do("pickup", {"home": "out", "tile": ct})
+	check(game.gs.placed_at("out", ct) == "chest", "a full chest can't be picked up")
+	game.do("chest_take", {"chest": ck, "index": 0})
+	check(game.gs.count("potato") == 7 and s["chests"][ck].is_empty(), "took them back out")
+	game.do("pickup", {"home": "out", "tile": ct})
+	check(game.gs.placed_at("out", ct) == "" and game.gs.count("chest") == 1, "an empty chest picks up")
 
 func slot_of(id: String) -> int:
 	var inv: Array = game.gs.s["inv"]

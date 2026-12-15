@@ -209,8 +209,64 @@ def make_music():
     song([("D", "m"), ("D", "m"), ("A", "m"), ("C", ""), ("D", "m"), ("G", "m"), ("A", ""), ("A", "")], 58, 2, 5, "delve", 0.9)
 
 
+# ------------------------------------------------------------------ ambience loops
+
+def to_ogg(x, name):
+    wav = os.path.join(OUT, "_tmp.wav")
+    peak = np.max(np.abs(x)) or 1
+    with wave.open(wav, "wb") as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(RATE)
+        w.writeframes((x / peak * 0.5 * 32767).astype("<i2").tobytes())
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav, "-c:a", "libvorbis", "-q:a", "2",
+                    os.path.join(OUT, name + ".ogg")], check=True)
+    os.remove(wav)
+
+
+def fast_lowpass(x, k, passes=2):
+    """Moving-average low-pass (fast enough for long loops)."""
+    n = max(1, int(1 / k))
+    ker = np.ones(n) / n
+    for _ in range(passes):
+        x = np.convolve(x, ker, mode="same")
+    return x
+
+
+def make_ambience():
+    sec = 12.0
+    n = int(RATE * sec)
+    # rain: soft broadband hiss plus random drips; ends match so it loops
+    r = fast_lowpass(rng.uniform(-1, 1, n), 0.25) * 0.6
+    for _ in range(260):
+        at = rng.integers(0, n - 800)
+        f = rng.uniform(1800, 4200)
+        d = tone(f, 0.03) * env(int(RATE * 0.03), decay=0.006) * rng.uniform(0.1, 0.3)
+        r[at:at + len(d)] += d
+    to_ogg(r, "ambient_rain")
+    # birds: a few chirps scattered over quiet air
+    b = fast_lowpass(rng.uniform(-1, 1, n), 0.05) * 0.05
+    for _ in range(16):
+        at = int(rng.uniform(0.2, sec - 1.0) * RATE)
+        base = rng.uniform(2400, 4200)
+        for k in range(int(rng.integers(2, 5))):
+            seg = 0.07
+            f = np.linspace(base * rng.uniform(1.0, 1.25), base * rng.uniform(0.8, 1.0), int(RATE * seg))
+            c = tone(f, seg) * np.sin(np.linspace(0, np.pi, int(RATE * seg))) * 0.25
+            i = at + int(k * RATE * 0.11)
+            b[i:i + len(c)] += c
+    to_ogg(b, "ambient_birds")
+    # crickets: pulsing high tone in bursts
+    c = np.zeros(n)
+    x = t(sec)
+    for f, rate, phase, vol in [(4300, 9.0, 0.0, 0.2), (4700, 7.0, 1.3, 0.14), (3900, 11.0, 2.1, 0.1)]:
+        pulse = (np.sin(2 * np.pi * rate * x + phase) > 0.6).astype(float)
+        group = (np.sin(2 * np.pi * 0.5 * x + phase) > -0.2).astype(float)
+        c += np.sin(2 * np.pi * f * x) * fast_lowpass(pulse * group, 0.01, 1) * vol
+    to_ogg(c, "ambient_crickets")
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     make_sfx()
     make_music()
+    make_ambience()
     print("wrote", len(os.listdir(OUT)), "files to", OUT)

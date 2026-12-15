@@ -46,6 +46,9 @@ func perform(pid: String, action: String, a: Dictionary) -> bool:
 		"tend": tend_animal(pid, int(a["index"]))
 		"talk": talk(pid, a["npc"])
 		"deliver": deliver(pid, a["npc"])
+		"goal": gs.goal(a["id"])
+		"chest_put": chest_put(pid, a["chest"], a["item"])
+		"chest_take": chest_take(pid, a["chest"], int(a["index"]))
 		"buy": buy(pid, a["npc"], a["item"], int(a["n"]))
 		"sell": sell(pid, a["npc"], a["item"], int(a["n"]))
 		"buy_tool": buy_tool(pid, a["tool"])
@@ -152,6 +155,7 @@ func plant(pid: String, seed: String, t: Vector2i) -> void:
 	gs.remove_item(seed, 1)
 	gs.burn(pid, 1)
 	gs.gain_xp("farmer", 1)
+	gs.goal("make")
 
 func harvest(pid: String, t: Vector2i) -> void:
 	var k := GameState.key(t)
@@ -316,6 +320,7 @@ func craft(pid: String, station: String, recipe_id: String) -> void:
 				if gs.count(m) < int(r["needs"][m]):
 					return
 			if gs.start_job(station, r, pid):
+				gs.goal("make")
 				var mins: int = gs.s["stations"][station]["left"]
 				toast("You started a %s. Ready in %s." % [Data.ITEMS[recipe_id]["name"], minutes_text(mins)], pid)
 			return
@@ -376,8 +381,49 @@ func pick_up(pid: String, home: String, t: Vector2i) -> void:
 	if gs.s["stations"].has(sk) and (gs.s["stations"][sk]["job"] != "" or gs.s["stations"][sk]["done"].size() > 0):
 		toast("Empty the %s before you move it." % Data.ITEMS[id]["name"].to_lower(), pid)
 		return
+	if id == "chest" and gs.s["chests"].get(sk, []).size() > 0:
+		toast("Empty the chest before you move it.", pid)
+		return
 	if gs.add_item(id, 1):
 		gs.unplace(home, t)
+		gs.s["chests"].erase(sk)
+
+# ============================================================ storage chests
+
+## Puts every one of `item` from the pack into the chest at key `ck`.
+func chest_put(pid: String, ck: String, item: String) -> void:
+	var box: Array = gs.s["chests"].get(ck, [])
+	var n: int = gs.count(item)
+	if n <= 0:
+		return
+	var stack = null
+	for st in box:
+		if st["id"] == item:
+			stack = st
+	if stack == null:
+		if box.size() >= Data.CHEST_SLOTS:
+			toast("The chest is full.", pid)
+			return
+		stack = {"id": item, "n": 0}
+		box.append(stack)
+	stack["n"] = int(stack["n"]) + n
+	gs.remove_item(item, n)
+	gs.s["chests"][ck] = box
+
+## Takes one whole stack out of the chest (as much as fits in the pack).
+func chest_take(pid: String, ck: String, i: int) -> void:
+	var box: Array = gs.s["chests"].get(ck, [])
+	if i < 0 or i >= box.size():
+		return
+	var st: Dictionary = box[i]
+	var moved := 0
+	while moved < int(st["n"]) and gs.add_item(st["id"], 1):
+		moved += 1
+	st["n"] = int(st["n"]) - moved
+	if moved == 0:
+		toast("Your pack is full.", pid)
+	if int(st["n"]) <= 0:
+		box.remove_at(i)
 
 # ============================================================ villagers
 
@@ -386,6 +432,8 @@ func talk(pid: String, npc: String) -> void:
 	if gs.s["talked"].has(npc):
 		return
 	gs.s["talked"][npc] = true
+	if gs.s["talked"].size() >= 3:
+		gs.goal("talk")
 	var pts := 30 if not gs.festival_today().is_empty() else 15   # festivals count double
 	gs.s["friend"][npc] = mini(250, int(gs.s["friend"][npc]) + pts)
 
@@ -594,6 +642,7 @@ func stock(i: int, id: String) -> void:
 	gs.remove_item(id, n)
 	sh["id"] = id
 	sh["n"] = int(sh["n"]) + n
+	gs.goal("stock")
 
 func unstock(i: int) -> void:
 	var sh: Dictionary = gs.s["shelves"][i]
@@ -619,6 +668,9 @@ func customer_decides(i: int, someone_inside: bool) -> bool:
 	sh["n"] = int(sh["n"]) - n
 	gs.add_coins(price * n)
 	gs.s["day_log"]["sold"] = int(gs.s["day_log"]["sold"]) + n
+	gs.s["sold_total"] = int(gs.s.get("sold_total", 0)) + n
+	if int(gs.s["sold_total"]) >= 3:
+		gs.goal("sell")
 	var by_item: Dictionary = gs.s["day_log"].get("items", {})
 	by_item[id] = int(by_item.get(id, 0)) + n
 	gs.s["day_log"]["items"] = by_item
@@ -652,6 +704,7 @@ func sleep(pid: String, on: bool) -> void:
 ## Runs the night. Returns the lines for the morning summary.
 func end_day(passed_out: bool) -> Array:
 	var log: Dictionary = gs.s["day_log"]
+	gs.goal("sleep")
 	var lines := ["You earned %d coins today and sold %d goods in the store." % [log["earned"], log["sold"]]]
 	var by_item: Dictionary = log.get("items", {})
 	if by_item.size() > 0:
@@ -684,7 +737,7 @@ func end_day(passed_out: bool) -> Array:
 		if int(r["days"]) == Data.REQUEST_DAYS:
 			lines.append("Help wanted: %s would pay %d coins for %d %s." % [Data.NPCS[r["npc"]]["name"].split(" ")[0], r["reward"], r["n"], gs.item_name(r["item"]).to_lower()])
 	if gs.s["rain"]:
-		lines.append("It's raining, so the soil is already watered.")
+		lines.append("It's snowing. Bundle up." if int(gs.s["season"]) == 3 else "It's raining, so the soil is already watered.")
 	return lines
 
 func best_friend() -> String:

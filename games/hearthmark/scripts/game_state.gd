@@ -62,6 +62,8 @@ func new_game(trade: String, host_name: String) -> void:
 		"delve_best": 0,       # furthest Old Town street reached
 		"gates": [],           # Old Town gates opened (street numbers)
 		"requests": [],        # help wanted: {npc, item, n, reward, days}
+		"chests": {},          # "home|x,y" -> [{id, n}] for each placed storage chest
+		"goals": {},           # first-steps checklist: goal id -> true when done
 		"courting": "",        # the villager you gave a Hearth Ribbon to
 		"spouse": "",          # the villager you share the shop's home with
 		"lanterns": [1],       # Old Town street lanterns relit (you can climb down to these)
@@ -145,6 +147,13 @@ func load_save() -> bool:
 			s["market"][id] = 1.0
 	if not s.has("requests"):
 		s["requests"] = []
+	if not s.has("chests"):
+		s["chests"] = {}
+	if not s.has("goals"):
+		s["goals"] = {"all": true}   # stores from older builds skip the first-steps list
+	for k in s["chests"]:
+		for st in s["chests"][k]:
+			st["n"] = int(st["n"])
 	for k in ["courting", "spouse"]:
 		if not s.has(k):
 			s[k] = ""
@@ -504,6 +513,24 @@ func new_requests() -> void:
 		var n := rng.randi_range(3, 6) if base < 60 else (rng.randi_range(2, 3) if base < 150 else 1)
 		var reward := int(round(market_price(item) * n * Data.REQUEST_BONUS / 5.0)) * 5
 		s["requests"].append({"npc": npc, "item": item, "n": n, "reward": reward, "days": Data.REQUEST_DAYS})
+
+## Ticks off a first-steps goal.
+func goal(id: String) -> void:
+	var g: Dictionary = s["goals"]
+	if g.has("all") or g.has(id):
+		return
+	g[id] = true
+	var left := 0
+	for e in Data.GOALS:
+		if not g.has(e[0]):
+			left += 1
+	if left == 0:
+		g["all"] = true
+		toast.call("First steps done. The rest of Hearthmark is yours to figure out.")
+	else:
+		for e in Data.GOALS:
+			if e[0] == id:
+				toast.call("Done: %s." % e[1].to_lower())
 
 func request_for(npc: String) -> int:
 	for i in s["requests"].size():

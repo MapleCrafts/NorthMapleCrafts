@@ -382,7 +382,30 @@ func shelf(i: int) -> void:
 	opts.append(["Close", close])
 	show("Shelf %d" % (i + 1), text + "\n\nHigher prices earn more per sale, but more customers walk away.", opts, func(): shelf(i))
 
+## A storage chest: put whole stacks in, take whole stacks out.
+func chest(ck: String, home: String, tile: Vector2i) -> void:
+	var box: Array = s["chests"].get(ck, [])
+	var opts := []
+	for i in box.size():
+		var st: Dictionary = box[i]
+		var idx: int = i
+		opts.append(["Take out %s x%d" % [gs.item_name(st["id"]), st["n"]], func(): act("chest_take", {"chest": ck, "index": idx})])
+	var seen := {}
+	for it in s["inv"]:
+		if it == null or seen.has(it["id"]) or Data.ITEMS[it["id"]]["kind"] == "tool":
+			continue
+		var id: String = it["id"]
+		seen[id] = true
+		opts.append(["Put in all %s (%d)" % [gs.item_name(id), gs.count(id)], func(): act("chest_put", {"chest": ck, "item": id})])
+	if box.is_empty():
+		opts.append(["Pick up the chest", func(): act("pickup", {"home": home, "tile": tile}); close()])
+	opts.append(["Close", close])
+	var text := "Empty. Up to %d different goods fit, any amount of each." % Data.CHEST_SLOTS if box.is_empty() else "%d of %d spaces used. Everyone in the store shares it." % [box.size(), Data.CHEST_SLOTS]
+	show("Storage chest", text, opts, func(): chest(ck, home, tile))
+
 func board() -> void:
+	if not s["goals"].has("board"):
+		act("goal", {"id": "board"})
 	var lines := []
 	for id in ["wheat", "cotton", "potato", "corn", "pumpkin", "milk", "wool", "leather", "iron_bar", "flour", "butter", "cloth",
 			"shirt", "boots", "coat", "fine_dress", "bread", "cheese", "stew", "potato_pie", "butter_cake", "steel_bar", "horseshoes", "steel_knife"]:

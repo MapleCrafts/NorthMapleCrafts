@@ -152,8 +152,13 @@ static func animal(ci: CanvasItem, kind: String, left: bool, walk: float) -> voi
 
 # ------------------------------------------------------------------ nature
 
-static func tree(ci: CanvasItem, p: Vector2, variant: int) -> void:
-	var t := tex("tree")
+## season: 0 spring, 1 summer, 2 autumn, 3 winter (art/tree_autumn.png, tree_winter.png)
+static func tree(ci: CanvasItem, p: Vector2, variant: int, season: int = 0) -> void:
+	var t: Texture2D = null
+	if season >= 2:
+		t = tex(["tree_autumn", "tree_winter"][season - 2])
+	if t == null:
+		t = tex("tree")
 	if t:
 		shadow(ci, p + Vector2(18, 30), 18)
 		draw2x(ci, t, p + Vector2(16, 34), 32, variant % frames(t, 32))

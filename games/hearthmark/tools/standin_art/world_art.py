@@ -99,6 +99,23 @@ def t_field(rng, i):
         px(im, x, 6, hexc("6fa046")); px(im, x + 1, 5, hexc("8fc05a"))
     return im
 
+def t_grass_autumn(rng, i):
+    im = t_grass(rng, i % 7, hexc("9a9a4a"))
+    for _ in range(2 + i % 2):   # fallen leaves
+        x, y = rng.randrange(1, 15), rng.randrange(1, 15)
+        px(im, x, y, rng.choice([hexc("d06a30"), hexc("e0a83a"), hexc("b04a2a")]))
+    return im
+
+def t_grass_winter(rng, i):
+    im = new(16, 16)
+    noise_fill(im, 0, 0, 16, 16, hexc("e6edf4"), rng, 0.03)
+    for _ in range(2 + i % 3):   # grass poking through the snow
+        x, y = rng.randrange(1, 15), rng.randrange(2, 15)
+        px(im, x, y, hexc("7f9a6a")); px(im, x - 1, y - 1, hexc("9ab088"))
+    for _ in range(3):
+        px(im, rng.randrange(16), rng.randrange(16), hexc("c8d4e2"))
+    return im
+
 def t_floor(rng, i):
     im = new(16, 16)
     for y in range(0, 16, 4):
@@ -159,17 +176,39 @@ def t_delve_wall(rng, i):
 TILES = {
     "grass": (t_grass, 8), "yard": (t_yard, 2), "pen": (t_pen, 2), "path": (t_path, 4), "cobble": (t_cobble, 2),
     "water": (t_water, 2), "bridge": (t_bridge, 1), "field": (t_field, 2), "floor": (t_floor, 2), "wall": (t_wall, 1),
+    "grass_autumn": (t_grass_autumn, 8), "grass_winter": (t_grass_winter, 8),
     "quarry": (t_quarry, 3), "soil": (t_soil, 2), "delve_floor": (t_delve_floor, 2), "delve_wall": (t_delve_wall, 1),
 }
 
 # ------------------------------------------------------------------ nature
 
-def tree(rng, i):
+SEASON_LEAVES = {
+    "": [hexc("3d7a3a"), hexc("4a8a3c"), hexc("3a6e44")],
+    "autumn": [hexc("c8642c"), hexc("d89a34"), hexc("a8442c")],
+}
+
+def bare_tree(rng, i):
+    """Winter: bare branches with snow on top."""
+    im = new(32, 48)
+    bark, bark_l = hexc("5e3c24"), hexc("7a5034")
+    rect(im, 13, 26, 6, 20, bark); rect(im, 13, 26, 2, 20, bark_l)
+    px(im, 12, 45, bark); px(im, 19, 45, bark)
+    for (x0, y0, x1, y1) in [(16, 27, 7, 12), (16, 25, 25, 10), (16, 26, 16, 6), (10, 18, 5, 14), (21, 16, 27, 15), (16, 14, 12, 8), (16, 12, 21, 6)]:
+        line(im, x0, y0, x1 + rng.randint(-1, 1), y1, bark)
+    for (x, y) in [(7, 11), (25, 9), (16, 5), (5, 13), (27, 14), (12, 7), (21, 5)]:
+        rect(im, x - 1, y - 1, 3, 1, hexc("f4f8fc"))
+    shade(im, hi=0.1, lo=0.15)
+    outline(im)
+    return im
+
+def tree(rng, i, season=""):
+    if season == "winter":
+        return bare_tree(rng, i)
     im = new(32, 48)
     # trunk
     rect(im, 13, 30, 6, 16, hexc("6a4428")); rect(im, 13, 30, 2, 16, hexc("86583a"))
     px(im, 12, 45, hexc("6a4428")); px(im, 19, 45, hexc("6a4428"))
-    leaf = [hexc("3d7a3a"), hexc("4a8a3c"), hexc("3a6e44")][i % 3]
+    leaf = SEASON_LEAVES[season][i % 3]
     blobs = [(16, 16, 12, 11), (9, 24, 8, 7), (23, 24, 8, 7), (16, 27, 10, 6), (11, 13, 6, 6), (21, 12, 7, 6)]
     for (cx, cy, rx, ry) in blobs:
         ellipse(im, cx + rng.uniform(-1, 1), cy + rng.uniform(-1, 1), rx, ry, leaf)
@@ -183,7 +222,7 @@ def tree(rng, i):
         cx, cy = rng.uniform(8, 18), rng.uniform(6, 14)
         if get(im, int(cx), int(cy))[3]:
             ellipse(im, cx, cy, 2, 1.5, light(leaf, 0.35))
-    if i == 0:
+    if i == 0 and season == "":
         for _ in range(6):
             x, y = rng.randrange(7, 25), rng.randrange(10, 30)
             if get(im, x, y)[3]:

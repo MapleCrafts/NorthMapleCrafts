@@ -124,6 +124,7 @@ const ITEMS := {
 	"painting": {"name": "Painting of the Valley", "kind": "furniture", "price": 150, "color": Color(0.4, 0.55, 0.75)},
 	"lamp": {"name": "Standing Lamp", "kind": "furniture", "price": 110, "color": Color(0.95, 0.85, 0.5)},
 	"flowerbox": {"name": "Flower Box", "kind": "furniture", "price": 70, "color": Color(0.85, 0.4, 0.5)},
+	"chest": {"name": "Storage Chest", "kind": "furniture", "price": 150, "color": Color(0.55, 0.36, 0.2)},
 }
 
 # --- Crops (Farmer) -----------------------------------------------------------
@@ -207,6 +208,7 @@ const SWORD_POWER := [0, 12, 24]   # damage by sword level
 
 # --- Shop -------------------------------------------------------------------------
 const SHELVES := 6
+const CHEST_SLOTS := 24   # different goods a storage chest holds (any amount of each)
 const PRICE_TIERS := [0.85, 1.0, 1.2, 1.45]
 const PRICE_TIER_NAMES := ["Low", "Fair", "High", "Steep"]
 
@@ -327,7 +329,7 @@ const NPCS := {
 		"name": "Otto Reeve", "trade": "", "tile": Vector2i(70, 15),
 		"body": Color(0.5, 0.45, 0.3), "hat": Color(0.35, 0.3, 0.2), "hair": Color(0.6, 0.6, 0.6),
 		"role": "Carpenter and town reeve",
-		"sells": [["chair", 60], ["table", 120], ["plant", 50], ["bookshelf", 180], ["rug", 90], ["painting", 150], ["lamp", 110], ["flowerbox", 70],
+		"sells": [["chair", 60], ["table", 120], ["plant", 50], ["bookshelf", 180], ["rug", 90], ["painting", 150], ["lamp", 110], ["flowerbox", 70], ["chest", 150],
 			["mill", 800], ["loom", 900], ["churn", 600], ["cellar", 1000], ["oven", 1100], ["smelter", 1200]],
 		"buys": [],
 		"lines": [
@@ -454,6 +456,16 @@ const SPOUSE_LINES := [
 	"Your great-aunt would have liked me. I'm almost sure of it.",
 ]
 const SPOUSE_SPOT := Vector2i(124, 11)   # where your spouse stands in the shop's home
+
+## "First steps": a short checklist on screen for a new store. It hides once done.
+const GOALS := [
+	["stock", "Put goods on a shelf in your shop"],
+	["make", "Make or plant something"],
+	["sell", "Sell 3 goods to customers"],
+	["talk", "Talk to 3 villagers"],
+	["board", "Read the market board in the square"],
+	["sleep", "Sleep in your bed to end the day"],
+]
 
 const GIFT_POINTS := {"loved": 80, "liked": 45, "neutral": 20}
 

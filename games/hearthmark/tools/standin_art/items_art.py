@@ -385,8 +385,15 @@ def station(kind, col):
             px(im, x, 10, dark(body, 0.2))
     return finish(im)
 
+def chest(col):
+    im = new(16, 16)
+    rect(im, 1, 5, 14, 10, W_); rect(im, 1, 5, 14, 3, WL)
+    rect(im, 1, 8, 14, 1, WD); rect(im, 3, 5, 1, 10, WD); rect(im, 12, 5, 1, 10, WD)
+    rect(im, 7, 7, 2, 3, hexc("e0b440"))
+    return finish(im, 0.15, 0.2)
+
 def furniture_for(fid, col):
-    return {"chair": lambda: chair(col), "table": lambda: table(col), "plant": lambda: plant(col), "flowerbox": lambda: plant(col, True),
+    return {"chest": lambda: chest(col),"chair": lambda: chair(col), "table": lambda: table(col), "plant": lambda: plant(col), "flowerbox": lambda: plant(col, True),
             "bookshelf": lambda: bookshelf(col), "rug": lambda: rug(col), "painting": lambda: painting(col), "lamp": lambda: lamp(col)}.get(fid, lambda: station(fid, col))()
 
 def shrink_to_icon(im):

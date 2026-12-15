@@ -614,11 +614,13 @@ func _process(delta: float) -> void:
 	toasts = toasts.filter(func(m): return m["t"] > 0)
 	if in_title or gs.s.is_empty():
 		sfx.music("day")
+		sfx.ambience("birds")
 		title_drift(delta)
 		return
 	player.visible = true
 	pick_music()
 	watch_coins()
+	world.set_season(int(gs.s["season"]))
 	area_name = delve.area_name() if in_delve() else world.zone_name(player_tile())
 	update_light()
 	fade_cover(delta)
@@ -709,12 +711,20 @@ func title_drift(delta: float) -> void:
 ## Day tune, night tune, or the Old Town.
 func pick_music() -> void:
 	var m: int = gs.s["minutes"]
+	var night: bool = m >= 1200 or m < 330
 	if in_delve():
 		sfx.music("delve")
-	elif m >= 1200 or m < 330:
+	elif night:
 		sfx.music("night")
 	else:
 		sfx.music("day")
+	var air := ""
+	if not in_delve() and not indoors():
+		if gs.s["rain"] and int(gs.s["season"]) != 3:
+			air = "rain"
+		elif int(gs.s["season"]) != 3:
+			air = "crickets" if night else ("birds" if m < 1140 else "")
+	sfx.ambience(air)
 
 func watch_coins() -> void:
 	var c: int = gs.s["coins"]
@@ -871,8 +881,8 @@ func update_camera_limits() -> void:
 	elif indoors():
 		var r: Rect2i = world.INTERIOR
 		var c := (Vector2(r.position) + Vector2(r.size) / 2.0) * T
-		cam.limit_left = int(c.x - 400)
-		cam.limit_right = int(c.x + 400)
+		cam.limit_left = maxi(int(c.x - 400), world.OUT_W * T)   # never show the town's edge
+		cam.limit_right = cam.limit_left + 800
 		cam.limit_top = int(c.y - 200)
 		cam.limit_bottom = int(c.y + 300)
 	else:
@@ -981,6 +991,8 @@ func prompt_text() -> String:
 		"placed":
 			if Data.ITEMS[f["id"]]["kind"] == "station":
 				return "A / E: " + thing_prompt({"type": "station", "station": f["station"]})
+			if f["id"] == "chest":
+				return "A / E: Open the chest"
 			return "A / E: Pick up the " + Data.ITEMS[f["id"]]["name"].to_lower()
 	return tool_prompt()
 
@@ -1128,6 +1140,9 @@ func act() -> void:
 		"placed":
 			if Data.ITEMS[f["id"]]["kind"] == "station":
 				use_thing({"type": "station", "station": f["station"]})
+			elif f["id"] == "chest":
+				sfx.play("door", 0.6)
+				screens.chest(f["station"], f["home"], f["tile"])
 			else:
 				do("pickup", {"home": f["home"], "tile": f["tile"]})
 		_: use_tool()
@@ -1285,6 +1300,7 @@ func _debug_cmd(args: Array) -> void:
 			var rk: Vector2i = gs.unkey(gs.s["rocks"].keys()[0])
 			teleport(rk + Vector2i(0, -1))
 			player.facing = Vector2i(0, 1)
+		"marry": gs.s["spouse"] = p[1]; refresh_people()
 		"face": player.facing = Vector2i(int(p[1]), int(p[2]))
 		"time": gs.s["minutes"] = int(p[1])
 		"give": gs.add_item(p[1], int(p[2]))
