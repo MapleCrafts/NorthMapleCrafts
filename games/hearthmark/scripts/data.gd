@@ -49,6 +49,7 @@ const ITEMS := {
 	"hoe": {"name": "Hoe", "kind": "tool", "color": Color(0.55, 0.4, 0.25)},
 	"can": {"name": "Watering Can", "kind": "tool", "color": Color(0.35, 0.55, 0.75)},
 	"pickaxe": {"name": "Pickaxe", "kind": "tool", "color": Color(0.5, 0.5, 0.55)},
+	"sword": {"name": "Sword", "kind": "tool", "color": Color(0.7, 0.72, 0.78)},
 	# seeds
 	"wheat_seeds": {"name": "Wheat Seeds", "kind": "seed", "crop": "wheat", "base": 10, "color": Color(0.85, 0.75, 0.45)},
 	"cotton_seeds": {"name": "Cotton Seeds", "kind": "seed", "crop": "cotton", "base": 15, "color": Color(0.95, 0.95, 0.88)},
@@ -80,13 +81,54 @@ const ITEMS := {
 	"needles": {"name": "Sewing Needles", "kind": "good", "base": 110, "trade": "smith", "color": Color(0.8, 0.82, 0.86)},
 	"horseshoes": {"name": "Horseshoes", "kind": "good", "base": 120, "trade": "smith", "color": Color(0.45, 0.45, 0.5)},
 	"cookpot": {"name": "Cast Cookpot", "kind": "good", "base": 210, "trade": "smith", "color": Color(0.25, 0.25, 0.28)},
+	# --- tier 2: made from other goods at the stations you place in your homes
+	"corn_seeds": {"name": "Corn Seeds", "kind": "seed", "crop": "corn", "base": 20, "color": Color(0.95, 0.85, 0.3)},
+	"pumpkin_seeds": {"name": "Pumpkin Seeds", "kind": "seed", "crop": "pumpkin", "base": 40, "color": Color(0.95, 0.6, 0.2)},
+	"corn": {"name": "Corn", "kind": "good", "base": 38, "trade": "farmer", "color": Color(0.98, 0.85, 0.25)},
+	"pumpkin": {"name": "Pumpkin", "kind": "good", "base": 120, "trade": "farmer", "color": Color(0.95, 0.55, 0.15)},
+	"flour": {"name": "Flour", "kind": "good", "base": 100, "trade": "farmer", "color": Color(0.98, 0.96, 0.9)},
+	"butter": {"name": "Butter", "kind": "good", "base": 120, "trade": "rancher", "color": Color(1.0, 0.92, 0.55)},
+	"cloth": {"name": "Linen Cloth", "kind": "good", "base": 130, "trade": "tailor", "color": Color(0.9, 0.88, 0.8)},
+	"wool_cloth": {"name": "Woollen Cloth", "kind": "good", "base": 125, "trade": "tailor", "color": Color(0.6, 0.55, 0.5)},
+	"fine_dress": {"name": "Fine Dress", "kind": "good", "base": 520, "trade": "tailor", "color": Color(0.7, 0.35, 0.55)},
+	"tailored_coat": {"name": "Tailored Coat", "kind": "good", "base": 480, "trade": "tailor", "color": Color(0.3, 0.32, 0.45)},
+	"aged_cheese": {"name": "Aged Cheese", "kind": "food", "grit": 30, "base": 220, "trade": "cook", "color": Color(0.9, 0.7, 0.25)},
+	"pumpkin_soup": {"name": "Pumpkin Soup", "kind": "food", "grit": 45, "base": 190, "trade": "cook", "color": Color(0.95, 0.55, 0.2)},
+	"potato_pie": {"name": "Potato Pie", "kind": "food", "grit": 60, "base": 340, "trade": "cook", "color": Color(0.8, 0.6, 0.3)},
+	"butter_cake": {"name": "Butter Cake", "kind": "food", "grit": 45, "base": 420, "trade": "cook", "color": Color(0.98, 0.88, 0.65)},
+	"cornbread": {"name": "Cornbread", "kind": "food", "grit": 35, "base": 220, "trade": "cook", "color": Color(0.95, 0.78, 0.35)},
+	"steel_bar": {"name": "Steel Bar", "kind": "good", "base": 240, "trade": "smith", "color": Color(0.75, 0.78, 0.82)},
+	"steel_knife": {"name": "Steel Knife", "kind": "good", "base": 400, "trade": "smith", "color": Color(0.8, 0.82, 0.86)},
+	"steel_lantern": {"name": "Steel Lantern", "kind": "good", "base": 390, "trade": "smith", "color": Color(0.95, 0.8, 0.4)},
+	# --- found in the Old Town delves
+	"hollow_dust": {"name": "Hollow Dust", "kind": "good", "base": 45, "color": Color(0.45, 0.6, 0.6)},
+	"old_coin": {"name": "Old Town Coin", "kind": "good", "base": 150, "color": Color(0.9, 0.75, 0.3)},
+	# --- station kits: place them in a home or on land you own
+	"mill": {"name": "Hand Mill", "kind": "station", "price": 800, "color": Color(0.6, 0.55, 0.5)},
+	"loom": {"name": "Loom", "kind": "station", "price": 900, "color": Color(0.6, 0.42, 0.25)},
+	"churn": {"name": "Butter Churn", "kind": "station", "price": 600, "color": Color(0.7, 0.55, 0.35)},
+	"cellar": {"name": "Cheese Cellar", "kind": "station", "price": 1000, "color": Color(0.45, 0.35, 0.3)},
+	"oven": {"name": "Brick Oven", "kind": "station", "price": 1100, "color": Color(0.7, 0.35, 0.25)},
+	"smelter": {"name": "Smelter", "kind": "station", "price": 1200, "color": Color(0.35, 0.33, 0.35)},
+	# --- furniture: decorate your homes
+	"chair": {"name": "Wooden Chair", "kind": "furniture", "price": 60, "color": Color(0.6, 0.42, 0.25)},
+	"table": {"name": "Oak Table", "kind": "furniture", "price": 120, "color": Color(0.55, 0.38, 0.22)},
+	"plant": {"name": "Potted Fern", "kind": "furniture", "price": 50, "color": Color(0.3, 0.6, 0.3)},
+	"bookshelf": {"name": "Bookshelf", "kind": "furniture", "price": 180, "color": Color(0.45, 0.3, 0.18)},
+	"rug": {"name": "Woven Rug", "kind": "furniture", "price": 90, "color": Color(0.6, 0.25, 0.25)},
+	"painting": {"name": "Painting of the Valley", "kind": "furniture", "price": 150, "color": Color(0.4, 0.55, 0.75)},
+	"lamp": {"name": "Standing Lamp", "kind": "furniture", "price": 110, "color": Color(0.95, 0.85, 0.5)},
+	"flowerbox": {"name": "Flower Box", "kind": "furniture", "price": 70, "color": Color(0.85, 0.4, 0.5)},
 }
 
 # --- Crops (Farmer) -----------------------------------------------------------
 const CROPS := {
-	"wheat": {"days": 4, "yield": "wheat", "amount": [1, 2], "color": Color(0.9, 0.78, 0.3)},
-	"cotton": {"days": 6, "yield": "cotton", "amount": [1, 2], "color": Color(0.98, 0.98, 0.95)},
-	"potato": {"days": 5, "yield": "potato", "amount": [2, 3], "color": Color(0.75, 0.58, 0.36)},
+	# seasons: 0 Spring, 1 Summer, 2 Autumn, 3 Winter. Out-of-season crops wither when the season turns.
+	"wheat": {"days": 4, "yield": "wheat", "amount": [1, 2], "seasons": [0, 1, 2], "color": Color(0.9, 0.78, 0.3)},
+	"cotton": {"days": 6, "yield": "cotton", "amount": [1, 2], "seasons": [0, 1], "color": Color(0.98, 0.98, 0.95)},
+	"potato": {"days": 5, "yield": "potato", "amount": [2, 3], "seasons": [0, 2], "color": Color(0.75, 0.58, 0.36)},
+	"corn": {"days": 7, "yield": "corn", "amount": [2, 3], "seasons": [1], "color": Color(0.98, 0.85, 0.25)},
+	"pumpkin": {"days": 9, "yield": "pumpkin", "amount": [1, 1], "seasons": [2], "color": Color(0.95, 0.55, 0.15)},
 }
 
 # --- Animals (Rancher) --------------------------------------------------------
@@ -104,6 +146,13 @@ const STATIONS := {
 	"stove": {"name": "Kitchen stove", "trade": "cook"},
 	"forge": {"name": "Forge and anvil", "trade": "smith"},
 	"rack": {"name": "Tanning rack", "trade": "rancher"},
+	# placeable stations (bought as kits from Otto the carpenter)
+	"mill": {"name": "Hand mill", "trade": "farmer"},
+	"loom": {"name": "Loom", "trade": "tailor"},
+	"churn": {"name": "Butter churn", "trade": "rancher"},
+	"cellar": {"name": "Cheese cellar", "trade": "cook"},
+	"oven": {"name": "Brick oven", "trade": "cook"},
+	"smelter": {"name": "Smelter", "trade": "smith"},
 }
 const RECIPES := [
 	{"id": "shirt", "station": "bench", "needs": {"cotton": 3}, "minutes": 60},
@@ -120,6 +169,21 @@ const RECIPES := [
 	{"id": "horseshoes", "station": "forge", "needs": {"iron_bar": 1}, "minutes": 50},
 	{"id": "cookpot", "station": "forge", "needs": {"iron_bar": 2}, "minutes": 80},
 	{"id": "leather", "station": "rack", "needs": {"rawhide": 1}, "minutes": 45},
+	{"id": "pumpkin_soup", "station": "stove", "needs": {"pumpkin": 1, "milk": 1}, "minutes": 50},
+	# tier 2
+	{"id": "flour", "station": "mill", "needs": {"wheat": 3}, "minutes": 30},
+	{"id": "cloth", "station": "loom", "needs": {"cotton": 3}, "minutes": 50},
+	{"id": "wool_cloth", "station": "loom", "needs": {"wool": 2}, "minutes": 50},
+	{"id": "fine_dress", "station": "bench", "needs": {"cloth": 2, "needles": 1}, "minutes": 120},
+	{"id": "tailored_coat", "station": "bench", "needs": {"wool_cloth": 2, "leather": 1}, "minutes": 120},
+	{"id": "butter", "station": "churn", "needs": {"milk": 3}, "minutes": 40},
+	{"id": "aged_cheese", "station": "cellar", "needs": {"cheese": 1}, "minutes": 720},
+	{"id": "potato_pie", "station": "oven", "needs": {"flour": 1, "potato": 2, "butter": 1}, "minutes": 90},
+	{"id": "butter_cake", "station": "oven", "needs": {"flour": 2, "butter": 1, "milk": 1}, "minutes": 90},
+	{"id": "cornbread", "station": "oven", "needs": {"corn": 3, "butter": 1}, "minutes": 60},
+	{"id": "steel_bar", "station": "smelter", "needs": {"iron_bar": 2, "coal": 2}, "minutes": 90},
+	{"id": "steel_knife", "station": "forge", "needs": {"steel_bar": 1, "leather": 1}, "minutes": 90},
+	{"id": "steel_lantern", "station": "forge", "needs": {"steel_bar": 1, "iron_bar": 1}, "minutes": 80},
 ]
 
 # Tool upgrades: bought from Greta, or forged yourself from iron bars.
@@ -127,8 +191,10 @@ const UPGRADES := [
 	{"tool": "hoe", "level": 2, "name": "Iron Hoe (tills 3 tiles)", "price": 450, "bars": 3},
 	{"tool": "can", "level": 2, "name": "Iron Can (waters 3 tiles)", "price": 350, "bars": 3},
 	{"tool": "pickaxe", "level": 2, "name": "Steel Pickaxe (more ore)", "price": 500, "bars": 3},
+	{"tool": "sword", "level": 2, "name": "Steel Sword (hits twice as hard)", "price": 900, "bars": 3},
 ]
-const BASIC_TOOLS := {"hoe": 120, "can": 90, "pickaxe": 150}
+const BASIC_TOOLS := {"hoe": 120, "can": 90, "pickaxe": 150, "sword": 300}
+const SWORD_POWER := [0, 12, 24]   # damage by sword level
 
 # --- Shop -------------------------------------------------------------------------
 const SHELVES := 6
@@ -157,6 +223,7 @@ const PERKS := {
 # sells / buys: [item, price]. buys = "all" means they buy anything at a road price.
 const NPCS := {
 	"maren": {
+		"loves": ["pumpkin", "butter_cake"], "likes": ["bread", "potato_pie", "corn"], "birthday": [0, 9],
 		"name": "Maren Ostby", "trade": "farmer", "tile": Vector2i(15, 37),
 		"body": Color(0.45, 0.6, 0.3), "hat": Color(0.85, 0.75, 0.45), "hair": Color(0.55, 0.35, 0.2),
 		"role": "Farmer of the Ostby fields",
@@ -169,6 +236,7 @@ const NPCS := {
 		],
 	},
 	"cal": {
+		"loves": ["aged_cheese", "steel_knife"], "likes": ["horseshoes", "stew", "leather"], "birthday": [1, 4],
 		"name": "Cal Whitlock", "trade": "rancher", "tile": Vector2i(21, 27),
 		"body": Color(0.55, 0.35, 0.25), "hat": Color(0.3, 0.2, 0.12), "hair": Color(0.4, 0.38, 0.35),
 		"role": "Rancher, Whitlock Ranch",
@@ -181,6 +249,7 @@ const NPCS := {
 		],
 	},
 	"ines": {
+		"loves": ["fine_dress", "cloth"], "likes": ["needles", "wool", "hat"], "birthday": [2, 16],
 		"name": "Ines Varga", "trade": "tailor", "tile": Vector2i(83, 30),
 		"body": Color(0.55, 0.3, 0.5), "hat": Color(0.2, 0.15, 0.2), "hair": Color(0.2, 0.15, 0.15),
 		"role": "Tailor and cobbler",
@@ -193,6 +262,7 @@ const NPCS := {
 		],
 	},
 	"hob": {
+		"loves": ["aged_cheese", "pumpkin"], "likes": ["butter", "flour", "cookpot"], "birthday": [3, 7],
 		"name": "Hob Pennant", "trade": "cook", "tile": Vector2i(71, 54),
 		"body": Color(0.85, 0.85, 0.8), "hat": Color(0.95, 0.95, 0.95), "hair": Color(0.6, 0.3, 0.15),
 		"role": "Cook, keeps the Lantern tavern",
@@ -205,6 +275,7 @@ const NPCS := {
 		],
 	},
 	"greta": {
+		"loves": ["steel_bar", "steel_lantern"], "likes": ["coal", "iron_bar", "stew"], "birthday": [1, 18],
 		"name": "Greta Strand", "trade": "smith", "tile": Vector2i(73, 30),
 		"body": Color(0.35, 0.35, 0.4), "hat": Color(0.15, 0.15, 0.15), "hair": Color(0.85, 0.75, 0.5),
 		"role": "Smith",
@@ -217,6 +288,7 @@ const NPCS := {
 		],
 	},
 	"saffi": {
+		"loves": ["tailored_coat", "steel_lantern"], "likes": ["boots", "cheese", "potato_pie"], "birthday": [2, 3],
 		"name": "Saffi Dune", "trade": "", "tile": Vector2i(98, 37),
 		"body": Color(0.8, 0.55, 0.2), "hat": Color(0.6, 0.2, 0.15), "hair": Color(0.15, 0.1, 0.08),
 		"role": "Caravan master",
@@ -229,6 +301,7 @@ const NPCS := {
 		],
 	},
 	"nell": {
+		"loves": ["potato_pie", "butter_cake"], "likes": ["bread", "hat", "cloth"], "birthday": [0, 20],
 		"name": "Nell Quill", "trade": "", "tile": Vector2i(48, 38),
 		"body": Color(0.3, 0.4, 0.6), "hat": Color(0.25, 0.2, 0.15), "hair": Color(0.75, 0.45, 0.25),
 		"role": "Schoolteacher and archivist",
@@ -240,18 +313,33 @@ const NPCS := {
 			"Your great-aunt used to sit by this stone. She never said what she was thinking.",
 		],
 	},
+	"otto": {
+		"loves": ["steel_knife", "butter_cake"], "likes": ["iron_bar", "table", "cornbread"], "birthday": [3, 14],
+		"name": "Otto Reeve", "trade": "", "tile": Vector2i(70, 15),
+		"body": Color(0.5, 0.45, 0.3), "hat": Color(0.35, 0.3, 0.2), "hair": Color(0.6, 0.6, 0.6),
+		"role": "Carpenter and town reeve",
+		"sells": [["chair", 60], ["table", 120], ["plant", 50], ["bookshelf", 180], ["rug", 90], ["painting", 150], ["lamp", 110], ["flowerbox", 70],
+			["mill", 800], ["loom", 900], ["churn", 600], ["cellar", 1000], ["oven", 1100], ["smelter", 1200]],
+		"buys": [],
+		"lines": [
+			"A house isn't a home till there's something of yours in it. I can help with that.",
+			"I keep the town ledger too. Every deed in Kettle Crossing crosses my desk.",
+			"The founders built the square in a ring. Five doors and a sixth that faces nowhere.",
+		],
+	},
 }
 
 # --- Properties and buy-outs ------------------------------------------------------------
-# Every trade has a home on the map. You start owning your own trade's property
+# Every trade has a home on the map. "land" is the yard where you can place
+# stations and furniture outdoors once you own it. You start owning your own trade's property
 # (your shop's front door is there). To take on another trade you buy out that
 # villager: it costs coins AND their friendship. A struggling business sells cheaper.
 const PROPERTIES := {
-	"tailor": {"name": "Varga Tailoring", "door": Vector2i(83, 28), "owner": "ines"},
-	"cook": {"name": "The Lantern", "door": Vector2i(69, 52), "owner": "hob"},
-	"smith": {"name": "Strand Smithy", "door": Vector2i(73, 28), "owner": "greta"},
-	"rancher": {"name": "Whitlock Ranch", "door": Vector2i(12, 18), "owner": "cal"},
-	"farmer": {"name": "Ostby Farm", "door": Vector2i(8, 46), "owner": "maren"},
+	"tailor": {"name": "Varga Tailoring", "door": Vector2i(83, 28), "owner": "ines", "land": Rect2i(80, 31, 9, 3)},
+	"cook": {"name": "The Lantern", "door": Vector2i(69, 52), "owner": "hob", "land": Rect2i(75, 45, 8, 8)},
+	"smith": {"name": "Strand Smithy", "door": Vector2i(73, 28), "owner": "greta", "land": Rect2i(68, 31, 12, 3)},
+	"rancher": {"name": "Whitlock Ranch", "door": Vector2i(12, 18), "owner": "cal", "land": Rect2i(3, 19, 15, 6)},
+	"farmer": {"name": "Ostby Farm", "door": Vector2i(8, 46), "owner": "maren", "land": Rect2i(3, 48, 12, 7)},
 }
 const BUYOUT_BASE := 2500      # coins, before the business-health discount
 const BUYOUT_HEARTS := 3       # friendship hearts the owner must have with you
@@ -312,3 +400,40 @@ const EVENTS := [
 	{"text": "A wagon train is passing through. Horseshoes are wanted.", "items": {"horseshoes": 0.45}},
 	{"text": "Harvest festival soon. Stew and porridge are wanted.", "items": {"stew": 0.3, "porridge": 0.3}},
 ]
+
+# --- Friendship ---------------------------------------------------------------------
+# Gifts: one a day per villager. Loved +80, liked +45, anything else +20.
+# On their birthday every gift counts three times.
+const GIFT_POINTS := {"loved": 80, "liked": 45, "neutral": 20}
+
+# Heart scenes: shown once, the first time you talk to someone at that many hearts.
+const HEART_EVENTS := {
+	"maren": {4: "Maren pulls a dry seed head from her pocket. \"My grandmother's wheat. Older than the bridge. I've kept a jar of it every year since she died. If anything happens to the fields, plant these.\" She presses three seeds into your hand.",
+		8: "Maren is quiet for a long time. \"Pip's leaving for the city in spring. I told him to go. A farm can hold a family, or it can hold them back.\" She smiles, tired. \"You've made this town feel less like a trap. Thank you.\""},
+	"cal": {4: "Cal shows you a brand iron shaped like a horn. \"The Whitlock mark. It's on the Pact Stone too, you know. Grandad said our family swore to keep the town fed with meat and leather, so long as the store never kept a herd.\"",
+		8: "\"Junie's better with the animals than I ever was,\" Cal admits. \"If anything happens to the ranch, she'll be the one who loses most.\" He looks at you hard. \"I trust you. Don't make me wrong about that.\""},
+	"ines": {4: "Ines unrolls a faded pattern. \"Your great-aunt's coat. I made it forty years ago. She paid me in coin and never once asked me to teach her. Said a shopkeeper shouldn't know how to sew. Strange woman.\"",
+		8: "\"My eyes are going,\" Ines says plainly. \"Teo won't come back for the shop. When I stop, Kettle Crossing will have no tailor but whoever's clever enough to buy the name.\" She glances at your store sign and says nothing else."},
+	"hob": {4: "Hob sets a bowl in front of you. \"The Lantern's founding stew. Every keeper adds one thing and never tells. Mine's the rosemary.\" He winks. \"The first keeper's was ash from a hearth that isn't in this town anymore.\"",
+		8: "\"Sela and I nearly sold up last winter,\" Hob says. \"A man from the city offered good money. Said he'd keep the name on the door.\" He shakes his head. \"A name on a door isn't a tavern. Remember that.\""},
+	"greta": {4: "Greta rolls up her sleeve to show an old burn scar. \"The old well. I went down once, years back. There are streets down there. Shopfronts. And a mark on every door, the same one that's over yours.\"",
+		8: "Greta hands you a small iron key, black with age. \"Found it in the Old Town. Never found the lock.\" She closes your hand over it. \"You'll go down there one day. When you do, don't trust anything that's still open for business.\""},
+	"saffi": {4: "Saffi spreads a map across the wagon. \"Every town on the road has a general store. In the old ones the store owns everything and nobody else makes a thing. I've seen it. Very tidy. Very quiet.\"",
+		8: "\"I'll tell you why I keep coming back here,\" Saffi says. \"This is the last town on the road where five families still make what they sell. If that changes, I won't stop here anymore. There'd be nothing left to trade with.\""},
+	"nell": {4: "Nell slides an old ledger across her desk. \"The founding records. Six houses signed the Pact. Five swore to make. The sixth swore to sell and never make, so no house could ever own the whole town.\" She taps a name that's been scratched out.",
+		8: "\"I found the sixth name,\" Nell whispers. \"Under the scratching. It's Hearthmark. Your family.\" She looks at you for a long moment. \"Your great-aunt kept the oath her whole life. I think she was afraid of what happens if someone doesn't.\""},
+	"otto": {4: "Otto unrolls the town plan. \"See these empty plots in the middle of town? That's where the old store stood before your family moved it. Nobody's been allowed to build there since. The deed says it waits for the sixth house.\"",
+		8: "\"Every deed you've bought crosses my desk,\" Otto says carefully. \"I don't judge. But I've been reeve long enough to know what a town looks like when one name is on every door. I'd hate to write that ledger.\""},
+}
+
+# --- Festivals: day 13 of each season. Villagers gather in Crossing Square,
+# customers come twice as often, chats count double, and some prices jump.
+const FESTIVAL_DAY := 13
+const FESTIVALS := {
+	0: {"name": "Planting Fair", "text": "It's the Planting Fair! Everyone's in Crossing Square. Seeds and bread sell well today.", "items": {"wheat_seeds": 0.4, "bread": 0.4, "cotton_seeds": 0.3}},
+	1: {"name": "Lantern Night", "text": "It's Lantern Night! The town gathers in the square. Lanterns, hats and cornbread are wanted.", "items": {"steel_lantern": 0.5, "hat": 0.4, "cornbread": 0.4}},
+	2: {"name": "Harvest Supper", "text": "It's the Harvest Supper! Everyone's in the square. Pies, soup and pumpkins sell well today.", "items": {"potato_pie": 0.5, "pumpkin_soup": 0.4, "pumpkin": 0.4}},
+	3: {"name": "Long Night Market", "text": "It's the Long Night Market! The square is full. Coats, cake and aged cheese are wanted.", "items": {"tailored_coat": 0.5, "butter_cake": 0.4, "aged_cheese": 0.4, "coat": 0.4}},
+}
+# Where villagers stand during a festival (a ring around the Pact Stone).
+const FESTIVAL_SPOTS := [Vector2i(47, 33), Vector2i(50, 32), Vector2i(53, 33), Vector2i(55, 36), Vector2i(53, 39), Vector2i(50, 40), Vector2i(47, 39), Vector2i(45, 36)]

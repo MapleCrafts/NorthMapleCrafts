@@ -11,7 +11,7 @@ extends RefCounted
 
 const Data = preload("res://scripts/data.gd")
 const SAVE_PATH := "user://hearthmark_save.json"
-const SAVE_VERSION := 3
+const SAVE_VERSION := 4
 
 var s := {}                     # the whole saved game
 var rng := RandomNumberGenerator.new()
@@ -43,7 +43,11 @@ func new_game(trade: String, host_name: String) -> void:
 		"day": 1, "season": 0, "year": 1,
 		"minutes": Data.DAY_START,
 		"coins": Data.START_COINS,
-		"stations": {},        # station -> {job: item, left: minutes, by: player id, done: [items]}
+		"stations": {},        # station key -> {type, job: item, left: minutes, by: player id, done: [items]}
+		                       # built-in workplaces use their type as key ("forge"); placed ones "home|x,y"
+		"placed": {},          # home ("tailor"... or "out" for outdoors) -> {"x,y": item id}
+		"gifted": {},          # villager -> true once you've given them a gift today
+		"seen_events": [],     # heart scenes already shown, as "villager:hearts"
 		"sleeping": [],        # player ids in bed (the day ends when everyone is)
 		"inv": [], "shelves": [],
 		"tilled": {},          # "x,y" -> {w: watered, crop: id, age: days grown}
@@ -54,7 +58,8 @@ func new_game(trade: String, host_name: String) -> void:
 		"friend": {}, "talked": {}, "bought_from": {},
 		"livelihood": {},      # HIDDEN: each villager's trade health, 0-100
 		"xp": {}, "spent_points": 0, "perks": [],
-		"tools": {"hoe": 0, "can": 0, "pickaxe": 0},
+		"tools": {"hoe": 0, "can": 0, "pickaxe": 0, "sword": 0},
+		"delve_best": 0,       # deepest Old Town floor reached (you can return to every 5th)
 		"rain": false, "event": "",
 		"day_log": {"earned": 0, "sold": 0},
 		"town_projects": [],          # reserved for town building
@@ -71,8 +76,8 @@ func new_game(trade: String, host_name: String) -> void:
 		s["livelihood"][id] = 70
 	for t in Data.TRADES:
 		s["xp"][t] = 0
-	for st in Data.STATIONS:
-		s["stations"][st] = {"job": "", "left": 0, "by": "", "done": []}
+	for st in ["bench", "stove", "forge", "rack"]:   # the workplaces built into the map
+		s["stations"][st] = {"type": st, "job": "", "left": 0, "by": "", "done": []}
 	add_player(host_name, host_name, trade)
 	add_item("bread", 3)
 	respawn_rocks()
@@ -125,6 +130,8 @@ func load_save() -> bool:
 		s["players"][pid]["grit"] = int(s["players"][pid]["grit"])
 	for st in s["stations"]:
 		s["stations"][st]["left"] = int(s["stations"][st]["left"])
+	if not s.has("placed"):
+		s["placed"] = {}
 	for it in s["inv"]:
 		if it != null:
 			it["n"] = int(it["n"])
@@ -317,8 +324,12 @@ func unemployed(id: String) -> bool:
 
 ## Starts a crafting job. The station works on its own while you do other
 ## things; collect the result when it's done.
-func start_job(station: String, recipe: Dictionary, pid: String) -> bool:
-	var st: Dictionary = s["stations"][station]
+func station_type(key: String) -> String:
+	return s["stations"][key].get("type", key) if s["stations"].has(key) else key
+
+func start_job(key: String, recipe: Dictionary, pid: String) -> bool:
+	var st: Dictionary = s["stations"][key]
+	var station := station_type(key)
 	if st["job"] != "":
 		return false
 	var saved := false
@@ -353,12 +364,47 @@ func tick_stations() -> void:
 
 func finish_job(name: String) -> void:
 	var st: Dictionary = s["stations"][name]
+	var type := station_type(name)
 	st["done"].append(st["job"])
-	if name == "stove" and has_perk("batch_cooking") and rng.randf() < 0.25:
+	if type in ["stove", "oven"] and has_perk("batch_cooking") and rng.randf() < 0.25:
 		st["done"].append(st["job"])
-	toast.call("The %s finished: %s." % [Data.STATIONS[name]["name"].to_lower(), Data.ITEMS[st["job"]]["name"]], "")
+	toast.call("The %s finished: %s." % [Data.STATIONS[type]["name"].to_lower(), Data.ITEMS[st["job"]]["name"]], "")
 	st["job"] = ""
 	st["left"] = 0
+
+# ============================================================ homes and placed things
+
+## The home with the counter and shelves: the host's starting property.
+func shop_home() -> String:
+	return s["start_trade"]
+
+## What's placed on tile t in a home ("out" = outdoors), or "".
+func placed_at(home: String, t: Vector2i) -> String:
+	return s["placed"].get(home, {}).get(key(t), "")
+
+func place(home: String, t: Vector2i, id: String) -> void:
+	if not s["placed"].has(home):
+		s["placed"][home] = {}
+	s["placed"][home][key(t)] = id
+	if Data.ITEMS[id]["kind"] == "station":
+		s["stations"][home + "|" + key(t)] = {"type": id, "job": "", "left": 0, "by": "", "done": []}
+
+func unplace(home: String, t: Vector2i) -> void:
+	s["placed"][home].erase(key(t))
+	s["stations"].erase(home + "|" + key(t))
+
+# ============================================================ seasons and festivals
+
+func in_season(crop: String) -> bool:
+	return int(s["season"]) in Data.CROPS[crop]["seasons"]
+
+## Today's festival, or an empty Dictionary.
+func festival_today() -> Dictionary:
+	return Data.FESTIVALS[int(s["season"])] if int(s["day"]) == Data.FESTIVAL_DAY else {}
+
+func is_birthday(id: String) -> bool:
+	var b: Array = Data.NPCS[id]["birthday"]
+	return int(b[0]) == int(s["season"]) and int(b[1]) == int(s["day"])
 
 # ============================================================ animals
 
@@ -394,6 +440,7 @@ func start_day() -> void:
 	s["sleeping"] = []
 	s["talked"] = {}
 	s["bought_from"] = {}
+	s["gifted"] = {}
 	s["day_log"] = {"earned": 0, "sold": 0}
 	s["rain"] = rng.randf() < 0.2
 	if s["rain"]:
@@ -410,6 +457,10 @@ func start_day() -> void:
 		for id in ev["items"]:
 			s["market"][id] = clampf(float(s["market"][id]) + ev["items"][id], 0.5, 1.7)
 		toast.call(ev["text"])
+	var fest := festival_today()
+	if not fest.is_empty():
+		for id in fest["items"]:
+			s["market"][id] = clampf(float(s["market"][id]) + fest["items"][id], 0.5, 1.8)
 
 ## Overnight: crops grow, animals eat and produce, villagers' trades recover.
 ## Returns lines for the end-of-day summary.
@@ -417,7 +468,7 @@ func end_day() -> Array:
 	var lines := []
 	for k in s["tilled"]:
 		var c: Dictionary = s["tilled"][k]
-		if c["w"] and c["crop"] != "":
+		if c["w"] and c["crop"] != "" and in_season(c["crop"]):
 			c["age"] = int(c["age"]) + 1
 		c["w"] = false
 	var made := 0
@@ -454,6 +505,15 @@ func end_day() -> Array:
 			s["season"] = 0
 			s["year"] = int(s["year"]) + 1
 		lines.append("A new season begins: %s." % Data.SEASONS[s["season"]])
+		var withered := 0
+		for k in s["tilled"]:
+			var c: Dictionary = s["tilled"][k]
+			if c["crop"] != "" and not in_season(c["crop"]):
+				c["crop"] = ""
+				c["age"] = 0
+				withered += 1
+		if withered > 0:
+			lines.append("%d crops withered: they don't grow in %s." % [withered, Data.SEASONS[s["season"]]])
 	return lines
 
 # ============================================================ text helpers

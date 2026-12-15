@@ -15,13 +15,19 @@ class Person extends Node2D:
 	var walk := 0.0
 	var title := ""
 	var bubble := false   # "!" over villagers you haven't talked to today
+	var swing := 0.0      # seconds left on a sword swing (drawn as an arc)
 
 	func _process(delta: float) -> void:
 		walk += delta * (11.0 if moving else 0.0)
+		swing = maxf(0.0, swing - delta)
 		queue_redraw()
 
 	func _draw() -> void:
 		Art.person(self, look, facing, walk, moving)
+		if swing > 0:
+			var mid := Vector2(facing).angle()
+			var k := 1.0 - swing / 0.25
+			draw_arc(Vector2(0, -16), 30, mid - 1.0 + k * 0.6, mid + 1.0 - (1.0 - k) * 0.6, 10, Color(1, 1, 1, 0.85 * swing / 0.25), 4)
 		if title != "":
 			Art.name_tag(self, title, -58)
 		if bubble:

@@ -176,6 +176,11 @@ static func icon(ci: CanvasItem, id: String, c: Vector2) -> void:
 	var col: Color = it["color"]
 	match it["kind"]:
 		"tool":
+			if id == "sword":
+				ci.draw_line(c + Vector2(-10, 12), c + Vector2(12, -12), Color(0.82, 0.84, 0.9), 4)
+				ci.draw_line(c + Vector2(-10, 4), c + Vector2(-2, 12), Color(0.55, 0.4, 0.2), 4)
+				ci.draw_line(c + Vector2(-13, 15), c + Vector2(-8, 10), Color(0.4, 0.28, 0.15), 4)
+				return
 			ci.draw_line(c + Vector2(-10, 12), c + Vector2(8, -8), Color(0.5, 0.35, 0.2), 4)
 			match id:
 				"hoe": ci.draw_rect(Rect2(c + Vector2(2, -14), Vector2(12, 6)), Color(0.62, 0.62, 0.66))
@@ -270,3 +275,66 @@ static func building(ci: CanvasItem, px: Rect2, wall: Color, roof: Color, door: 
 	ci.draw_rect(Rect2(sp - Vector2(2, 2), Vector2(w + 4, 24)), OUTLINE)
 	ci.draw_rect(Rect2(sp, Vector2(w, 20)), Color(0.78, 0.62, 0.4))
 	ci.draw_string(f, sp + Vector2(8, 15), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.2, 0.12, 0.08))
+
+# ------------------------------------------------------------------ furniture and placed stations
+
+## Draws a placeable item on the tile whose top-left corner is p.
+static func furniture(ci: CanvasItem, id: String, p: Vector2) -> void:
+	var t := tex("furniture_" + id)
+	if t:
+		ci.draw_texture(t, p + Vector2(16 - t.get_width() / 2.0, 32 - t.get_height()))
+		return
+	var c: Color = Data.ITEMS[id]["color"]
+	var wood := Color(0.5, 0.33, 0.18)
+	match id:
+		"chair":
+			ci.draw_rect(Rect2(p.x + 9, p.y + 2, 14, 16), OUTLINE)
+			ci.draw_rect(Rect2(p.x + 10, p.y + 3, 12, 14), c)
+			ci.draw_rect(Rect2(p.x + 7, p.y + 16, 18, 6), c.darkened(0.2))
+			ci.draw_rect(Rect2(p.x + 8, p.y + 22, 3, 8), OUTLINE)
+			ci.draw_rect(Rect2(p.x + 21, p.y + 22, 3, 8), OUTLINE)
+		"table":
+			ci.draw_rect(Rect2(p.x + 1, p.y + 8, 30, 12), OUTLINE)
+			ci.draw_rect(Rect2(p.x + 2, p.y + 9, 28, 9), c)
+			ci.draw_rect(Rect2(p.x + 4, p.y + 20, 4, 10), OUTLINE)
+			ci.draw_rect(Rect2(p.x + 24, p.y + 20, 4, 10), OUTLINE)
+		"plant", "flowerbox":
+			ci.draw_rect(Rect2(p.x + 8, p.y + 18, 16, 12), Color(0.65, 0.35, 0.2))
+			for i in 5:
+				ci.draw_circle(p + Vector2(10 + i * 3, 12 - (i % 2) * 5), 6, Color(0.25, 0.55, 0.25))
+			if id == "flowerbox":
+				for i in 3:
+					ci.draw_circle(p + Vector2(10 + i * 6, 9), 3, c)
+		"bookshelf":
+			ci.draw_rect(Rect2(p.x + 2, p.y - 14, 28, 44), OUTLINE)
+			ci.draw_rect(Rect2(p.x + 4, p.y - 12, 24, 40), c)
+			for i in 3:
+				for b in 5:
+					ci.draw_rect(Rect2(p.x + 5 + b * 4.6, p.y - 10 + i * 13, 3.5, 10), Color.from_hsv(float(b * 3 + i) / 15.0, 0.5, 0.7))
+		"rug":
+			ci.draw_rect(Rect2(p.x + 1, p.y + 4, 30, 24), c)
+			ci.draw_rect(Rect2(p.x + 4, p.y + 7, 24, 18), c.lightened(0.3), false, 2.0)
+		"painting":
+			ci.draw_rect(Rect2(p.x + 4, p.y + 2, 24, 18), Color(0.7, 0.55, 0.25))
+			ci.draw_rect(Rect2(p.x + 6, p.y + 4, 20, 14), c)
+			ci.draw_rect(Rect2(p.x + 6, p.y + 12, 20, 6), Color(0.35, 0.6, 0.3))
+		"lamp":
+			ci.draw_rect(Rect2(p.x + 15, p.y + 6, 2, 24), OUTLINE)
+			ci.draw_colored_polygon(PackedVector2Array([p + Vector2(8, 10), p + Vector2(24, 10), p + Vector2(20, -2), p + Vector2(12, -2)]), c)
+			ci.draw_circle(p + Vector2(16, 6), 12, Color(1, 0.9, 0.5, 0.15))
+		_:
+			# station kits: a sturdy block with a hint of what it is
+			ci.draw_rect(Rect2(p.x + 1, p.y - 4, 30, 34), OUTLINE)
+			ci.draw_rect(Rect2(p.x + 2, p.y - 3, 28, 32), c)
+			ci.draw_rect(Rect2(p.x + 2, p.y + 22, 28, 7), c.darkened(0.3))
+			match id:
+				"mill": ci.draw_circle(p + Vector2(16, 9), 9, Color(0.75, 0.72, 0.68))
+				"loom":
+					for i in 5:
+						ci.draw_line(p + Vector2(6 + i * 5, 0), p + Vector2(6 + i * 5, 20), Color(0.95, 0.92, 0.85), 1)
+				"churn": ci.draw_rect(Rect2(p.x + 10, p.y - 10, 12, 30), Color(0.8, 0.65, 0.42))
+				"cellar": ci.draw_rect(Rect2(p.x + 6, p.y + 2, 20, 18), Color(0.2, 0.15, 0.12))
+				"oven", "smelter": ci.draw_rect(Rect2(p.x + 8, p.y + 6, 16, 12), Color(1, 0.6, 0.2))
+			var label: String = Data.ITEMS[id]["name"]
+			var w := ThemeDB.fallback_font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+			ci.draw_string(ThemeDB.fallback_font, p + Vector2(16 - w / 2, -8), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color.WHITE)

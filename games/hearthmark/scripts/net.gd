@@ -86,7 +86,7 @@ func _process(delta: float) -> void:
 		return
 	pos_timer = 0.0
 	# everyone: my position, about 15 times a second
-	pos.rpc(game.me, game.player.position, game.player.facing, game.player.moving)
+	pos.rpc(game.me, game.player.position, game.player.facing, game.player.moving, game.current_home)
 	if multiplayer.is_server() and peer_to_name.size() > 0:
 		crowd.rpc(game.crowd_snapshot())
 		if dirty and send_timer > 0.1 or send_timer > STATE_INTERVAL:
@@ -169,8 +169,8 @@ func morning(lines: Array, state: Dictionary) -> void:
 # ============================================================ everyone
 
 @rpc("any_peer", "call_remote", "unreliable_ordered")
-func pos(pname: String, p: Vector2, facing: Vector2i, moving: bool) -> void:
-	game.move_remote(pname, p, facing, moving)
+func pos(pname: String, p: Vector2, facing: Vector2i, moving: bool, home: String) -> void:
+	game.move_remote(pname, p, facing, moving, home)
 
 @rpc("authority", "call_remote", "unreliable_ordered")
 func crowd(list: Array) -> void:

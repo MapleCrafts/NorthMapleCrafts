@@ -13,6 +13,7 @@ extends RefCounted
 
 const Data = preload("res://scripts/data.gd")
 const GameState = preload("res://scripts/game_state.gd")
+const WorldScript = preload("res://scripts/world.gd")
 
 var gs     # GameState
 var world  # world.gd
@@ -29,7 +30,14 @@ func perform(pid: String, action: String, a: Dictionary) -> bool:
 	if not gs.s["players"].has(pid):
 		return false
 	match action:
-		"use": use_item(pid, int(a["slot"]), a["tile"], a["dir"])
+		"use": use_item(pid, int(a["slot"]), a["tile"], a["dir"], a.get("home", "out"))
+		"pickup": pick_up(pid, a["home"], a["tile"])
+		"gift": give_gift(pid, a["npc"], int(a["slot"]))
+		"seen_event": gs.s["seen_events"].append(a["event"])
+		"loot": loot(pid, a["item"], int(a["n"]), int(a.get("xp", 0)), int(a.get("grit", 0)))
+		"find_sword": find_sword(pid)
+		"delve_floor": gs.s["delve_best"] = maxi(int(gs.s["delve_best"]), int(a["floor"]))
+		"delve_loss": delve_loss(pid)
 		"harvest": harvest(pid, a["tile"])
 		"feed": fill_trough(pid)
 		"tend": tend_animal(pid, int(a["index"]))
@@ -55,7 +63,7 @@ func perform(pid: String, action: String, a: Dictionary) -> bool:
 # ============================================================ tools and items
 
 ## Uses the item in hotbar `slot` on map tile `t`, facing `dir`.
-func use_item(pid: String, slot: int, t: Vector2i, dir: Vector2i) -> void:
+func use_item(pid: String, slot: int, t: Vector2i, dir: Vector2i, home: String = "out") -> void:
 	var it = gs.s["inv"][slot]
 	if it == null:
 		return
@@ -63,6 +71,8 @@ func use_item(pid: String, slot: int, t: Vector2i, dir: Vector2i) -> void:
 	var kind: String = Data.ITEMS[id]["kind"]
 	if kind == "food":
 		gs.eat(id, pid)
+	elif kind == "furniture" or kind == "station":
+		place_item(pid, id, home, t)
 	elif id == "hoe":
 		till(pid, t, dir)
 	elif id == "can":
@@ -127,6 +137,12 @@ func plant(pid: String, seed: String, t: Vector2i) -> void:
 		return
 	if gs.s["tilled"][k]["crop"] != "":
 		return
+	if not gs.in_season(Data.ITEMS[seed]["crop"]):
+		var names := []
+		for i in Data.CROPS[Data.ITEMS[seed]["crop"]]["seasons"]:
+			names.append(Data.SEASONS[i])
+		toast("%s only grow in %s." % [Data.ITEMS[seed]["name"], " and ".join(names)], pid)
+		return
 	gs.s["tilled"][k]["crop"] = Data.ITEMS[seed]["crop"]
 	gs.s["tilled"][k]["age"] = 0
 	gs.remove_item(seed, 1)
@@ -171,6 +187,28 @@ func mine(pid: String, t: Vector2i) -> void:
 	gs.burn(pid, gs.grit_cost(4, "smith", pid))
 	gs.gain_xp("smith", 6)
 	toast("You broke the rock: %d %s." % [n, Data.ITEMS[id]["name"]], pid)
+
+# ============================================================ the Old Town delves
+
+## Loot found below (the delve itself runs on the finder's machine).
+func loot(pid: String, id: String, n: int, xp: int, grit: int) -> void:
+	gs.add_item(id, n)
+	if grit > 0:
+		gs.burn(pid, gs.grit_cost(grit, "smith", pid))
+	if xp > 0 and id in ["iron_ore", "coal"]:
+		gs.gain_xp("smith", xp)
+
+## Your great-aunt left a sword under the well's boards.
+func find_sword(pid: String) -> void:
+	if int(gs.s["tools"]["sword"]) > 0:
+		return
+	gs.s["tools"]["sword"] = 1
+	gs.add_item("sword", 1)
+
+func delve_loss(pid: String) -> void:
+	var lost := mini(int(int(gs.s["coins"]) * 0.1), 200)
+	gs.s["coins"] = int(gs.s["coins"]) - lost
+	toast("Someone hauled you out of the well. %d coins are missing." % lost, pid)
 
 # ============================================================ animals
 
@@ -240,10 +278,11 @@ func animal_price(npc: String, kind: String) -> int:
 # ============================================================ crafting stations
 
 func craft(pid: String, station: String, recipe_id: String) -> void:
-	if not need_property(Data.STATIONS[station]["trade"], pid):
-		return
+	var type: String = gs.station_type(station)
+	if not "|" in station and not need_property(Data.STATIONS[type]["trade"], pid):
+		return   # built-in workplaces need their property; placed ones are already on yours
 	for r in Data.RECIPES:
-		if r["id"] == recipe_id and r["station"] == station:
+		if r["id"] == recipe_id and r["station"] == type:
 			for m in r["needs"]:
 				if gs.count(m) < int(r["needs"][m]):
 					return
@@ -266,6 +305,51 @@ func collect(pid: String, station: String) -> void:
 static func minutes_text(m: int) -> String:
 	return "%dh %02dm" % [m / 60, m % 60] if m >= 60 else "%d min" % m
 
+# ============================================================ placing furniture and stations
+
+## Can something be placed on tile t of this home? Returns "" if yes, or why not.
+func place_blocker(home: String, t: Vector2i) -> String:
+	if gs.placed_at(home, t) != "":
+		return "Something is already there."
+	if home == "out":
+		var mine := false
+		for trade in Data.PROPERTIES:
+			if gs.owns(trade) and Data.PROPERTIES[trade]["land"].has_point(t):
+				mine = true
+		if not mine:
+			return "You can only place things on land you own (the yard by each of your properties)."
+		if world.is_solid(t) or world.interact.has(t) or gs.s["tilled"].has(GameState.key(t)) or world.get_g(t) == WorldScript.G.WATER:
+			return "There's no room there."
+		return ""
+	if not gs.owns(home):
+		return "This isn't your home."
+	if not world.INTERIOR.grow(-1).has_point(t) or t.y >= world.store_door_in.y - 1:
+		return "There's no room there."
+	var in_shop: bool = home == gs.shop_home()
+	if world.blocks_at(t, in_shop) or not world.interact_at(t, in_shop).is_empty():
+		return "There's no room there."
+	return ""
+
+func place_item(pid: String, id: String, home: String, t: Vector2i) -> void:
+	var why := place_blocker(home, t)
+	if why != "":
+		toast(why, pid)
+		return
+	gs.remove_item(id, 1)
+	gs.place(home, t, id)
+	toast("You placed the %s. Face it and press A / E to use it or pick it up." % Data.ITEMS[id]["name"].to_lower(), pid)
+
+func pick_up(pid: String, home: String, t: Vector2i) -> void:
+	var id: String = gs.placed_at(home, t)
+	if id == "":
+		return
+	var sk := home + "|" + GameState.key(t)
+	if gs.s["stations"].has(sk) and (gs.s["stations"][sk]["job"] != "" or gs.s["stations"][sk]["done"].size() > 0):
+		toast("Empty the %s before you move it." % Data.ITEMS[id]["name"].to_lower(), pid)
+		return
+	if gs.add_item(id, 1):
+		gs.unplace(home, t)
+
 # ============================================================ villagers
 
 ## The first chat with a villager each day raises your friendship.
@@ -273,7 +357,31 @@ func talk(pid: String, npc: String) -> void:
 	if gs.s["talked"].has(npc):
 		return
 	gs.s["talked"][npc] = true
-	gs.s["friend"][npc] = mini(250, int(gs.s["friend"][npc]) + 15)
+	var pts := 30 if not gs.festival_today().is_empty() else 15   # festivals count double
+	gs.s["friend"][npc] = mini(250, int(gs.s["friend"][npc]) + pts)
+
+## How a villager feels about an item: "loved", "liked" or "neutral".
+static func taste(npc: String, item: String) -> String:
+	if item in Data.NPCS[npc]["loves"]:
+		return "loved"
+	if item in Data.NPCS[npc]["likes"]:
+		return "liked"
+	return "neutral"
+
+## One gift a day per villager. Birthdays count three times.
+func give_gift(pid: String, npc: String, slot: int) -> void:
+	var it = gs.s["inv"][slot]
+	if it == null or gs.s["gifted"].has(npc) or Data.ITEMS[it["id"]]["kind"] in ["tool"]:
+		return
+	var item: String = it["id"]
+	var t := taste(npc, item)
+	var pts: int = Data.GIFT_POINTS[t] * (3 if gs.is_birthday(npc) else 1)
+	gs.remove_item(item, 1)
+	gs.s["gifted"][npc] = true
+	gs.s["friend"][npc] = mini(250, int(gs.s["friend"][npc]) + pts)
+	var first: String = Data.NPCS[npc]["name"].split(" ")[0]
+	var reaction := {"loved": "%s's face lights up. \"How did you know? I love this!\"", "liked": "%s smiles. \"That's thoughtful. Thank you.\"", "neutral": "%s nods politely. \"Oh. Thanks.\""}
+	toast(reaction[t] % first + (" It's their birthday!" if gs.is_birthday(npc) else ""), pid)
 
 func buy(pid: String, npc: String, item: String, n: int) -> void:
 	var price := -1

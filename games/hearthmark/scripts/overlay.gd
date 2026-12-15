@@ -23,6 +23,18 @@ func _draw() -> void:
 	if game.tent_village():
 		for t in Data.TENT_VILLAGE:
 			draw_tent(Vector2(t) * T)
+	# furniture and stations you've placed: outdoors always, indoors for the home you're in
+	for home in s["placed"]:
+		if home != "out" and home != game.current_home:
+			continue
+		for k in s["placed"][home]:
+			var id: String = s["placed"][home][k]
+			var p := Vector2(game.gs.unkey(k)) * T
+			Art.furniture(self, id, p)
+			var sk: String = home + "|" + k
+			if s["stations"].has(sk) and s["stations"][sk]["done"].size() > 0:
+				draw_circle(p + Vector2(16, -6), 7, Art.OUTLINE)
+				draw_circle(p + Vector2(16, -6), 6, Color(0.6, 1, 0.6))
 	for k in s["rocks"]:
 		Art.rock(self, Vector2(game.gs.unkey(k)) * T, s["rocks"][k])
 	var shelves: Array = s["shelves"]

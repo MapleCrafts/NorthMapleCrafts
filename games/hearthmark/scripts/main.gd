@@ -11,7 +11,7 @@ extends Node2D
 ##   world.gd       the town map        art.gd     placeholder drawing
 ##   actors.gd      people and animals  overlay.gd crops, rocks, shelf goods
 ##   hud.gd         on-screen display   menu.gd    the dialog box widget
-##   net.gd         online co-op
+##   net.gd         online co-op    delve.gd   the Old Town under the well
 ## ---------------------------------------------------------------------------
 
 const Data = preload("res://scripts/data.gd")
@@ -24,10 +24,12 @@ const MenuScript = preload("res://scripts/menu.gd")
 const Screens = preload("res://scripts/screens.gd")
 const Actions = preload("res://scripts/actions.gd")
 const NetScript = preload("res://scripts/net.gd")
+const DelveScript = preload("res://scripts/delve.gd")
 
 const T := 32
 const WALK_SPEED := 150.0
 const PROFILE_PATH := "user://profile.cfg"
+const WELL_EXIT := Vector2i(59, 22)   # where you climb back out of the delve
 
 ## What each trade's shopkeeper wears (placeholder until real sprites exist).
 const PLAYER_LOOKS := {
@@ -47,6 +49,7 @@ var overlay
 var hud
 var menu
 var net
+var delve            # the Old Town floors (runs on this machine only)
 var player: Actors.Person
 var cam: Camera2D
 var shade: CanvasModulate
@@ -63,7 +66,8 @@ var remotes := {}       # partner name -> Person
 
 # --- this machine
 var me := ""                 # my player name (the key into gs.s["players"])
-var exit_door := Vector2i.ZERO   # the property door I came into the shop through
+var exit_door := Vector2i.ZERO   # the property door I came in through
+var current_home := ""           # the home I'm inside (a trade name), or "" outdoors
 var profile_name := "Shopkeeper"
 var last_address := ""
 var pending_join := {}       # name and trade to send once connected
@@ -87,6 +91,10 @@ func _ready() -> void:
 	overlay = OverlayScript.new()
 	overlay.game = self
 	add_child(overlay)
+	delve = DelveScript.new()
+	delve.game = self
+	delve.visible = false
+	add_child(delve)
 	player = Actors.Person.new()
 	player.z_index = 2
 	add_child(player)
@@ -203,7 +211,7 @@ func start_session() -> void:
 	in_title = false
 	npc_layout = "?"
 	refresh_people()
-	exit_door = Data.PROPERTIES[gs.trade_of(me)]["door"]
+	go_home(gs.trade_of(me))
 	next_customer = maxf(Data.SHOP_OPEN, float(gs.s["minutes"])) + randf_range(0, 20)
 	teleport(bed_spot())
 
@@ -363,6 +371,7 @@ func run_night(passed_out: bool) -> void:
 	wake_up(lines)
 
 func wake_up(lines: Array) -> void:
+	go_home(gs.trade_of(me))
 	teleport(bed_spot())
 	refresh_people()
 	screens.day_end(lines)
@@ -376,7 +385,7 @@ func bed_spot() -> Vector2i:
 
 ## Puts villagers and animals where the current state says they should be.
 func refresh_people() -> void:
-	var layout := ",".join(gs.s["owned"]) + str(tent_village())
+	var layout := ",".join(gs.s["owned"]) + str(tent_village()) + str(gs.festival_today().is_empty())
 	if layout != npc_layout:
 		npc_layout = layout
 		spawn_npcs()
@@ -408,6 +417,8 @@ func spawn_npcs() -> void:
 	npcs.clear()
 	npc_tiles.clear()
 	var tent_i := 0
+	var fest_i := 0
+	var festival: bool = not gs.festival_today().is_empty()
 	for id in Data.NPCS:
 		var d: Dictionary = Data.NPCS[id]
 		var tile: Vector2i = d["tile"]
@@ -421,13 +432,16 @@ func spawn_npcs() -> void:
 				p.look["body"] = d["body"].darkened(0.4)
 				tile = Data.TENT_VILLAGE[tent_i]
 				tent_i += 1
+		if festival and gs.villager_status(id) != "homeless" and fest_i < Data.FESTIVAL_SPOTS.size():
+			tile = Data.FESTIVAL_SPOTS[fest_i]   # everyone's at the festival in the square
+			fest_i += 1
 		p.position = Vector2(tile) * T + Vector2(16, 26)
 		p.z_index = 1
 		add_child(p)
 		npcs[id] = p
 		npc_tiles[tile] = id
 
-func move_remote(pname: String, p: Vector2, facing: Vector2i, moving: bool) -> void:
+func move_remote(pname: String, p: Vector2, facing: Vector2i, moving: bool, home: String = "") -> void:
 	if pname == me or in_title:
 		return
 	if not remotes.has(pname):
@@ -441,6 +455,7 @@ func move_remote(pname: String, p: Vector2, facing: Vector2i, moving: bool) -> v
 	node.position = p
 	node.facing = facing
 	node.moving = moving
+	node.visible = home == current_home   # partners in another home aren't drawn in this one
 
 # ============================================================ the store's customers (host)
 
@@ -448,7 +463,7 @@ func tick_shop() -> void:
 	var m: int = gs.s["minutes"]
 	if m < Data.SHOP_OPEN or m > Data.SHOP_CLOSE or m < next_customer:
 		return
-	next_customer = m + randf_range(20, 45) * (1.0 if someone_in_store() else 1.6)
+	next_customer = m + randf_range(20, 45) * (1.0 if someone_in_store() else 1.6) * (0.5 if not gs.festival_today().is_empty() else 1.0)
 	var stocked := []
 	for i in gs.s["shelves"].size():
 		if gs.s["shelves"][i]["id"] != "":
@@ -534,12 +549,15 @@ func _process(delta: float) -> void:
 	toasts = toasts.filter(func(m): return m["t"] > 0)
 	if in_title or gs.s.is_empty():
 		return
-	area_name = world.zone_name(player_tile())
+	area_name = delve.area_name() if in_delve() else world.zone_name(player_tile())
 	update_light()
 	if menu.is_open():
 		player.moving = false
 	else:
 		move_player(delta)
+	var see_shop: bool = current_home == "" or in_shop()
+	for c in customers + crowd_nodes:
+		c.visible = see_shop
 	for id in npcs:
 		npcs[id].bubble = not gs.s["talked"].has(id)
 	if is_client():
@@ -582,27 +600,45 @@ func move_player(delta: float) -> void:
 		player.position = p
 	# walking out of the shop puts you back at the door you came in by
 	if player_tile() == world.store_door_in:
+		current_home = ""
+		world.show_shop = true
+		world.queue_redraw()
 		teleport(exit_door + Vector2i(0, 1))
 		player.facing = Vector2i(0, 1)
 
 func update_light() -> void:
 	var m: float = gs.s["minutes"]
 	var c := Color.WHITE
-	if indoors():
+	if in_delve():
+		c = Color(0.62, 0.6, 0.75)
+	elif indoors():
 		c = Color(1, 0.95, 0.88)
 	elif m >= 1080:
 		var k := clampf((m - 1080) / 180.0, 0.0, 1.0)
 		c = Color.WHITE.lerp(Color(0.95, 0.75, 0.6), clampf(k * 2, 0, 1)).lerp(Color(0.42, 0.45, 0.7), clampf(k * 1.5 - 0.5, 0, 1))
 	elif m < 420:
 		c = Color(0.8, 0.8, 0.95)
-	if gs.s["rain"] and not indoors():
+	if gs.s["rain"] and not indoors() and not in_delve():
 		c = c * Color(0.85, 0.88, 0.95)
 	shade.color = c
 
 # ============================================================ position helpers
 
+## True when I'm inside the home that has the shop counter and shelves.
+func in_shop() -> bool:
+	return current_home != "" and current_home == gs.shop_home()
+
+## Where placed things live for my current spot: a home, or "out".
+func place_home() -> String:
+	if current_home == "delve":
+		return "delve"
+	return current_home if current_home != "" else "out"
+
 func indoors() -> bool:
 	return world.INTERIOR.has_point(player_tile())
+
+func in_delve() -> bool:
+	return current_home == "delve"
 
 func player_tile() -> Vector2i:
 	return Vector2i(floor(player.position.x / T), floor((player.position.y - 4) / T))
@@ -616,7 +652,13 @@ func teleport(t: Vector2i) -> void:
 	update_camera_limits()
 
 func update_camera_limits() -> void:
-	if indoors():
+	if in_delve():
+		var dr: Rect2i = DelveScript.RECT
+		cam.limit_left = dr.position.x * T - 200
+		cam.limit_right = dr.end.x * T + 200
+		cam.limit_top = dr.position.y * T - 120
+		cam.limit_bottom = dr.end.y * T + 120
+	elif indoors():
 		var r: Rect2i = world.INTERIOR
 		var c := (Vector2(r.position) + Vector2(r.size) / 2.0) * T
 		cam.limit_left = int(c.x - 400)
@@ -633,7 +675,16 @@ func blocked(pos: Vector2) -> bool:
 	for off in [Vector2(-9, -6), Vector2(9, -6), Vector2(-9, 3), Vector2(9, 3)]:
 		var p: Vector2 = pos + off
 		var t := Vector2i(floor(p.x / T), floor(p.y / T))
-		if world.is_solid(t) or npc_tiles.has(t) or gs.s["rocks"].has(GameState.key(t)):
+		if in_delve():
+			if delve.blocks(t):
+				return true
+			continue
+		if gs.placed_at(place_home(), t) != "":
+			return true
+		if indoors():
+			if world.blocks_at(t, in_shop()):
+				return true
+		elif world.is_solid(t) or npc_tiles.has(t) or gs.s["rocks"].has(GameState.key(t)):
 			return true
 	return false
 
@@ -652,18 +703,30 @@ func slide_toward(cur: float, goal: float, amt: float, p: Vector2, is_x: bool) -
 ## crop or an object. Empty when there's nothing to act on.
 func focus() -> Dictionary:
 	var t := target_tile()
+	if in_delve():
+		if t == delve.ladder_down or player_tile() == delve.ladder_down:
+			return {"kind": "delve", "what": "down"}
+		if t == delve.ladder_up or player_tile() == delve.ladder_up:
+			return {"kind": "delve", "what": "up"}
+		if t == delve.shopfront:
+			return {"kind": "delve", "what": "shopfront"}
+		return {}
 	if npc_tiles.has(t):
 		return {"kind": "npc", "id": npc_tiles[t]}
 	var ai := animal_in_front()
 	if ai >= 0:
 		return {"kind": "animal", "index": ai}
 	var k := GameState.key(t)
+	var placed: String = gs.placed_at(place_home(), t)
+	if placed != "":
+		return {"kind": "placed", "id": placed, "home": place_home(), "tile": t, "station": place_home() + "|" + k}
 	if gs.s["tilled"].has(k):
 		var c: Dictionary = gs.s["tilled"][k]
 		if c["crop"] != "" and int(c["age"]) >= gs.crop_days(c["crop"]):
 			return {"kind": "harvest", "tile": t}
-	if world.interact.has(t):
-		return {"kind": "thing", "data": world.interact[t], "tile": t}
+	var d: Dictionary = world.interact_at(t, in_shop()) if indoors() else world.interact.get(t, {})
+	if not d.is_empty():
+		return {"kind": "thing", "data": d, "tile": t}
 	return {}
 
 func animal_in_front() -> int:
@@ -693,6 +756,15 @@ func prompt_text() -> String:
 			return "A / E: Harvest " + Data.ITEMS[Data.CROPS[gs.s["tilled"][GameState.key(f["tile"])]["crop"]]["yield"]]["name"]
 		"thing":
 			return "A / E: " + thing_prompt(f["data"])
+		"delve":
+			match f["what"]:
+				"down": return "A / E: " + ("Climb down to floor %d" % (delve.floor_n + 1) if delve.floor_n < DelveScript.MAX_FLOOR else "The way down is sealed")
+				"up": return "A / E: Climb back up to Hearthmark"
+				_: return "A / E: Look at the old shopfront"
+		"placed":
+			if Data.ITEMS[f["id"]]["kind"] == "station":
+				return "A / E: " + thing_prompt({"type": "station", "station": f["station"]})
+			return "A / E: Pick up the " + Data.ITEMS[f["id"]]["name"].to_lower()
 	return tool_prompt()
 
 func thing_prompt(d: Dictionary) -> String:
@@ -701,7 +773,7 @@ func thing_prompt(d: Dictionary) -> String:
 		"bed": return "Sleep"
 		"station":
 			var st: Dictionary = gs.s["stations"][d["station"]]
-			var sname: String = Data.STATIONS[d["station"]]["name"].to_lower()
+			var sname: String = Data.STATIONS[gs.station_type(d["station"])]["name"].to_lower()
 			if st["done"].size() > 0:
 				return "Collect from the " + sname
 			if st["job"] != "":
@@ -727,6 +799,14 @@ func tool_prompt() -> String:
 	var t := target_tile()
 	var k := GameState.key(t)
 	var id: String = it["id"]
+	if in_delve():
+		if id == "sword":
+			return "X / Space: Swing the sword"
+		if id == "pickaxe" and delve.rocks.has(t):
+			return "X / Space: Break the rock"
+		if Data.ITEMS[id]["kind"] == "food":
+			return "X / Space: Eat (heals you)"
+		return ""
 	if id == "pickaxe" and gs.s["rocks"].has(k):
 		return "X / Space: Mine the rock"
 	if id == "hoe" and world.is_tillable(t) and not gs.s["tilled"].has(k):
@@ -735,6 +815,8 @@ func tool_prompt() -> String:
 		return "X / Space: Water"
 	if Data.ITEMS[id]["kind"] == "seed" and gs.s["tilled"].has(k) and gs.s["tilled"][k]["crop"] == "":
 		return "X / Space: Plant " + Data.ITEMS[id]["name"].to_lower()
+	if Data.ITEMS[id]["kind"] in ["station", "furniture"] and actions.place_blocker(place_home(), t) == "":
+		return "X / Space: Place the " + Data.ITEMS[id]["name"].to_lower()
 	return ""
 
 # ============================================================ input
@@ -800,6 +882,12 @@ func act() -> void:
 		"animal": do("tend", {"index": f["index"]})
 		"harvest": do("harvest", {"tile": f["tile"]})
 		"thing": use_thing(f["data"])
+		"delve": delve_act(f["what"])
+		"placed":
+			if Data.ITEMS[f["id"]]["kind"] == "station":
+				use_thing({"type": "station", "station": f["station"]})
+			else:
+				do("pickup", {"home": f["home"], "tile": f["tile"]})
 		_: use_tool()
 
 func use_thing(d: Dictionary) -> void:
@@ -822,16 +910,83 @@ func enter_property(trade: String) -> void:
 	if not gs.owns(trade):
 		toast("%s is %s's. Get to know them, and maybe one day they'll sell." % [prop["name"], Data.NPCS[prop["owner"]]["name"].split(" ")[0]])
 		return
-	exit_door = prop["door"]
+	go_home(trade)
 	teleport(world.store_door_in + Vector2i(0, -1))
 	player.facing = Vector2i(0, -1)
+
+## Sets which home I'm in (the room is shared; its contents depend on the home).
+func go_home(trade: String) -> void:
+	if in_delve():
+		delve.leave()
+	current_home = trade
+	exit_door = Data.PROPERTIES[trade]["door"]
+	world.show_shop = trade == gs.shop_home()
+	world.queue_redraw()
 
 ## X / Space: use the selected hotbar item on the tile in front of you.
 func use_tool() -> void:
 	if tool_cooldown > 0 or gs.s["inv"][selected] == null:
 		return
 	tool_cooldown = 0.2
-	do("use", {"slot": selected, "tile": target_tile(), "dir": player.facing})
+	var id: String = gs.s["inv"][selected]["id"]
+	if id == "sword":
+		if in_delve():
+			tool_cooldown = 0.4
+			player.swing = 0.25
+			delve.attack(Data.SWORD_POWER[clampi(int(gs.s["tools"]["sword"]), 1, 2)])
+		else:
+			toast("Best keep the sword for the Old Town.")
+		return
+	if in_delve():
+		if id == "pickaxe":
+			if not delve.mine(target_tile()):
+				toast("Nothing to break there.")
+		elif Data.ITEMS[id]["kind"] == "food":
+			delve.hp = mini(DelveScript.MAX_HP, delve.hp + 25)
+			do("use", {"slot": selected, "tile": target_tile(), "dir": player.facing, "home": "delve"})
+		return
+	do("use", {"slot": selected, "tile": target_tile(), "dir": player.facing, "home": place_home()})
+
+# ============================================================ the Old Town delves
+
+## Climb down the old well to floor `n`.
+func enter_delve(n: int) -> void:
+	current_home = "delve"
+	world.show_shop = false
+	delve.hp = DelveScript.MAX_HP
+	delve.enter(n)
+	do("delve_floor", {"floor": n})
+	teleport(delve.ladder_up + Vector2i(1, 0))
+	player.facing = Vector2i(1, 0)
+
+func delve_act(what: String) -> void:
+	match what:
+		"down":
+			if delve.floor_n >= DelveScript.MAX_FLOOR:
+				screens.show("A sealed door", "Below the last ladder is a door of black iron with the same six sigils as the Pact Stone. The sixth sigil glows faintly when you come near.\n\nIt won't open. Not yet.", [["Close", screens.close]])
+				return
+			delve.enter(delve.floor_n + 1)
+			do("delve_floor", {"floor": delve.floor_n})
+			teleport(delve.ladder_up + Vector2i(1, 0))
+			if delve.floor_n % 5 == 0:
+				toast("Floor %d. You can climb straight back down here from the well." % delve.floor_n)
+		"up": leave_delve()
+		"shopfront": screens.shopfront(delve.floor_n)
+
+func leave_delve() -> void:
+	delve.leave()
+	current_home = ""
+	teleport(WELL_EXIT)
+	player.facing = Vector2i(0, 1)
+
+## Knocked down below: you wake up at home, a little poorer.
+func delve_defeat() -> void:
+	delve.leave()
+	go_home(gs.shop_home())
+	var b := bed_spot()
+	teleport(b)
+	do("delve_loss")
+	screens.show("Back home", "Everything went dark. You wake up in your own bed with a lump on your head and lighter pockets.", [["Ouch", screens.close]])
 
 # ============================================================ test hook
 
@@ -851,24 +1006,31 @@ func _debug_cmd(args: Array) -> void:
 	var p: PackedStringArray = str(args[0]).split(" ")
 	match p[0]:
 		"new": new_game(p[1]); screens.close()
-		"tp": teleport(Vector2i(int(p[1]), int(p[2])))
+		"tp":
+			if in_delve():
+				delve.leave()
+				current_home = ""
+			teleport(Vector2i(int(p[1]), int(p[2])))
 		"face": player.facing = Vector2i(int(p[1]), int(p[2]))
 		"time": gs.s["minutes"] = int(p[1])
 		"give": gs.add_item(p[1], int(p[2]))
 		"coins": gs.s["coins"] = int(p[1])
 		"friend": gs.s["friend"][p[1]] = int(p[2])
+		"day": gs.s["day"] = int(p[1]); refresh_people()
+		"season": gs.s["season"] = int(p[1])
 		"select": selected = int(p[1])
 		"act": act()
 		"use": use_tool(); tool_cooldown = 0.0
 		"close": screens.close()
 		"sleep": go_to_sleep()
 		"night": run_night(false)
-		"partner": player_joined(p[1], p[2])   # pretend a co-op partner joined
+		"partner": player_joined(p[1], p[2])
+		"delve": enter_delve(int(p[1]))   # pretend a co-op partner joined
 	var snap := {}
 	if not gs.s.is_empty():
 		snap = {"tile": [player_tile().x, player_tile().y], "coins": gs.s["coins"], "grit": gs.grit(me),
 			"minutes": gs.s["minutes"], "inv": gs.s["inv"], "shelves": gs.s["shelves"], "tilled": gs.s["tilled"].size(),
 			"rocks": gs.s["rocks"].size(), "stations": gs.s["stations"], "animals": gs.s["animals"], "trough": gs.s["trough"],
-			"xp": gs.s["xp"], "day": gs.s["day"], "prompt": prompt_text()}
+			"xp": gs.s["xp"], "day": gs.s["day"], "prompt": prompt_text(), "home": current_home, "hp": delve.hp, "floor": delve.floor_n if in_delve() else 0, "friend": gs.s["friend"], "owned": gs.s["owned"]}
 	snap["menu"] = menu.last_title if menu.is_open() else ""
 	JavaScriptBridge.eval("window.hmState = " + JSON.stringify(snap), true)

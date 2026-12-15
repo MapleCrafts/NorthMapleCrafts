@@ -25,6 +25,8 @@ func _initialize() -> void:
 	await process_frame
 	for trade in Data.TRADES:
 		await play(trade)
+	await homes_and_friends()
+	await delves()
 	print("%d failure(s)" % failures)
 	quit(1 if failures > 0 else 0)
 
@@ -145,6 +147,112 @@ func play(trade: String) -> void:
 	game.screens.close()
 	game.leave_session("")
 	await process_frame
+
+## Build 4 systems: homes, placed stations, tier-2 goods, gifts, seasons, festivals.
+func homes_and_friends() -> void:
+	print("--- homes, stations, friends, seasons")
+	game.new_game("cook")
+	game.screens.close()
+	var s: Dictionary = game.gs.s
+	s["coins"] = 5000
+	game.do("buy", {"npc": "otto", "item": "churn", "n": 1})
+	check(game.gs.count("churn") == 1, "bought a butter churn kit from Otto")
+	game.go_home("cook")
+	game.teleport(Vector2i(118, 12))
+	game.player.facing = Vector2i(0, -1)
+	game.selected = slot_of("churn")
+	game.use_tool(); game.tool_cooldown = 0
+	check(game.gs.placed_at("cook", Vector2i(118, 11)) == "churn", "placed the churn in the Lantern home")
+	var key := "cook|" + GameState.key(Vector2i(118, 11))
+	check(s["stations"].has(key), "the churn works as a station")
+	game.do("craft", {"station": key, "recipe": "butter"})
+	for i in 200:
+		game.gs.tick_stations()
+	game.do("collect", {"station": key})
+	check(game.gs.count("butter") == 1, "churned butter (a tier-2 good)")
+	game.teleport(Vector2i(4, 50))
+	game.player.facing = Vector2i(1, 0)
+	game.gs.add_item("chair", 1)
+	game.selected = slot_of("chair")
+	game.use_tool(); game.tool_cooldown = 0
+	check(game.gs.placed_at("out", Vector2i(5, 50)) == "", "can't place on the Ostby yard without owning it")
+	# gifts and birthdays
+	game.gs.add_item("pumpkin", 1)
+	var before: int = s["friend"]["maren"]
+	game.do("gift", {"npc": "maren", "slot": slot_of("pumpkin")})
+	check(int(s["friend"]["maren"]) == before + 80, "Maren loves pumpkins")
+	game.gs.add_item("bread", 1)
+	game.do("gift", {"npc": "maren", "slot": slot_of("bread")})
+	check(int(s["friend"]["maren"]) == before + 80, "only one gift a day")
+	# seasons
+	s["tilled"]["17,44"] = {"w": true, "crop": "cotton", "age": 1}
+	s["day"] = Data.SEASON_DAYS
+	s["season"] = 1
+	game.run_night(false)
+	check(int(s["season"]) == 2 and s["tilled"]["17,44"]["crop"] == "", "summer cotton withers when autumn starts")
+	s["day"] = Data.FESTIVAL_DAY - 1
+	game.run_night(false)
+	check(not game.gs.festival_today().is_empty() and game.npcs["hob"].position.distance_to(Vector2(50, 36) * 32) < 200, "the Harvest Supper gathers villagers in the square")
+	game.screens.close()
+	game.leave_session("")
+	await process_frame
+
+func delves() -> void:
+	print("--- the Old Town delves")
+	game.new_game("smith")
+	game.screens.close()
+	await process_frame
+	var s: Dictionary = game.gs.s
+	game.teleport(Vector2i(59, 22))
+	game.player.facing = Vector2i(0, -1)
+	check(game.focus().get("data", {}).get("type", "") == "old_well", "the old well is in the square")
+	game.act()
+	check(game.menu.is_open() and game.menu.last_title == "The old well", "the well opens a screen")
+	game.do("find_sword")
+	game.screens.close()
+	check(game.gs.count("sword") == 1 and int(s["tools"]["sword"]) == 1, "found great-aunt's sword")
+	game.enter_delve(1)
+	await process_frame
+	check(game.in_delve() and game.area_name.begins_with("The Old Town"), "climbed down to floor 1")
+	check(game.delve.reachable(game.delve.ladder_up).has(game.delve.ladder_down), "the way down can be reached")
+	check(int(s["delve_best"]) == 1, "deepest floor is saved")
+	# fight: put a monster right in front and swing until it drops
+	for m in game.delve.monsters:
+		m.queue_free()
+	game.delve.monsters.clear()
+	var t: Vector2i = game.player_tile() + Vector2i(1, 0)
+	game.delve.walls.erase(t)
+	game.delve.spawn_monster(t, "moth")
+	game.player.facing = Vector2i(1, 0)
+	game.selected = slot_of("sword")
+	var dust_before: int = game.gs.count("hollow_dust") + game.gs.count("old_coin")
+	for i in 6:
+		game.tool_cooldown = 0
+		game.delve.monsters.map(func(m): m.position = game.player.position + Vector2(26, 0))
+		game.use_tool()
+	check(game.delve.monsters.is_empty(), "the sword beats a rust-moth")
+	check(game.gs.count("hollow_dust") + game.gs.count("old_coin") > dust_before, "the moth dropped loot")
+	# mining
+	var rt: Vector2i = game.player_tile() + Vector2i(1, 0)
+	game.delve.rocks[rt] = "ore"
+	game.selected = slot_of("pickaxe")
+	var ore: int = game.gs.count("iron_ore")
+	game.tool_cooldown = 0
+	game.use_tool()
+	check(game.gs.count("iron_ore") > ore, "mined ore below")
+	# deeper
+	game.delve_act("down")
+	check(game.delve.floor_n == 2 and int(s["delve_best"]) == 2, "climbed down to floor 2")
+	# knocked out
+	var coins: int = s["coins"]
+	game.delve.hurt_player(999, Vector2.ZERO)
+	await process_frame
+	check(not game.in_delve() and game.in_shop(), "knocked out: wake up at home")
+	check(int(s["coins"]) <= coins, "lost a few coins")
+	game.screens.close()
+	game.enter_delve(1)
+	game.delve_act("up")
+	check(not game.in_delve() and game.player_tile() == Vector2i(59, 22), "climbed back out by the well")
 
 func slot_of(id: String) -> int:
 	var inv: Array = game.gs.s["inv"]

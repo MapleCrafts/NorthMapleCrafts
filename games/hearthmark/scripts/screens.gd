@@ -121,6 +121,9 @@ func help(back: Callable = close) -> void:
 		"THE STORE: put goods on your shelves and set a price. Customers come in from 9 AM to 6 PM, faster when someone is in the store. Prices move every day, and selling lots of one thing drives its price down.\n\n" +
 		"YOUR PROPERTY: each trade has a home on the map: the ranch, the farm, the smithy, the tailor's and the Lantern. Any property you own opens into your shop. Its workplace (forge, sewing bench, stove, tanning rack, fields, pasture) only works for you once you own it.\n\n" +
 		"MAKING THINGS: start a job at a workplace and it runs while you do other things. Come back to collect it. Your own trade works twice as fast.\n\n" +
+		"HOMES: each property you own has a home inside. Buy furniture and station kits (mill, loom, churn, oven, cheese cellar, smelter) from Otto the carpenter, select them and press X / Space to place them in a home or on your yard. New stations turn goods into better ones.\n\n" +
+		"FRIENDS: talk every day and give gifts (one a day each; birthdays count triple). Festivals on day 13 of each season bring everyone to the square.\n\n" +
+		"SEASONS: crops only grow in their seasons and wither when the season turns. Nothing grows in winter.\n\n" +
 		"GROWING: make friends with a villager (3 hearts) and save up, and you can buy out their business. They move out to a new home in town.\n\n" +
 		"BUYING INSTEAD: every villager sells what they make. Buying saves your time and grit.\n\n" +
 		"YOUR LANTERN: work burns grit. A low lantern makes you slower but never stops you. Eat food to refuel and sleep before 2 AM.",
@@ -151,8 +154,22 @@ func talk(id: String) -> void:
 		elif liv < 45:
 			line = "Slow week. Folk aren't buying from me like they used to."
 	var hearts := int(s["friend"][id]) / 25
-	var text := "%s\nFriendship: %d / 10\n\n\"%s\"" % [role, hearts, line]
+	# a heart scene the first time you reach 4 or 8 hearts
+	if Data.HEART_EVENTS.has(id):
+		for need in [4, 8]:
+			var tag := "%s:%d" % [id, need]
+			if hearts >= need and not s["seen_events"].has(tag):
+				act("seen_event", {"event": tag})
+				if game.is_client():
+					s["seen_events"].append(tag)   # so it doesn't show twice before the host replies
+				show("%s (%d hearts)" % [d["name"], need], Data.HEART_EVENTS[id][need], [["Continue", func(): talk(id)]])
+				return
+	var extra := ""
+	if gs.is_birthday(id):
+		extra = "\nIt's %s's birthday today." % d["name"].split(" ")[0]
+	var text := "%s\nFriendship: %d / 10%s\n\n\"%s\"" % [role, hearts, extra, line]
 	var opts := []
+	opts.append(["Give a gift" if not s["gifted"].has(id) else "Give a gift (already gave one today)", func(): gift(id), s["gifted"].has(id)])
 	if not jobless and d["sells"].size() > 0:
 		opts.append(["Buy", func(): buy(id)])
 	if not jobless and (typeof(d["buys"]) == TYPE_STRING or d["buys"].size() > 0):
@@ -165,6 +182,21 @@ func talk(id: String) -> void:
 		opts.append(["Ask about buying %s" % Data.PROPERTIES[d["trade"]]["name"], func(): buy_out(id)])
 	opts.append(["Goodbye", close])
 	show(d["name"], text, opts)
+
+func gift(id: String) -> void:
+	var opts := []
+	var seen := {}
+	for i in s["inv"].size():
+		var it = s["inv"][i]
+		if it == null or seen.has(it["id"]) or Data.ITEMS[it["id"]]["kind"] == "tool":
+			continue
+		seen[it["id"]] = true
+		var slot: int = i
+		opts.append([Data.ITEMS[it["id"]]["name"], func(): act("gift", {"npc": id, "slot": slot}); close()])
+	if opts.is_empty():
+		opts.append(["You have nothing to give.", func(): pass, true])
+	opts.append(["Back", func(): talk(id)])
+	show("A gift for " + Data.NPCS[id]["name"].split(" ")[0], "Everyone has things they love. Birthday gifts count three times. Nell's archive and Otto's ledger know birthdays: check the calendar on the market board.", opts)
 
 func buy_out(id: String) -> void:
 	var trade: String = Data.NPCS[id]["trade"]
@@ -186,7 +218,8 @@ func buy(id: String) -> void:
 		var item: String = pair[0]
 		var price: int = gs.villager_price(item, pair[1])
 		opts.append(["%s: %d coins   (you have %d)" % [Data.ITEMS[item]["name"], price, gs.count(item)], func(): act("buy", {"npc": id, "item": item, "n": 1}), coins < price])
-		opts.append(["      Buy 5 for %d" % (price * 5), func(): act("buy", {"npc": id, "item": item, "n": 5}), coins < price * 5])
+		if not Data.ITEMS[item]["kind"] in ["furniture", "station"]:
+			opts.append(["      Buy 5 for %d" % (price * 5), func(): act("buy", {"npc": id, "item": item, "n": 5}), coins < price * 5])
 	opts.append(["Back", func(): talk(id)])
 	show("Buy from " + d["name"], "You have %d coins." % coins, opts, func(): buy(id))
 
@@ -245,11 +278,12 @@ func animals(npc: String) -> void:
 # ============================================================ making things
 
 func station(name: String) -> void:
-	var info: Dictionary = Data.STATIONS[name]
+	var type: String = gs.station_type(name)
+	var info: Dictionary = Data.STATIONS[type]
 	var st: Dictionary = s["stations"][name]
 	var trade: String = info["trade"]
 	var opts := []
-	if not gs.owns(trade):
+	if not "|" in name and not gs.owns(trade):
 		var prop: Dictionary = Data.PROPERTIES[trade]
 		show(info["name"], "This belongs to %s at %s. Buy out the business to use it." % [Data.NPCS[prop["owner"]]["name"], prop["name"]], [["Close", close]])
 		return
@@ -260,7 +294,7 @@ func station(name: String) -> void:
 	if st["job"] != "":
 		head = "Working on: %s, %s left.\n\n" % [Data.ITEMS[st["job"]]["name"], Actions.minutes_text(int(st["left"]))]
 	for r in Data.RECIPES:
-		if r["station"] != name:
+		if r["station"] != type:
 			continue
 		var mins: int = gs.job_minutes(int(r["minutes"]), trade, game.me)
 		var needs := []
@@ -271,7 +305,7 @@ func station(name: String) -> void:
 				ok = false
 		var label := "%s: %s, %s, sells ~%d" % [Data.ITEMS[r["id"]]["name"], ", ".join(needs), Actions.minutes_text(mins), gs.market_price(r["id"])]
 		opts.append([label, func(): act("craft", {"station": name, "recipe": r["id"]}), not ok])
-	if name == "forge":
+	if type == "forge":
 		for tool in ["hoe", "can", "pickaxe"]:
 			var lvl: int = s["tools"][tool]
 			if lvl >= 2:
@@ -279,6 +313,9 @@ func station(name: String) -> void:
 			var bars: int = 1 if lvl == 0 else int(game.actions.upgrade_info(tool)["bars"])
 			var what: String = ("Forge a " + Data.ITEMS[tool]["name"]) if lvl == 0 else ("Forge the " + game.actions.upgrade_info(tool)["name"])
 			opts.append(["%s: %d iron bar%s (have %d)" % [what, bars, "" if bars == 1 else "s", gs.count("iron_bar")], func(): act("forge_tool", {"tool": tool}), gs.count("iron_bar") < bars])
+	if "|" in name and st["job"] == "" and done.is_empty():
+		var parts: PackedStringArray = name.split("|")
+		opts.append(["Pick up the %s" % info["name"].to_lower(), func(): act("pickup", {"home": parts[0], "tile": gs.unkey(parts[1])}); close()])
 	opts.append(["Close", close])
 	var note := "This is your trade, so it goes quickly." if gs.is_my_trade(trade, game.me) else "%s work isn't your trade, so it takes you twice as long." % Data.TRADES[trade]
 	show(info["name"], head + note + " Jobs keep working while you do other things.", opts, func(): station(name))
@@ -312,7 +349,8 @@ func shelf(i: int) -> void:
 
 func board() -> void:
 	var lines := []
-	for id in ["wheat", "cotton", "potato", "milk", "wool", "leather", "iron_bar", "shirt", "gloves", "hat", "boots", "coat", "bread", "cheese", "stew", "horseshoes", "cookpot"]:
+	for id in ["wheat", "cotton", "potato", "corn", "pumpkin", "milk", "wool", "leather", "iron_bar", "flour", "butter", "cloth",
+			"shirt", "boots", "coat", "fine_dress", "bread", "cheese", "stew", "potato_pie", "butter_cake", "steel_bar", "horseshoes", "steel_knife"]:
 		var m: float = s["market"][id]
 		var trend := "steady"
 		if m > 1.08:
@@ -321,7 +359,17 @@ func board() -> void:
 			trend = "low"
 		lines.append("%s: %d (%s)" % [Data.ITEMS[id]["name"], gs.market_price(id), trend])
 	var head: String = ("News: " + s["event"] + "\n\n") if s["event"] != "" else ""
-	show("Market board", head + "   ".join(lines.slice(0, 6)) + "\n" + "   ".join(lines.slice(6, 12)) + "\n" + "   ".join(lines.slice(12)), [["Close", close]])
+	var fest: Dictionary = Data.FESTIVALS[int(s["season"])]
+	var cal := ["%s %d: %s" % [Data.SEASONS[s["season"]], Data.FESTIVAL_DAY, fest["name"]]]
+	for npc in Data.NPCS:
+		var b: Array = Data.NPCS[npc]["birthday"]
+		if int(b[0]) == int(s["season"]):
+			cal.append("%s %d: %s's birthday" % [Data.SEASONS[s["season"]], b[1], Data.NPCS[npc]["name"].split(" ")[0]])
+	head += "This season: " + ", ".join(cal) + "\n\n"
+	var rows := []
+	for i in range(0, lines.size(), 4):
+		rows.append("   ".join(lines.slice(i, i + 4)))
+	show("Market board", head + "\n".join(rows), [["Close", close]])
 
 func skills() -> void:
 	var pts: int = gs.skill_points()
@@ -363,9 +411,38 @@ func lore(it: Dictionary) -> void:
 			show("The Pact Stone", "Six sigils ring the old stone: a sheaf of wheat, a horn, a needle, a ladle and a hammer.\n\nThe sixth has been chiselled away. Only a faint outline is left, the same shape as the mark over your store's door.", [["Close", close]])
 		"note":
 			show("A note on the desk", "In your great-aunt's spidery hand:\n\n\"Sell. Never make.\"\n\nThat's all it says. Grumpy shopkeeping advice, probably.", [["Close", close]])
-		"old_well":
-			show("The old well", "Boarded over and chained. Cold air breathes up between the planks, and somewhere far below you hear something like a shop bell.\n\n(The Old Town delves come in a later build.)", [["Close", close]])
+		"old_well": old_well()
 		"sign":
 			show("Signpost", it["text"], [["Close", close]])
 		"door":
 			game.toast("%s is closed right now." % it["name"])
+
+# ============================================================ the Old Town delves
+
+## The old well in the square leads down to the Old Town, the first Hearthmark.
+func old_well() -> void:
+	var gs = game.gs
+	if int(gs.s["tools"]["sword"]) == 0:
+		show("The old well", "The boards over the well are loose. Under them, wrapped in oilcloth, is a short sword with your great-aunt's mark on the hilt, and a note:\n\n\"The Old Town is under all of us. Mind the Hollows. Bring bread.\"\n\nA rope ladder goes down into the dark.",
+			[["Take the sword", func(): act("find_sword"); close(); game.toast("You got a sword. Pick it on your hotbar and press X / Space to swing.")]])
+		return
+	var opts := [["Climb down (floor 1)", func(): close(); game.enter_delve(1)]]
+	var best: int = int(gs.s["delve_best"])
+	for f in [5, 10, 15]:
+		if best >= f:
+			opts.append(["Climb straight down to floor %d" % f, func(): close(); game.enter_delve(f)])
+	opts.append(["Not now", close])
+	var txt := "Cold air breathes up from the Old Town. Somewhere far below, a shop bell rings.\n\nDeepest floor reached: %d of 15.\nTip: food heals you down there. If you're knocked out you wake at home and lose a few coins." % best
+	show("The old well", txt, opts)
+
+## Every fifth floor has the front of an old shop, with a scrap of the town's story.
+const SHOPFRONTS := {
+	5: ["A weaver's shopfront", "Bolts of cloth gone to dust. Over the door, a needle sigil, the same as one on the Pact Stone. A ledger on the counter lists the same family name for two hundred years."],
+	10: ["A grocer's shopfront", "The shelves are full of tins with your great-aunt's mark, but older, much older. A sign in the window reads: \"We sell what others make. Everyone needs us.\" Someone has scratched underneath: \"Until there's no one left to make anything.\""],
+	15: ["The first Hearthmark", "This is your store. The same counter, the same door, the same mark. A painted list on the wall names five trades, crossed out one by one. The last line, in fresh paint: \"The town above starts again.\""],
+}
+
+func shopfront(floor_n: int) -> void:
+	var d: Array = SHOPFRONTS.get(floor_n, ["An old shopfront", "Empty shelves and a cold stove."])
+	show(d[0], d[1], [["Close", close]])
+

@@ -1,4 +1,4 @@
-# Hearthmark (test build 2, placeholder art)
+# Hearthmark (test build 4, placeholder art)
 
 A store-centred life sim made in **Godot 4.3** (free, open source). All art is
 drawn in code for now, so the project has no image files yet.
@@ -27,6 +27,7 @@ Every script sits in `scripts/` and starts with a comment block that explains it
 | `hud.gd` | Clock, coins, grit lantern, hotbar, prompts, co-op roster, messages | change the on-screen display |
 | `menu.gd` | The one dialog-box widget every screen uses | change how menus look or navigate |
 | `net.gd` | Online co-op (ENet, host-authoritative, up to 4 players) | change networking |
+| `delve.gd` | The Old Town under the well: random floors, Hollows and rust-moths, ore rocks, lore shopfronts | change combat, monsters or floors |
 
 **Rule of thumb:** screens never change the save directly. A button calls
 `game.do(action, args)`. The host runs the action in `actions.gd` and in co-op
@@ -41,6 +42,29 @@ stove, tanning rack, fields, pasture) only work on property the store owns
 (`gs.owns(trade)`). Buying out a villager (`actions.buy_out`) costs coins and
 3 hearts; they move to `Data.MOVED`, and once `HOMELESS_AT` trades are owned
 they camp in the riverside tents.
+
+## Homes, stations and furniture
+
+Every owned property is a home. The room is shared, but what's in it depends
+on the home (`gs.s["placed"][home]`). Station kits (mill, loom, churn, cellar,
+oven, smelter) and furniture come from Otto the carpenter; select one and press
+X / Space to place it in an owned home, or outdoors on owned land
+(`Data.PROPERTIES[trade]["land"]`).
+
+## Friends, seasons and festivals
+
+Gifts once a day per villager (`Data.GIFT_POINTS`, each villager's loves and
+likes). Heart scenes at 4 and 8 hearts (`Data.HEART_EVENTS`). Crops only grow
+in their seasons and wither when the season turns. Day 13 of each season is a
+festival (`Data.FESTIVALS`): villagers gather at the Pact Stone and prices move.
+
+## The Old Town delves
+
+The old well in the square leads down. The first visit gives you your
+great-aunt's sword. 15 floors; every 5th has a lore shopfront and can be
+returned to directly. Monsters run locally on each player's machine; loot
+goes into the shared pack through `game.do("loot")`. Knocked out = wake at
+home, minus up to 10% of coins (max 200).
 
 ## Drop-in art
 

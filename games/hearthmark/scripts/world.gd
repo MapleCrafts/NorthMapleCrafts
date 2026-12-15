@@ -225,15 +225,18 @@ func build() -> void:
 			set_solid(t, get_g(t) == G.WALL)
 	set_g(store_door_in, G.FLOOR)
 	set_solid(store_door_in, false)
+	# Every home shares this room. The counter, shelves, register and desk only
+	# exist in your shop (your starting property); other homes start empty
+	# apart from the bed, ready for your own furniture and stations.
 	for x in range(116, 120):
-		add_prop("counter", Vector2i(x, 14), true, {})
+		add_shop_prop("counter", Vector2i(x, 14), true, {})
 	for i in shelf_tiles.size():
-		add_prop("shelf", shelf_tiles[i], true, {"type": "shelf", "index": i})
+		add_shop_prop("shelf", shelf_tiles[i], true, {"type": "shelf", "index": i})
 	add_prop("bed", bed_tile, true, {"type": "bed"})
 	add_prop("bed_foot", bed_tile + Vector2i(0, 1), true, {"type": "bed"})
-	add_prop("desk", Vector2i(119, 9), true, {"type": "note"})
-	add_prop("rug", Vector2i(121, 12), false, {})
-	add_prop("register", Vector2i(117, 13), false, {})
+	add_shop_prop("desk", Vector2i(119, 9), true, {"type": "note"})
+	add_shop_prop("rug", Vector2i(121, 12), false, {})
+	add_shop_prop("register", Vector2i(117, 13), false, {})
 
 const QUARRY_RECT := Rect2i(64, 62, 13, 8)
 const TENTS := Rect2i(89, 44, 15, 10)   # clearing for the co-op tent village
@@ -245,6 +248,25 @@ func add_tree(t: Vector2i) -> void:
 func add_fence(t: Vector2i) -> void:
 	fences.append(t)
 	set_solid(t)
+
+var shop_only := {}   # Vector2i -> true for props that exist only in the shop
+var show_shop := true # main.gd sets this to whether you're standing in your shop
+
+func add_shop_prop(type: String, t: Vector2i, blocks: bool, data: Dictionary) -> void:
+	shop_only[t] = true
+	add_prop(type, t, blocks, data)
+
+## Like is_solid, but shop furniture isn't there when you're in another home.
+func blocks_at(t: Vector2i, in_shop: bool) -> bool:
+	if not in_shop and shop_only.has(t):
+		return false
+	return is_solid(t)
+
+## The interaction at t, if it exists in the home you're standing in.
+func interact_at(t: Vector2i, in_shop: bool) -> Dictionary:
+	if not interact.has(t) or (not in_shop and shop_only.has(t)):
+		return {}
+	return interact[t]
 
 func add_prop(type: String, t: Vector2i, blocks: bool, data: Dictionary) -> void:
 	props.append({"type": type, "tile": t})
@@ -314,7 +336,8 @@ func _draw() -> void:
 	draw_rect(Rect2(dm.x + 2, dm.y + 4, 28, 24), Color(0.55, 0.25, 0.2))
 	label(font, dm + Vector2(16, 46), "Exit", 13)
 	for p in props:
-		draw_prop(p["type"], Vector2(p["tile"]) * T, font)
+		if show_shop or not shop_only.has(p["tile"]):
+			draw_prop(p["type"], Vector2(p["tile"]) * T, font)
 	for t in trees:
 		Art.tree(self, Vector2(t) * T, hash2(t.x, t.y))
 

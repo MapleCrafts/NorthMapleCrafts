@@ -43,13 +43,24 @@ func _draw() -> void:
 	draw_hotbar(s)
 	draw_prompt()
 	draw_roster(s)
+	if game.in_delve():
+		draw_health()
 	draw_toasts()
 	text(Vector2(16, size.y - 8), "Controller: A act  X use  LB/RB item  Y skills  Start help  B pause      Keys: E act  Space use  Q/R item  K skills  H help  Esc pause", 12, Color(1, 1, 1, 0.6))
-	if s["rain"] and not game.indoors():
+	if s["rain"] and not game.indoors() and not game.in_delve():
 		for i in 90:
 			var rx := fmod(i * 97.3 + game.anim * 300.0, size.x)
 			var ry := fmod(i * 53.7 + game.anim * 700.0, size.y)
 			draw_line(Vector2(rx, ry), Vector2(rx - 4, ry + 14), Color(0.75, 0.85, 1.0, 0.45), 1.5)
+
+## Health only matters below, in the Old Town.
+func draw_health() -> void:
+	var hp: int = game.delve.hp
+	var r := Rect2(16, 116, 260, 34)
+	panel(r)
+	text(Vector2(28, 139), "Health", 16)
+	draw_rect(Rect2(96, 126, 166, 14), Color(0.25, 0.08, 0.08))
+	draw_rect(Rect2(96, 126, 166.0 * clampf(hp / 100.0, 0, 1), 14), Color(0.85, 0.25, 0.25))
 
 func draw_clock(s: Dictionary) -> void:
 	panel(Rect2(16, 16, 260, 92))
