@@ -54,7 +54,7 @@ func title() -> void:
 	opts.append(["Settings", func(): settings(title)])
 	if not OS.has_feature("web"):
 		opts.append(["Quit", func(): game.get_tree().quit()])
-	show("", "Test build with stand-in art and sound. Plays with an Xbox controller or keyboard and mouse.", opts)
+	show("", "Test build: new pixel art, stand-in sound. Plays with an Xbox controller or keyboard and mouse.", opts)
 
 const TRADE_BLURBS := {
 	"tailor": "Start at Varga Tailoring. Sew shirts, gloves, hats, boots and coats.",

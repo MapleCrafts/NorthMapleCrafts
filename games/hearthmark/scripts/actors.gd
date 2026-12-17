@@ -41,12 +41,12 @@ class Person extends Node2D:
 			Art.icon(self, tool_id, Vector2.ZERO)
 			draw_set_transform(Vector2.ZERO)
 		if title != "":
-			Art.name_tag(self, title, -58)
+			Art.name_tag(self, title, -78)
 		if bubble or wants:
 			var bob := sin(walk * 0.0 + Time.get_ticks_msec() / 300.0) * 1.5
-			draw_circle(Vector2(0, -76 + bob), 8, Art.OUTLINE)
-			draw_circle(Vector2(0, -76 + bob), 7, Color(1, 0.82, 0.3) if wants else Color(1, 0.95, 0.75))
-			draw_string(ThemeDB.fallback_font, Vector2(-3.5 if wants else -2.5, -71 + bob), "?" if wants else "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.5, 0.2, 0.1))
+			draw_circle(Vector2(0, -92 + bob), 8, Art.OUTLINE)
+			draw_circle(Vector2(0, -92 + bob), 7, Color(1, 0.82, 0.3) if wants else Color(1, 0.95, 0.75))
+			draw_string(ThemeDB.fallback_font, Vector2(-3.5 if wants else -2.5, -87 + bob), "?" if wants else "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.5, 0.2, 0.1))
 
 ## A shopper who walks to a shelf, decides, and leaves.
 class Customer extends Person:

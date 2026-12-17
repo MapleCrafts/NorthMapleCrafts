@@ -23,6 +23,10 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 func panel(r: Rect2) -> void:
+	var sb: StyleBox = Art.panel_box()
+	if sb:
+		draw_style_box(sb, r.grow(4))
+		return
 	draw_rect(r, Color(0.12, 0.09, 0.07, 0.84))
 	draw_rect(r, Color(0.86, 0.7, 0.45, 0.9), false, 2.0)
 
@@ -148,9 +152,13 @@ func draw_hotbar(s: Dictionary) -> void:
 	var inv: Array = s["inv"]
 	for i in Data.HOTBAR:
 		var sr := Rect2(r.position.x + i * SLOT + 2, r.position.y + 2, SLOT - 4, SLOT - 4)
-		draw_rect(sr, Color(0.3, 0.24, 0.18))
-		if i == game.selected:
-			draw_rect(sr.grow(2), Color(1, 0.85, 0.3), false, 3.0)
+		var st: Texture2D = Art.tex("ui_slot_selected" if i == game.selected else "ui_slot")
+		if st:
+			draw_texture_rect(st, sr.grow(1), false)
+		else:
+			draw_rect(sr, Color(0.3, 0.24, 0.18))
+			if i == game.selected:
+				draw_rect(sr.grow(2), Color(1, 0.85, 0.3), false, 3.0)
 		var it = inv[i]
 		if it != null:
 			Art.icon(self, it["id"], sr.get_center())

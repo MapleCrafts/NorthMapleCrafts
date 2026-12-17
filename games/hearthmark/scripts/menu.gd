@@ -10,6 +10,8 @@ extends PanelContainer
 ## a screen can redraw itself after every purchase without losing your place.
 ## ---------------------------------------------------------------------------
 
+const Art = preload("res://scripts/art.gd")
+
 var box: VBoxContainer
 var scroll: ScrollContainer
 var cooldown := 0.0   # ignores the button press that opened the menu
@@ -20,13 +22,33 @@ var quiet := 0.0      # no click for the focus the menu itself sets
 var anchor_y := 0.5   # where the box's middle sits, as a share of the screen height
 
 func _ready() -> void:
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.15, 0.11, 0.08, 0.97)
-	sb.border_color = Color(0.86, 0.7, 0.45)
-	sb.set_border_width_all(3)
-	sb.set_corner_radius_all(10)
-	sb.set_content_margin_all(22)
+	var sb: StyleBox = Art.ui_box("panel", 12, 24)
+	if sb == null:
+		var flat := StyleBoxFlat.new()
+		flat.bg_color = Color(0.15, 0.11, 0.08, 0.97)
+		flat.border_color = Color(0.86, 0.7, 0.45)
+		flat.set_border_width_all(3)
+		flat.set_corner_radius_all(10)
+		flat.set_content_margin_all(22)
+		sb = flat
 	add_theme_stylebox_override("panel", sb)
+	# pixel-art buttons (art/ui_button*.png), if they're there
+	var looks := {"normal": "button", "hover": "button_hover", "focus": "button_hover", "pressed": "button_pressed", "disabled": "button_disabled"}
+	var theme_ := Theme.new()
+	for state in looks:
+		var b: StyleBoxTexture = Art.ui_box(looks[state], 6)
+		if b:
+			b = b.duplicate()
+			b.content_margin_left = 14
+			b.content_margin_right = 14
+			b.content_margin_top = 6
+			b.content_margin_bottom = 7
+			theme_.set_stylebox(state, "Button", b)
+	theme_.set_color("font_color", "Button", Color(0.98, 0.93, 0.82))
+	theme_.set_color("font_hover_color", "Button", Color(1, 0.95, 0.7))
+	theme_.set_color("font_focus_color", "Button", Color(1, 0.95, 0.7))
+	theme_.set_color("font_disabled_color", "Button", Color(0.6, 0.55, 0.5))
+	theme = theme_
 	custom_minimum_size = Vector2(640, 0)
 	visible = false
 	scroll = ScrollContainer.new()

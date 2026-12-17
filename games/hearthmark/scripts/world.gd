@@ -476,11 +476,26 @@ func draw_tile(g: int, x: int, y: int) -> void:
 func draw_edges(g: int, x: int, y: int, p: Vector2) -> void:
 	if g == G.WATER:
 		var up := get_g(Vector2i(x, y - 1))
+		var bank: Texture2D = Art.tex("edge_water")
+		if bank and up != G.WATER and up != G.BRIDGE:
+			draw_texture_rect(bank, Rect2(p, Vector2(T, T)), false)
+			return
 		if up != G.WATER and up != G.BRIDGE:
 			draw_rect(Rect2(p, Vector2(T, 6)), Color(0.42, 0.33, 0.22))
 			draw_rect(Rect2(p.x, p.y + 6, T, 2), Color(0.3, 0.45, 0.55))
 		return
 	if g in GREEN or g == G.FLOOR or g == G.WALL or g == G.VOID or g == G.BRIDGE:
+		return
+	# art/edge_grass.png: 4 pieces (grass over the top, bottom, left, right edge)
+	var et: Texture2D = Art.tex(["edge_grass", "edge_grass", "edge_grass_autumn", "edge_grass_winter"][season])
+	if et == null:
+		et = Art.tex("edge_grass")
+	if et:
+		var i := 0
+		for d in [Vector2i(0, -1), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(1, 0)]:
+			if get_g(Vector2i(x, y) + d) in GREEN:
+				draw_texture_rect_region(et, Rect2(p, Vector2(T, T)), Rect2(i * 16, 0, 16, 16))
+			i += 1
 		return
 	var h := hash2(x, y)
 	var tuft: Color = [Color(0.36, 0.56, 0.24), Color(0.36, 0.56, 0.24), Color(0.55, 0.55, 0.28), Color(0.88, 0.91, 0.95)][season]

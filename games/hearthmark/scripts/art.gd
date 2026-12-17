@@ -3,9 +3,9 @@ extends RefCounted
 ## Art: every piece of placeholder art, drawn with code.
 ##
 ## ART FILES. Pixel art is made at 16 px per map tile and shown at 2x.
-##   art/stand-in/<name>.png  stand-in art made by tools/standin_art/
-##   art/<name>.png           YOUR art. Same name = it replaces the stand-in.
-## art/ART_LIST.md lists every file name, its size and what it shows.
+##   art/<name>.png           the game's art, made by tools/art/make_art.py
+##   art/stand-in/<name>.png  old placeholders, used only if art/ lacks a file
+## art/art_list.json lists every file name, its size and what it shows.
 ## If neither file exists, the code-drawn shapes below are used.
 ## ---------------------------------------------------------------------------
 
@@ -29,6 +29,28 @@ static func tex(name: String) -> Texture2D:
 			break
 	_tex_cache[name] = t
 	return t
+
+static var _boxes := {}
+
+## A 9-slice box from art/ui_<name>.png (drawn 1:1; the art is saved at 2x).
+## margin is in screen pixels. Returns null if the file isn't there.
+static func ui_box(name: String, margin: int, content := -1) -> StyleBoxTexture:
+	if _boxes.has(name):
+		return _boxes[name]
+	var t := tex("ui_" + name)
+	var sb: StyleBoxTexture = null
+	if t:
+		sb = StyleBoxTexture.new()
+		sb.texture = t
+		sb.set_texture_margin_all(margin)
+		sb.set_content_margin_all(content if content >= 0 else margin)
+		sb.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_STRETCH
+		sb.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_STRETCH
+	_boxes[name] = sb
+	return sb
+
+static func panel_box() -> StyleBoxTexture:
+	return ui_box("panel", 12)
 
 ## Draws frame `i` of a horizontal strip of `frame_w`-wide frames at 2x,
 ## with its bottom-centre at `foot`. Use frame_w = 0 for a single image.
@@ -58,13 +80,16 @@ static func person(ci: CanvasItem, look: Dictionary, facing: Vector2i, walk: flo
 	shadow(ci, Vector2(0, 0), 11)
 	var t := tex(look.get("sprite", ""))
 	if t:
-		# sheet: 4 x 4 frames of 16 x 24. rows: down, left, right, up
+		# sheet: 4 x 4 frames (any size; ours are 20 x 36 with the feet on
+		# the third row from the bottom). rows: down, left, right, up
+		var fw := t.get_width() / 4
+		var fh := t.get_height() / 4
 		var row := 0
 		if facing.x < 0: row = 1
 		elif facing.x > 0: row = 2
 		elif facing.y < 0: row = 3
 		var col := (int(walk / 1.4) % 4) if moving else 0
-		draw2x(ci, t, Vector2(0, 1), 16, col, 24, row, false, look.get("tint", Color.WHITE))
+		draw2x(ci, t, Vector2(0, 3 if fh >= 32 else 1), fw, col, fh, row, false, look.get("tint", Color.WHITE))
 		return
 	var body: Color = look["body"]
 	var hat: Color = look["hat"]
