@@ -123,12 +123,91 @@ def sign():
         put(im, x, y, hexc("4c4a5a"))
     return im
 
+IRONU = [hexc(h) for h in ("14121c", "201e2a", "2e2c3a", "403e4e", "585668", "767488", "9a98aa")]
+BR = [hexc(h) for h in ("3a2214", "6a4020", "9a6628", "c89238", "e6b850", "f6d880", "fff0c0")]
+
+def grit_lantern():
+    """The grit lantern's body, 20 x 32. The glass is left see-through: the HUD
+    draws the glow and flame first and this over the top."""
+    im = new(20, 32)
+    # handle ring
+    for (x, y) in ((8, 0), (9, 0), (10, 0), (11, 0), (7, 1), (12, 1), (7, 2), (12, 2), (8, 3), (11, 3)):
+        put(im, x, y, BR[4] if x < 10 else BR[2])
+    # cap: a little dome with a vent band
+    for x in range(6, 14):
+        put(im, x, 4, IRONU[5] if x < 10 else IRONU[3])
+    for x in range(4, 16):
+        put(im, x, 5, IRONU[4] if x < 10 else IRONU[2])
+        put(im, x, 6, BR[4] if x < 10 else BR[2])
+    for x in range(3, 17):
+        put(im, x, 7, IRONU[3] if x < 10 else IRONU[1])
+    # glass chamber frame: corner posts and a middle cross-wire
+    for y in range(8, 25):
+        put(im, 3, y, IRONU[5]); put(im, 4, y, IRONU[3])
+        put(im, 15, y, IRONU[2]); put(im, 16, y, IRONU[1])
+    # glass glints (semi-transparent)
+    for y in range(9, 23):
+        if y < 15:
+            put(im, 6, y, (255, 255, 255, 60))
+        if 12 < y < 18:
+            put(im, 13, y, (255, 255, 255, 40))
+    # base: brass band and the fuel well
+    for x in range(3, 17):
+        put(im, x, 25, IRONU[4] if x < 10 else IRONU[2])
+        put(im, x, 26, BR[5] if x < 10 else BR[3])
+        put(im, x, 27, BR[3] if x < 10 else BR[1])
+    for x in range(4, 16):
+        put(im, x, 28, IRONU[3] if x < 10 else IRONU[1])
+        put(im, x, 29, IRONU[2])
+    for x in range(5, 15):
+        put(im, x, 30, IRONU[1])
+    # burner cup inside the glass
+    for x in range(8, 12):
+        put(im, x, 24, BR[3] if x < 10 else BR[2])
+        put(im, x, 23, BR[2])
+    return selout(im)
+
+def grit_flames():
+    """6 sizes (rows, smallest first) x 4 flicker frames (columns), each 12 x 16.
+    The flame's base sits on the bottom row, centred between columns 5 and 6."""
+    F = [hexc(h) for h in ("8a1e10", "d24a14", "f27a20", "fab040", "fcd870", "fff2b8", "ffffff")]
+    rows = []
+    for size in range(6):
+        h = 4.5 + size * 2.0
+        w = 2.0 + size * 0.55
+        row = []
+        for fr in range(4):
+            im = new(12, 16)
+            sway = (0, 1, 0, -1)[fr] * (0.4 + size * 0.15)
+            hh = h + (0, 0.8, 0, -0.8)[(fr + 1) % 4]
+            for y in range(16):
+                t = (15.5 - y) / hh
+                if t > 1 or t < 0:
+                    continue
+                half = w * (1 - t) ** 0.85 * min(1.0, 0.45 + t * 3.0)
+                cx = 6.0 + sway * t * t
+                for x in range(12):
+                    d = abs(x + 0.5 - cx) / max(half, 0.35)
+                    if d > 1.0:
+                        continue
+                    k = max(d, t * 0.9)
+                    c = F[6] if k < 0.3 else F[5] if k < 0.5 else F[4] if k < 0.68 else F[3] if k < 0.84 else F[2]
+                    if d > 0.8 and t > 0.5:
+                        c = F[1]
+                    put(im, x, y, c)
+            put(im, 5, 15, hexc("7a9ae0")); put(im, 6, 15, hexc("5a7ad0"))
+            row.append(im)
+        rows.append(row)
+    return grid(rows)
+
 def all_ui():
     return {
         "ui_panel": (x2(frame(24, 24)), "panel / dialog box frame", "48 x 48, 9-slice with 12 px margins"),
         "ui_panel_light": (x2(frame(24, 24, hexc("e8d8b8"), hexc("dccaa6"), True, 250)), "parchment panel", "48 x 48, 9-slice with 12 px margins"),
         "ui_slot": (x2(slot()), "hotbar / inventory slot", "48 x 48"),
         "ui_slot_selected": (x2(slot(True)), "selected slot", "48 x 48"),
+        "ui_grit_lantern": (grit_lantern(), "grit lantern body (HUD)", "20 x 32, drawn 3x, glass see-through"),
+        "ui_grit_flame": (grit_flames(), "grit lantern flame", "6 sizes (rows) x 4 flicker frames, 12 x 16 each"),
         "ui_sign": (x2(sign()), "building name sign", "48 x 24, 9-slice with 8 px margins"),
         "ui_button": (x2(button("normal")), "button", "48 x 24, 9-slice with 6 px margins"),
         "ui_button_hover": (x2(button("hover")), "button (focused)", "48 x 24, 9-slice with 6 px margins"),

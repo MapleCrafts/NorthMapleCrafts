@@ -399,6 +399,13 @@
   "spec": "128 x 128 seamless; tile (x, y) uses square (x mod 8, y mod 8)"
  },
  {
+  "file": "tile_cobble.png",
+  "group": "Ground tiles",
+  "what": "town square flagstones (seamless sheet)",
+  "size": "128 x 128",
+  "spec": "128 x 128 seamless; tile (x, y) uses square (x mod 8, y mod 8)"
+ },
+ {
   "file": "tile_field.png",
   "group": "Ground tiles",
   "what": "farm field earth (seamless sheet)",
@@ -1207,8 +1214,8 @@
   "file": "prop_lamp.png",
   "group": "Props",
   "what": "street lamp",
-  "size": "16 x 34",
-  "spec": "16 x 34, bottom aligned on its tile"
+  "size": "16 x 40",
+  "spec": "16 x 40, bottom aligned on its tile"
  },
  {
   "file": "prop_sign.png",
@@ -1312,7 +1319,7 @@
   "file": "prop_lamp_off.png",
   "group": "Props",
   "what": "street lamp, unlit (Old Town)",
-  "size": "16 x 34",
+  "size": "16 x 40",
   "spec": "16 x 34"
  },
  {
@@ -1391,6 +1398,20 @@
   "what": "selected slot",
   "size": "48 x 48",
   "spec": "48 x 48"
+ },
+ {
+  "file": "ui_grit_lantern.png",
+  "group": "Interface",
+  "what": "grit lantern body (HUD)",
+  "size": "20 x 32",
+  "spec": "20 x 32, drawn 3x, glass see-through"
+ },
+ {
+  "file": "ui_grit_flame.png",
+  "group": "Interface",
+  "what": "grit lantern flame",
+  "size": "48 x 96",
+  "spec": "6 sizes (rows) x 4 flicker frames, 12 x 16 each"
  },
  {
   "file": "ui_sign.png",

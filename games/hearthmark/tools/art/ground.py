@@ -303,6 +303,90 @@ def grass_edge(pal=GRASS, seed=77, snow=False):
         out.alpha_composite(f, (i * 16, 0))
     return out
 
+# ------------------------------------------------------------------ the town square
+
+FLAG = P("2e2a30", "46404a", "5e5660", "786e74", "928684", "aa9e96", "c2b6a8", "d8ccbc")
+FLAG_WARM = P("33282a", "4c3c38", "665046", "806654", "9a7e66", "b2967a", "c8ae90", "dcc6a8")
+
+def flagstones(seed=12, n=62, pal_a=FLAG, pal_b=FLAG_WARM, moss=True):
+    """Irregular paving: each stone a Voronoi cell, bevelled (lit top-left,
+    shaded bottom-right), mixed warm and cool greys, dark joints, moss in a few."""
+    rng = random.Random(seed)
+    # jittered grid so stones are about the same size
+    k = int(n ** 0.5)
+    pts = []
+    for j in range(k):
+        for i in range(k):
+            pts.append(((i + 0.2 + rng.random() * 0.6) * S / k, (j + 0.2 + rng.random() * 0.6) * S / k))
+    owner = [[0] * S for _ in range(S)]
+    gap = [[0.0] * S for _ in range(S)]
+    for y in range(S):
+        for x in range(S):
+            best, second, bi = 1e9, 1e9, 0
+            for idx, (px, py) in enumerate(pts):
+                dx = abs(x + 0.5 - px); dx = min(dx, S - dx)
+                dy = abs(y + 0.5 - py); dy = min(dy, S - dy)
+                d = (dx * dx + dy * dy) ** 0.5
+                if d < best:
+                    second, best, bi = best, d, idx
+                elif d < second:
+                    second = d
+            owner[y][x] = bi
+            gap[y][x] = second - best
+    tones = []
+    for i in range(len(pts)):
+        t = rng.uniform(0.35, 0.75)
+        blend = [mix(a, b, t) for a, b in zip(pal_a, pal_b)]
+        tones.append((blend, rng.choice((4, 4, 4, 5, 5))))
+    im = new(S, S)
+    joint = P("2a2626")[0]
+    for y in range(S):
+        for x in range(S):
+            o = owner[y][x]
+            pal, t = tones[o]
+            if gap[y][x] < 1.3:
+                c = mix(joint, pal[3], 0.45)
+            else:
+                i = t
+                up = owner[(y - 1) % S][x] != o or gap[(y - 1) % S][x] < 1.3
+                lf = owner[y][(x - 1) % S] != o or gap[y][(x - 1) % S] < 1.3
+                dn = owner[(y + 1) % S][x] != o or gap[(y + 1) % S][x] < 1.3
+                rt = owner[y][(x + 1) % S] != o or gap[y][(x + 1) % S] < 1.3
+                if up or lf:
+                    i += 1
+                if dn or rt:
+                    i -= 1
+                if dn and not up:
+                    i -= 0
+                c = pal[max(0, min(7, i))]
+                # worn speckle on the stone face
+                if rng.random() < 0.05:
+                    c = mix(c, pal[i - 1 if i > 0 else 0], 0.6)
+            put(im, x, y, c)
+    # the darker side of each joint: shadow just below and right of a stone edge
+    for y in range(S):
+        for x in range(S):
+            if gap[y][x] >= 1.3 and (gap[(y - 1) % S][x] < 1.3):
+                pass
+    # cracks in a few stones
+    for _ in range(5):
+        o = rng.randrange(len(pts))
+        px, py = pts[o]
+        x, y = int(px) - 3, int(py)
+        for i in range(6):
+            if owner[y % S][x % S] == o and gap[y % S][x % S] > 2:
+                wput(im, x, y, tones[o][0][2])
+            x += 1
+            y += rng.choice((-1, 0, 0, 1))
+    if moss:
+        for _ in range(26):
+            x, y = rng.randrange(S), rng.randrange(S)
+            if gap[y][x] < 1.3:
+                for (dx, dy) in ((0, 0), (1, 0), (0, 1), (-1, 0), (1, 1)):
+                    if gap[(y + dy) % S][(x + dx) % S] < 2.0 and rng.random() < 0.8:
+                        wput(im, x + dx, y + dy, GRASS[rng.choice((3, 4, 5))])
+    return im
+
 def all_ground():
     from PIL import Image
     pen = grass_sheet(GRASS_PEN, seed=21, flowers=False, tufts=180)
@@ -313,5 +397,6 @@ def all_ground():
         "tile_yard": (grass_sheet(GRASS, seed=11, flowers=False, tufts=110), "yard grass (seamless sheet)"),
         "tile_pen": (pen, "pasture grass (seamless sheet)"),
         "tile_path": (dirt_sheet(3), "dirt path (seamless sheet)"),
+        "tile_cobble": (flagstones(), "town square flagstones (seamless sheet)"),
         "tile_field": (dirt_sheet(9, P("221614", "342220", "4a3028", "5e3e30", "704c38", "865e46", "9c7458", "b08c6c"), pebbles=8, ruts=False), "farm field earth (seamless sheet)"),
     }

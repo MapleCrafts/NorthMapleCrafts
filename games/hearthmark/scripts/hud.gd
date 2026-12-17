@@ -131,6 +131,29 @@ func draw_lantern() -> void:
 	var e := float(g) / Data.MAX_GRIT
 	var c := Vector2(size.x - 64, size.y - 150)
 	panel(Rect2(c.x - 44, c.y - 92, 88, 150))
+	var body: Texture2D = Art.tex("ui_grit_lantern")
+	var flame: Texture2D = Art.tex("ui_grit_flame")
+	if body and flame:
+		var sc := 3.0
+		var top := Vector2(c.x - 10 * sc, c.y - 84)
+		# warm glow in the glass, brighter with more grit
+		if e > 0.0:
+			var gl := Color(1.0, 0.72, 0.3, 0.10 + 0.28 * e)
+			if g < 30:
+				gl = Color(1.0, 0.4, 0.2, 0.18)
+			draw_circle(top + Vector2(10, 17) * sc, (5.0 + 5.0 * e) * sc, Color(gl.r, gl.g, gl.b, gl.a * 0.45))
+			draw_rect(Rect2(top + Vector2(5, 8) * sc, Vector2(10, 17) * sc), gl)
+			var row := clampi(int(ceil(e * 6.0)) - 1, 0, 5)
+			var fr := int(game.anim * 8.0) % 4
+			var tint := Color.WHITE if g >= 30 else Color(1.0, 0.75, 0.65)
+			draw_texture_rect_region(flame, Rect2(top + Vector2(4, 7) * sc, Vector2(12, 16) * sc), Rect2(fr * 12, row * 16, 12, 16), tint)
+		else:
+			draw_rect(Rect2(top + Vector2(5, 8) * sc, Vector2(10, 17) * sc), Color(0.05, 0.05, 0.08, 0.5))
+		draw_texture_rect(body, Rect2(top, Vector2(20, 32) * sc), false)
+		if e <= 0.0:
+			text(Vector2(c.x - 26, c.y - 30), "out", 14, Color(0.9, 0.6, 0.5), 52, HORIZONTAL_ALIGNMENT_CENTER)
+		text(Vector2(c.x - 44, c.y + 50), "Grit %d" % g, 15, Color.WHITE, 88, HORIZONTAL_ALIGNMENT_CENTER)
+		return
 	var metal := Color(0.35, 0.3, 0.25)
 	draw_rect(Rect2(c.x - 10, c.y - 84, 20, 6), metal)
 	draw_rect(Rect2(c.x - 26, c.y - 76, 52, 96), Color(0.95, 0.85, 0.55, 0.12 + 0.2 * e))

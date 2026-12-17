@@ -258,31 +258,69 @@ def wagon(cover, trim, wheel=W_):
     return done(im)
 
 def lamp(lit=True):
-    im = new(16, 34)
-    for y in range(9, 32):
-        put(im, 7, y, IRON[4]); put(im, 8, y, IRON[2])
-    for x in range(5, 11):
-        put(im, x, 31, IRON[3]); put(im, x, 32, IRON[1])
-    put(im, 6, 30, IRON[3]); put(im, 9, 30, IRON[2])
-    # lantern head
+    """A Victorian-style street lamp: stepped base, fluted post with a collar,
+    a four-paned lantern with a domed cap and a finial. 16 x 40, foot at the bottom."""
+    im = new(16, 40)
+    I = [hexc(h) for h in ("101018", "1a1a26", "262636", "343448", "48485e", "626278", "8a8aa0")]
+    G = [hexc(h) for h in ("8a4a18", "c87a2c", "eaa848", "f8cc6a", "fce49a", "fff4cc", "fffbe8")] if lit else \
+        [hexc(h) for h in ("1a2236", "24324e", "30425e", "3e5674", "5a7490", "7a96ae", "a0b8cc")]
+    def px(x, y, c):
+        put(im, x, y, c)
+    # base: two steps
     for x in range(4, 12):
-        put(im, x, 1, IRON[3])
+        px(x, 38, I[1]); px(x, 37, I[3] if x < 8 else I[2])
     for x in range(5, 11):
-        put(im, x, 0, IRON[4])
-    for y in range(2, 9):
-        for x in range(4, 12):
-            c = BRASS[5] if lit else IRON[2]
-            if x in (4, 11):
-                c = IRON[2]
-            elif y in (2, 8):
-                c = IRON[2]
-            elif lit and (x in (6, 7) and y in (4, 5, 6)):
-                c = BRASS[6]
-            put(im, x, y, c)
-    put(im, 7, 9, IRON[3]); put(im, 8, 9, IRON[2])
-    # decorative arms
-    put(im, 6, 11, IRON[3]); put(im, 9, 11, IRON[2]); put(im, 5, 10, IRON[3]); put(im, 10, 10, IRON[2])
-    return done(im)
+        px(x, 36, I[4] if x < 8 else I[2]); px(x, 35, I[3] if x < 8 else I[2])
+    for x in range(6, 10):
+        px(x, 34, I[5] if x < 8 else I[3])
+    # post: 3 px, lit left edge, a fluting line
+    for y in range(16, 34):
+        px(7, y, I[5]); px(8, y, I[3]); px(9, y, I[1])
+    # collar rings
+    for (y, w) in ((27, 1), (17, 1)):
+        for x in range(6, 11):
+            px(x, y, I[5] if x < 8 else I[2])
+    # scroll brackets under the lantern
+    for (x, y) in ((4, 15), (5, 16), (11, 15), (10, 16), (4, 14), (11, 14)):
+        px(x, y, I[4] if x < 8 else I[2])
+    # lantern: tapered sides, two panes showing, bright core
+    for y in range(5, 14):
+        k = y - 5
+        x0, x1 = 3 + (1 if k > 6 else 0), 12 - (1 if k > 6 else 0)
+        for x in range(x0, x1 + 1):
+            if x in (x0, x1) or x == 8 or y in (5, 13):
+                c = I[4] if x < 8 else I[2]
+            else:
+                c = G[3]
+                if lit and 6 <= x <= 7 and 7 <= y <= 11:
+                    c = G[6] if y in (8, 9, 10) else G[5]
+                elif lit and x in (9, 10):
+                    c = G[2]
+                elif not lit and (x + y) % 5 == 0:
+                    c = G[5]
+            px(x, y, c)
+    for x in range(5, 11):
+        px(x, 14, I[3])
+    # domed cap and finial
+    for x in range(2, 14):
+        px(x, 4, I[4] if x < 8 else I[2])
+    for x in range(4, 12):
+        px(x, 3, I[5] if x < 8 else I[3])
+    for x in range(6, 10):
+        px(x, 2, I[5] if x < 8 else I[3])
+    px(7, 1, I[6]); px(8, 1, I[3]); px(7, 0, I[5])
+    im = done(im)
+    if lit:
+        # a soft warm halo (semi-transparent) around the lantern, added after the outline
+        halo = new(16, 40)
+        for y in range(0, 22):
+            for x in range(16):
+                d = ((x - 7.5) ** 2 + ((y - 9) * 1.2) ** 2) ** 0.5
+                if 6 < d < 9 and get(im, x, y)[3] == 0:
+                    put(halo, x, y, (255, 200, 110, int(70 * (1 - (d - 6) / 3))))
+        halo.alpha_composite(im)
+        im = halo
+    return im
 
 def sign():
     im = new(16, 16)
