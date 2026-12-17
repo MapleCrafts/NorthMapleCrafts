@@ -401,7 +401,7 @@ def body(cv, look, name):
                             continue                   # the inner sides meet in the cleavage line instead
                         line[(x, y)] = 0.8 if (ny > -0.1 or sd * nx > 0.5) else 0.5
             for (x, y), a in line.items():
-                if y < sweet_edge(look, max(CX - 12, min(CX + 12, x))) and cv.get(x, y)[3]:
+                if y < sweet_edge(look, max(CX - 12, min(CX + 12, x))) and cv.get(x, y) in skin:
                     cv.put(x, y, mix(cv.get(x, y), skin[0], a))
             e_ = sweet_edge(look, CX)
             for y in range(int(byc - ry * 0.35), e_):
