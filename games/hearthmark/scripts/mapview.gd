@@ -115,6 +115,16 @@ func _draw() -> void:
 		p.y = clampf(p.y + 4, r.position.y + 14, r.end.y - 6)
 		text(p + Vector2(1, 1), e[0] + " (closed)", 12, Color(0, 0, 0, 0.6))
 		text(p, e[0] + " (closed)", 12, Color(1, 0.8, 0.7))
+	# villagers you've met (talk to someone once and they show up here)
+	for id in game.npcs:
+		if int(game.gs.s["friend"].get(id, 0)) <= 0 or not Data.NPCS.has(id):
+			continue
+		var n = game.npcs[id]
+		var at := dot(o, s, n.position, Color(0.95, 0.75, 0.85), 3.0)
+		if at.distance_to(mouse) < 8:
+			var d: Dictionary = Data.NPCS[id]
+			var sells: Array = d["sells"].map(func(pair): return Data.ITEMS[pair[0]]["name"].to_lower())
+			hover = d["name"] + ((": sells " + ", ".join(sells.slice(0, 5))) if sells.size() > 0 else "")
 	# partners, then you (a pulsing gold dot; inside, at the building's door)
 	for pn in game.remotes:
 		dot(o, s, game.remotes[pn].position, Color(0.55, 0.8, 1.0), 4.0)
@@ -128,7 +138,7 @@ func _draw() -> void:
 		btext(hp + Vector2(10, 19), hover, 15, CREAM)
 
 ## A marker at world position `wp` (people inside a room show at its door).
-func dot(o: Vector2, s: float, wp: Vector2, c: Color, rad: float) -> void:
+func dot(o: Vector2, s: float, wp: Vector2, c: Color, rad: float) -> Vector2:
 	var tile := Vector2i(floori(wp.x / 32), floori(wp.y / 32))
 	var rm: String = game.world.room_at(tile)
 	var p := Vector2(tile) + Vector2(0.5, 0.5)
@@ -139,3 +149,4 @@ func dot(o: Vector2, s: float, wp: Vector2, c: Color, rad: float) -> void:
 	var at := o + p * s
 	draw_circle(at, rad + 2, Color(0.1, 0.06, 0.04))
 	draw_circle(at, rad, c)
+	return at

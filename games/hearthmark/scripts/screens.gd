@@ -76,7 +76,7 @@ func pick_trade() -> void:
 
 func intro(trade: String) -> void:
 	show("Your great-aunt's store",
-		"Your great-aunt left you money and a name: Hearthmark. You used it to buy %s, and its front room is now your shop.\n\nYou came here as a %s. The town needs every trade: farmers, ranchers, tailors, cooks and smiths. Make goods yourself, or buy them from the villagers who make them. Make good friends, and one day they might sell you their business too.\n\nStock your shelves, set your prices, and sell from 9 AM to 6 PM. Sleep in the bed at the back to end the day. Press H or Start any time for help." % [Data.PROPERTIES[trade]["name"], Data.TRADES[trade].to_lower()],
+		"Your great-aunt left you money and a name: Hearthmark. You used it to buy %s, and its front room is now your shop.\n\nYou came here as a %s. The town needs every trade: farmers, ranchers, tailors, cooks and smiths. Make goods yourself, or buy them from the villagers who make them. Make good friends, and one day they might sell you their business too.\n\nStock your shelves, set your prices, and sell from 9 AM to 6 PM. Sleep in the bed at the back to end the day. M opens the map (it marks villagers once you've met them). Press H or Start any time for help." % [Data.PROPERTIES[trade]["name"], Data.TRADES[trade].to_lower()],
 		[["Start", close]])
 
 # ============================================================ co-op

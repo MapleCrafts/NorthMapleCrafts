@@ -611,6 +611,7 @@ func buy(pid: String, npc: String, item: String, n: int) -> void:
 		return
 	gs.s["coins"] = int(gs.s["coins"]) - price * n
 	gs.help_villager(npc, 2 * n)
+	gs.goal("buy")
 	if not gs.s["bought_from"].has(npc):
 		gs.s["bought_from"][npc] = true
 		gs.s["friend"][npc] = mini(250, int(gs.s["friend"][npc]) + 5)

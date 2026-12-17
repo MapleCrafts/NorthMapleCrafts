@@ -33,13 +33,14 @@ const TRADES := {
 	"farmer": "Farmer",
 }
 
-# What each trade starts with. "tools" are tool levels (0 = not owned).
+# What each trade starts with: enough to fill the shelves on day one (the
+# farmer and rancher get last season's stores, since crops and herds take days). "tools" are tool levels (0 = not owned).
 const START_KITS := {
 	"tailor":  {"items": [["cotton", 9], ["leather", 3], ["wool", 2]], "tools": {}, "animals": []},
 	"cook":    {"items": [["wheat", 8], ["milk", 4], ["potato", 6]], "tools": {}, "animals": []},
-	"smith":   {"items": [["pickaxe", 1], ["iron_ore", 6], ["coal", 3]], "tools": {"pickaxe": 1}, "animals": []},
-	"rancher": {"items": [["wheat", 12]], "tools": {}, "animals": ["cow", "cow", "sheep", "sheep"]},
-	"farmer":  {"items": [["hoe", 1], ["can", 1], ["wheat_seeds", 12], ["cotton_seeds", 9], ["potato_seeds", 6]], "tools": {"hoe": 1, "can": 1}, "animals": []},
+	"smith":   {"items": [["pickaxe", 1], ["iron_ore", 10], ["coal", 5]], "tools": {"pickaxe": 1}, "animals": []},
+	"rancher": {"items": [["wheat", 12], ["milk", 4], ["rawhide", 3], ["wool", 2]], "tools": {}, "animals": ["cow", "cow", "sheep", "sheep"]},
+	"farmer":  {"items": [["hoe", 1], ["can", 1], ["wheat_seeds", 12], ["cotton_seeds", 9], ["potato_seeds", 6], ["wheat", 6], ["potato", 6]], "tools": {"hoe": 1, "can": 1}, "animals": []},
 }
 
 # --- Items ------------------------------------------------------------------
@@ -709,11 +710,17 @@ const SPOUSE_SPOT := Vector2i(-1, -1)   # unused: your spouse now keeps your sho
 const GOALS := [
 	["stock", "Put goods on a shelf in your shop"],
 	["make", "Make or plant something"],
+	["buy", "Buy supplies from a villager"],
 	["sell", "Sell 3 goods to customers"],
 	["talk", "Talk to 3 villagers"],
 	["board", "Read the market board in the square"],
 	["sleep", "Sleep in your bed to end the day"],
 ]
+
+## The "make" step names your own trade's first job, so day one has a clear start.
+const GOAL_MAKE := {"tailor": "Sew a shirt at your bench (3 cotton)", "cook": "Bake bread at your stove (2 wheat)",
+	"smith": "Smelt an iron bar at your forge", "rancher": "Tan leather on your rack", "farmer": "Till and plant seeds in your field"}
+const GOAL_HINT := {"buy": "Buy supplies from a villager (M: map)"}
 
 const GIFT_POINTS := {"loved": 80, "liked": 45, "neutral": 20}
 

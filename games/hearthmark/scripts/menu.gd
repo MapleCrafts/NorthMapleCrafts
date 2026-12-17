@@ -59,7 +59,7 @@ class Portrait extends Control:
 			var breath := 1.0 if (now / 900) % 2 == 1 else 0.0
 			# a beat after each breath the chest settles (frame 3; same as calm
 			# for most villagers, a 1px follow-through on curvy adult women)
-			if f == 0 and (now % 900) < 260:
+			if f == 0 and breath > 0.0 and (now % 900) < 160:   # once per breath, brief
 				f = 3
 			# clip to the card so the shoulders end at its bottom edge
 			var dst := Rect2((size.x - fw * PS) / 2, size.y - fh * PS - 4 + breath * PS, fw * PS, fh * PS - breath * PS)

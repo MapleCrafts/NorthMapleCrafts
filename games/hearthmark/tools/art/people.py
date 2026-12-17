@@ -781,7 +781,8 @@ def body_frame(look, view, step):
     look["_hy"] = hy + uy
     ov = look.get("overlays", [])
     # curvy follow-through: when the body rises, the bust lags a pixel behind
-    lag = kind == "wc" and look.get("bounce", True) and (swing != 0 or step == 5)
+    # (Alex 12-17: keep it subtle - only on one step of each stride and on the breath)
+    lag = kind == "wc" and look.get("bounce", True) and (step == 1 or step == 5)
 
     def ovl(layer, extra=0):
         for o in ov:

@@ -422,7 +422,11 @@ func draw_goals(s: Dictionary, top: float) -> void:
 		draw_style_box(sb, box)
 		if done:
 			draw_polyline(PackedVector2Array([box.position + Vector2(3, 7), box.position + Vector2(6, 10), box.position + Vector2(11, 3)]), Color.WHITE, 2.0, true)
-		btext(Vector2(r.position.x + 38, y), e[1], 13, MUTED if done else CREAM)
+		var label: String = e[1]
+		if e[0] == "make":
+			label = Data.GOAL_MAKE.get(game.gs.trade_of(game.me), label)
+		label = Data.GOAL_HINT.get(e[0], label)
+		btext(Vector2(r.position.x + 38, y), label, 13, MUTED if done else CREAM)
 		y += 24
 
 func draw_toasts() -> void:

@@ -128,8 +128,8 @@ const SCHEDULES := {
 	"nell": {"rest": 6,    # teaching, then the archive; a walk in the chapel meadow before supper
 		"day": [[420, "home"], [450, "work"], [960, "board"], [1000, "chapel|home"], [1080, "seat:cook"], [1260, "bed"]],
 		"off": [[480, "home"], [600, "chapel|home"], [720, "seat:cook"], [800, "work"], [1260, "bed"]]},
-	"saffi": {"rest": -1,  # the caravan camp; up the East Road to meet the wagons; the square in the evening
-		"day": [[420, "camp"], [600, "east_road"], [660, "camp"], [720, "seat:cook"], [800, "camp"], [1080, "square|seat:cook"], [1200, "camp"], [1320, "bed"]]},
+	"saffi": {"rest": -1,  # trades from her cart in the square all day; meets the wagons on the East Road before supper
+		"day": [[420, "camp"], [540, "square"], [720, "seat:cook"], [780, "square"], [1000, "east_road"], [1080, "square|seat:cook"], [1200, "camp"], [1320, "bed"]]},
 	"lucan": {"rest": 6,   # the office; an afternoon round of everyone's shops, taking notes
 		"day": [[450, "seat:cook"], [540, "work"], [720, "seat:cook"], [780, "work"], [960, "route:lucan"], [1080, "square|seat:cook"], [1140, "seat:cook"], [1380, "bed"]],
 		"off": [[540, "seat:cook"], [660, "square"], [780, "route:lucan"], [1080, "seat:cook"], [1380, "bed"]]},
