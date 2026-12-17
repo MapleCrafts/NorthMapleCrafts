@@ -50,6 +50,18 @@ func _initialize() -> void:
 				await process_frame
 			root.get_viewport().get_texture().get_image().save_png("%s/talk_%s.png" % [out, who])
 			print("saved talk ", who)
+	# "grit:<n>" args shoot the square with the player's grit set to n
+	for a in only:
+		if String(a).begins_with("grit:"):
+			var n := int(String(a).substr(5))
+			game.new_game("tailor")
+			game.screens.close()
+			game.teleport(Vector2i(52, 40))
+			game.gs.s["players"][game.me]["grit"] = n
+			for i in 30:
+				await process_frame
+			root.get_viewport().get_texture().get_image().save_png("%s/grit_%d.png" % [out, n])
+			print("saved grit ", n)
 	if only.size() > 0:
 		quit(0)
 		return

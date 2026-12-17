@@ -126,34 +126,69 @@ func draw_area() -> void:
 	text(Vector2(size.x / 2 - w / 2, 40), area, 18, Color.WHITE, w, HORIZONTAL_ALIGNMENT_CENTER)
 
 ## Grit is a lantern whose flame burns down as you work.
+## The grit gauge: a brass lantern on a glass oil tube (art/ui_grit_gauge.png,
+## drawn 3x). The oil level is your grit; the flame grows and shrinks with it,
+## and both turn red when you're running low.
+const GAUGE_S := 3.0
+const GAUGE_TUBE := Rect2i(10, 30, 6, 46)   # the tube's inside, in gauge pixels
+const OIL := [Color("7a3a10"), Color("b86418"), Color("e89a2a"), Color("f8c850"), Color("fff0a0")]
+const OIL_LOW := [Color("5a1410"), Color("9a2a14"), Color("c8461c"), Color("e8743a"), Color("f8b080")]
+
+func gauge_px(o: Vector2, x: float, y: float, w: float, h: float, c: Color) -> void:
+	draw_rect(Rect2(o + Vector2(x, y) * GAUGE_S, Vector2(w, h) * GAUGE_S), c)
+
 func draw_lantern() -> void:
 	var g: int = game.gs.grit(game.me)
-	var e := float(g) / Data.MAX_GRIT
-	var c := Vector2(size.x - 64, size.y - 150)
-	panel(Rect2(c.x - 44, c.y - 92, 88, 150))
-	var body: Texture2D = Art.tex("ui_grit_lantern")
+	var e := clampf(float(g) / Data.MAX_GRIT, 0.0, 1.0)
+	var frame: Texture2D = Art.tex("ui_grit_gauge")
 	var flame: Texture2D = Art.tex("ui_grit_flame")
-	if body and flame:
-		var sc := 3.0
-		var top := Vector2(c.x - 10 * sc, c.y - 84)
-		# warm glow in the glass, brighter with more grit
+	if frame and flame:
+		var o := Vector2(size.x - 26 * GAUGE_S - 22, size.y - 88 * GAUGE_S - 52)
+		var low := g < 30
+		panel(Rect2(o.x - 14, o.y - 8, 26 * GAUGE_S + 28, 88 * GAUGE_S + 38))
+		var oil: Array = OIL_LOW if low else OIL
+		# warm glow around the lantern, stronger with more grit
 		if e > 0.0:
-			var gl := Color(1.0, 0.72, 0.3, 0.10 + 0.28 * e)
-			if g < 30:
-				gl = Color(1.0, 0.4, 0.2, 0.18)
-			draw_circle(top + Vector2(10, 17) * sc, (5.0 + 5.0 * e) * sc, Color(gl.r, gl.g, gl.b, gl.a * 0.45))
-			draw_rect(Rect2(top + Vector2(5, 8) * sc, Vector2(10, 17) * sc), gl)
+			var gc := Color(1.0, 0.45, 0.2) if low else Color(1.0, 0.75, 0.35)
+			var pulse := 1.0 + sin(game.anim * 5.0) * 0.04
+			for i in 3:
+				draw_circle(o + Vector2(13, 14) * GAUGE_S, (10.0 + 6.0 * e + i * 5.0) * GAUGE_S * pulse * 0.5, Color(gc.r, gc.g, gc.b, (0.05 + 0.07 * e) / (i + 1)))
+		# dark glass behind the flame and the oil
+		gauge_px(o, 8, 8, 10, 14, Color(0.11, 0.09, 0.15, 0.85))
+		gauge_px(o, GAUGE_TUBE.position.x, GAUGE_TUBE.position.y, GAUGE_TUBE.size.x, GAUGE_TUBE.size.y, Color(0.1, 0.085, 0.15, 0.92))
+		# the oil column: lit on the left, a bright meniscus on top
+		var th := GAUGE_TUBE.size.y
+		var h := int(round(th * e))
+		if g > 0 and h == 0:
+			h = 1
+		if h > 0:
+			var tx := GAUGE_TUBE.position.x
+			var top := GAUGE_TUBE.end.y - h
+			gauge_px(o, tx, top, 6, h, oil[2])
+			gauge_px(o, tx + 1, top, 1, h, oil[3])
+			gauge_px(o, tx + 4, top, 2, h, oil[1])
+			gauge_px(o, tx, top, 6, 1, oil[4])
+			if h > 2:
+				gauge_px(o, tx, top + 1, 6, 1, oil[3])
+			# two bubbles drifting up through the oil
+			for b in 2:
+				var span := maxi(1, h - 3)
+				var by := GAUGE_TUBE.end.y - 1 - int(fmod(game.anim * (6.0 + b * 3.0) + b * 17.0, float(span)))
+				if by > top + 2:
+					gauge_px(o, tx + 2 + b * 2, by, 1, 1, oil[4])
+		# the flame in the lantern glass
+		if e > 0.0:
 			var row := clampi(int(ceil(e * 6.0)) - 1, 0, 5)
 			var fr := int(game.anim * 8.0) % 4
-			var tint := Color.WHITE if g >= 30 else Color(1.0, 0.75, 0.65)
-			draw_texture_rect_region(flame, Rect2(top + Vector2(4, 7) * sc, Vector2(12, 16) * sc), Rect2(fr * 12, row * 16, 12, 16), tint)
-		else:
-			draw_rect(Rect2(top + Vector2(5, 8) * sc, Vector2(10, 17) * sc), Color(0.05, 0.05, 0.08, 0.5))
-		draw_texture_rect(body, Rect2(top, Vector2(20, 32) * sc), false)
-		if e <= 0.0:
-			text(Vector2(c.x - 26, c.y - 30), "out", 14, Color(0.9, 0.6, 0.5), 52, HORIZONTAL_ALIGNMENT_CENTER)
-		text(Vector2(c.x - 44, c.y + 50), "Grit %d" % g, 15, Color.WHITE, 88, HORIZONTAL_ALIGNMENT_CENTER)
+			var tint := Color(1.0, 0.75, 0.65) if low else Color.WHITE
+			draw_texture_rect_region(flame, Rect2(o + Vector2(7, 5) * GAUGE_S, Vector2(12, 16) * GAUGE_S), Rect2(fr * 12, row * 16, 12, 16), tint)
+		draw_texture_rect(frame, Rect2(o, Vector2(26, 88) * GAUGE_S), false)
+		var label := "Grit %d" % g if g > 0 else "Out of grit"
+		var col := Color(1.0, 0.6, 0.5) if low else Color(1.0, 0.93, 0.78)
+		text(Vector2(o.x - 20, o.y + 88 * GAUGE_S + 20), label, 15, Color(0, 0, 0, 0.6), 26 * GAUGE_S + 42, HORIZONTAL_ALIGNMENT_CENTER)
+		text(Vector2(o.x - 21, o.y + 88 * GAUGE_S + 19), label, 15, col, 26 * GAUGE_S + 42, HORIZONTAL_ALIGNMENT_CENTER)
 		return
+	var c := Vector2(size.x - 64, size.y - 150)
 	var metal := Color(0.35, 0.3, 0.25)
 	draw_rect(Rect2(c.x - 10, c.y - 84, 20, 6), metal)
 	draw_rect(Rect2(c.x - 26, c.y - 76, 52, 96), Color(0.95, 0.85, 0.55, 0.12 + 0.2 * e))

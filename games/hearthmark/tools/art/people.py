@@ -71,6 +71,15 @@ TORSO_WC = T(6, 17, [
     ".tttttT.",
     ".tttttT.",
 ])
+# fuller bust (look["bust"] = 2): the curve spans three rows, with a centre shadow
+TORSO_WC2 = T(6, 17, [
+    "tttttttt",
+    "tyyttyyt",
+    "yyyTtyyT",
+    "yytTTytT",
+    "TTTttTTT",
+    ".tttttT.",
+])
 TORSO_W_BACK = T(6, 17, [
     "tttttttt",
     "ttttttTT",
@@ -195,6 +204,14 @@ TORSO_WC_S = T(5, 17, [
     "yttttTT.",
     ".TtttTT.",
     "..tttT..",
+])
+TORSO_WC2_S = T(4, 17, [
+    "...tttttt",
+    ".yytttttT",
+    "yyyttttTT",
+    "yyttttTT.",
+    ".TTtttTT.",
+    "...tttT..",
 ])
 HIPS_W_S = T(6, 23, [
     ".pppPP.",
@@ -503,6 +520,10 @@ def draw_skirt(im, look, view, swing, hy, sk):
     hem = {"mini": 26, "short": 27, "knee": 29, "midi": 31, "long": 33}[sk.get("length", "knee")] + (5 if child else 0)
     hem = min(hem, 33)
     flare = sk.get("flare", 0.33)
+    kick = 0
+    if sk.get("bounce") and swing != 0:
+        hem -= 1          # the hem lifts as she steps...
+        kick = 1          # ...and flares out a pixel on the side it swings to
     x0, x1 = HIPS_SPAN.get(kind, (6, 13))
     rows = hem - top + 1
     for k in range(rows):
@@ -515,6 +536,11 @@ def draw_skirt(im, look, view, swing, hy, sk):
                 lo, hi = x0 + 1, x1 - 1
             sw = swing if t > 0.55 else 0
             lo += sw; hi += sw
+            if kick and k >= rows - 2:
+                if swing > 0:
+                    hi += 1
+                else:
+                    lo -= 1
             cx = (lo + hi) / 2
             for x in range(lo, hi + 1):
                 sh = 2
@@ -546,6 +572,8 @@ def draw_skirt(im, look, view, swing, hy, sk):
             back = (14 if kind == "wc" else 13) + int(k * flare * 0.9)
             sw = swing if t > 0.55 else 0
             front += sw; back += sw
+            if kick and k >= rows - 2:
+                back += 1
             for x in range(front, back + 1):
                 sh = 2
                 if x == front:
@@ -623,11 +651,13 @@ def draw_hoodie_bits(im, look, view, hy, hd):
                 put(im, x, y + hy, r[2] if x < 13 else r[1])
 
 def draw_corset(im, look, view, hy, cs):
-    """A laced bodice over the top (front: lacing down the middle)."""
+    """A laced waist cincher from under the bust to the hips (front: lacing down the middle).
+    It sits below the bust so the top's shading above it still shows the figure."""
     r = cs["ramp"]
     lace = cs.get("lace") or r
+    top = 21 if look["body"] == "wc" else 20
     if view == "down":
-        for y in range(19, 23):
+        for y in range(top, 23):
             for x in range(7, 13):
                 c = r[2]
                 if x == 7:
@@ -635,14 +665,16 @@ def draw_corset(im, look, view, hy, cs):
                 if x == 12:
                     c = r[1]
                 put(im, x, y + hy, c)
-        for y in range(19, 23):
+        for y in range(top, 23):
             put(im, 9 + (y % 2), y + hy, lace[4])
+        put(im, 8, top + hy, lace[3])
+        put(im, 11, top + hy, lace[3])
     elif view == "up":
-        for y in range(19, 23):
+        for y in range(top, 23):
             for x in range(7, 13):
                 put(im, x, y + hy, r[2] if x not in (7, 12) else r[1])
     else:
-        for y in range(19, 23):
+        for y in range(top, 23):
             for x in range(8, 12):
                 put(im, x, y + hy, r[2] if x > 8 else r[3])
 
@@ -707,7 +739,7 @@ def body_frame(look, view, step):
             al, ar, tor, hips, head = ARM_L_C, ARM_R_C, TORSO_C, HIPS_C, (HEAD_C_BACK if back else HEAD_C)
         elif kind == "wc":
             ly, lx, rx, L, R = 27, 6, 10, LEG_W_L, LEG_W_R
-            al, ar, tor, hips, head = ARM_L, ARM_R, (TORSO_W_BACK if back else TORSO_WC), HIPS_WC, (HEAD_F_BACK if back else HEAD_F)
+            al, ar, tor, hips, head = ARM_L, ARM_R, (TORSO_W_BACK if back else (TORSO_WC2 if look.get("bust") == 2 else TORSO_WC)), HIPS_WC, (HEAD_F_BACK if back else HEAD_F)
         elif kind == "w":
             ly, lx, rx, L, R = 27, 6, 10, LEG_WS_L, LEG_WS_R
             al, ar, tor, hips, head = ARM_L, ARM_R, (TORSO_W_BACK if back else TORSO_W), HIPS_W, (HEAD_F_BACK if back else HEAD_F)
@@ -765,7 +797,7 @@ def body_frame(look, view, step):
         if child:
             tor, hips, arm, head, hip_y, armback = TORSO_C_S, HIPS_C_S, ARM_C_S, HEAD_C_S, 29, T(11, 23, ["A", "A", "A"])
         elif kind == "wc":
-            tor, hips, arm, head, hip_y, armback = TORSO_WC_S, HIPS_WC_S, ARM_S, HEAD_S, 27, ARM_S_BACK
+            tor, hips, arm, head, hip_y, armback = (TORSO_WC2_S if look.get("bust") == 2 else TORSO_WC_S), HIPS_WC_S, ARM_S, HEAD_S, 27, ARM_S_BACK
         elif kind == "w":
             tor, hips, arm, head, hip_y, armback = TORSO_W_S, HIPS_W_S, ARM_S, HEAD_S, 27, ARM_S_BACK
         elif kind == "mb":
@@ -821,7 +853,7 @@ def sheet(look):
     return grid(rows)
 
 def make_look(body="w", skin="fair", top="8a4a8c", sleeve=None, bottom="3a3040", shoes="4a3428", eyes="2a2030",
-              overlays=(), hair=None, beard=None, style=None, pattern=None, lips=None, liner=None, legwear=None, bounce=True):
+              overlays=(), hair=None, beard=None, style=None, pattern=None, lips=None, liner=None, legwear=None, bounce=True, bust=1):
     """body: 'w' woman (slim/average), 'wc' curvy woman, 'm' man, 'mb' broad man, 'c' child.
     style: dict(sleeves='long'|'elbow'|'short'|'none', neck='crew'|'v'|'deep_v'|'scoop'|'square'|'off',
                 top_pattern='plaid'|'stripes'|'ringer', bottom='pants'|'jeans'|'shorts', boots=0..5)
@@ -857,7 +889,7 @@ def make_look(body="w", skin="fair", top="8a4a8c", sleeve=None, bottom="3a3040",
         # ("name", colour[, trim colour])
         pc = WL.P[o[0]]
         ovs.append({"layer": pc["layer"], "piece": pc, "ramp": mat(o[1]), "trim": mat(o[2]) if len(o) > 2 else mat(o[1])})
-    look = {"body": body, "mats": mats, "overlays": ovs, "style": st, "bounce": bounce}
+    look = {"body": body, "mats": mats, "overlays": ovs, "style": st, "bounce": bounce, "bust": bust}
     if hair:
         look["hair"] = (hair[0], mat(hair[1]))
     if beard:

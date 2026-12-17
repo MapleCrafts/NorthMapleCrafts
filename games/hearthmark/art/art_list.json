@@ -1407,6 +1407,13 @@
   "spec": "20 x 32, drawn 3x, glass see-through"
  },
  {
+  "file": "ui_grit_gauge.png",
+  "group": "Interface",
+  "what": "grit gauge frame (HUD)",
+  "size": "26 x 88",
+  "spec": "26 x 88, drawn 3x; lantern glass and oil tube see-through"
+ },
+ {
   "file": "ui_grit_flame.png",
   "group": "Interface",
   "what": "grit lantern flame",

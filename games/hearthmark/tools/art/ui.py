@@ -167,6 +167,90 @@ def grit_lantern():
         put(im, x, 23, BR[2])
     return selout(im)
 
+# ---- the grit gauge: a brass lantern on top of a glass oil tube. The HUD draws
+# the flame behind the lantern glass and the oil level inside the tube, then this
+# frame over both. Layout (pixels): lantern glass x 8-17 y 8-21; tube inside
+# x 10-15 y 30-75 (GAUGE_TUBE in hud.gd); foot y 78-87.
+def grit_gauge():
+    W_, H_ = 26, 88
+    im = new(W_, H_)
+    L = lambda x, lo, hi, mid=13: hi if x < mid else lo     # lit on the left
+    # handle ring
+    for (x, y) in ((11, 0), (12, 0), (13, 0), (14, 0), (10, 1), (15, 1), (10, 2), (15, 2), (11, 3), (14, 3)):
+        put(im, x, y, BR[4] if x < 13 else BR[2])
+    # cap: stepped dome, vent band of little holes
+    for x in range(10, 16):
+        put(im, x, 4, BR[5] if x < 13 else BR[3])
+    for x in range(8, 18):
+        put(im, x, 5, BR[4] if x < 13 else BR[2])
+    for x in range(6, 20):
+        c = IRONU[4] if x < 13 else IRONU[2]
+        if x % 2 == 1 and 8 <= x <= 17:
+            c = IRONU[0]
+        put(im, x, 6, c)
+    for x in range(5, 21):
+        put(im, x, 7, BR[3] if x < 13 else BR[1])
+    # glass chamber: posts, a top and bottom rail, slightly bowed glass glints
+    for y in range(8, 22):
+        put(im, 5, y, IRONU[5]); put(im, 6, y, IRONU[3]); put(im, 7, y, IRONU[1])
+        put(im, 18, y, IRONU[3]); put(im, 19, y, IRONU[2]); put(im, 20, y, IRONU[1])
+    for y in range(9, 16):
+        put(im, 9, y, (255, 255, 255, 70))
+    for y in range(11, 14):
+        put(im, 16, y, (255, 255, 255, 45))
+    # a thin guard wire across the glass
+    for x in range(8, 18):
+        put(im, x, 15, (40, 36, 52, 150))
+    # burner and base
+    for x in range(11, 15):
+        put(im, x, 20, BR[3] if x < 13 else BR[2])
+        put(im, x, 21, BR[2])
+    for x in range(5, 21):
+        put(im, x, 22, BR[5] if x < 13 else BR[3])
+        put(im, x, 23, BR[3] if x < 13 else BR[1])
+    for x in range(7, 19):
+        put(im, x, 24, IRONU[3] if x < 13 else IRONU[1])
+    # neck into the tube (a little valve wheel on the side)
+    for y in range(25, 29):
+        for x in range(10, 16):
+            put(im, x, y, BR[4] if x < 12 else BR[3] if x < 14 else BR[1])
+    for (x, y) in ((17, 25), (18, 26), (17, 27), (16, 26)):
+        put(im, x, y, IRONU[4])
+    put(im, 17, 26, BR[3])
+    # the tube: brass rails either side of the glass, clamps every 11 rows
+    top, bot = 29, 76
+    for y in range(top, bot + 1):
+        put(im, 7, y, IRONU[3]); put(im, 8, y, IRONU[5]); put(im, 9, y, IRONU[2])
+        put(im, 16, y, IRONU[3]); put(im, 17, y, IRONU[2]); put(im, 18, y, IRONU[1])
+    for x in range(7, 19):
+        put(im, x, top, BR[5] if x < 13 else BR[3])
+    for cy in (41, 53, 65):
+        for x in list(range(6, 10)) + list(range(16, 20)):
+            put(im, x, cy, BR[5] if x < 13 else BR[3])
+            put(im, x, cy + 1, BR[2] if x < 13 else BR[1])
+        put(im, 6, cy, BR[6]); put(im, 19, cy + 1, BR[0])
+    # tick marks on the right rail: quarter, half, three quarters
+    for ty in (41, 53, 65):
+        pass
+    for ty in (35, 47, 58, 70):
+        put(im, 19, ty, BR[4]); put(im, 20, ty, BR[2])
+    # glass glint down the left of the tube (drawn over the oil too)
+    for y in range(top + 2, bot - 1):
+        put(im, 10, y, (255, 255, 255, 55))
+    # foot: a stepped brass base with rivets
+    for x in range(5, 21):
+        put(im, x, 77, BR[5] if x < 13 else BR[3])
+        put(im, x, 78, BR[3] if x < 13 else BR[2])
+    for x in range(3, 23):
+        put(im, x, 79, IRONU[4] if x < 13 else IRONU[2])
+        put(im, x, 80, IRONU[3] if x < 13 else IRONU[1])
+        put(im, x, 81, IRONU[2] if x < 13 else IRONU[1])
+    for x in (5, 9, 16, 20):
+        put(im, x, 80, BR[4])
+    for x in range(2, 24):
+        put(im, x, 82, IRONU[1])
+    return selout(im)
+
 def grit_flames():
     """6 sizes (rows, smallest first) x 4 flicker frames (columns), each 12 x 16.
     The flame's base sits on the bottom row, centred between columns 5 and 6."""
@@ -207,6 +291,7 @@ def all_ui():
         "ui_slot": (x2(slot()), "hotbar / inventory slot", "48 x 48"),
         "ui_slot_selected": (x2(slot(True)), "selected slot", "48 x 48"),
         "ui_grit_lantern": (grit_lantern(), "grit lantern body (HUD)", "20 x 32, drawn 3x, glass see-through"),
+        "ui_grit_gauge": (grit_gauge(), "grit gauge frame (HUD)", "26 x 88, drawn 3x; lantern glass and oil tube see-through"),
         "ui_grit_flame": (grit_flames(), "grit lantern flame", "6 sizes (rows) x 4 flicker frames, 12 x 16 each"),
         "ui_sign": (x2(sign()), "building name sign", "48 x 24, 9-slice with 8 px margins"),
         "ui_button": (x2(button("normal")), "button", "48 x 24, 9-slice with 6 px margins"),
