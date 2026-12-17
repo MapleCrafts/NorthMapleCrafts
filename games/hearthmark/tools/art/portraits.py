@@ -106,8 +106,10 @@ def is_sweetheart(look):
 def sweet_edge(look, x):
     """Top edge (y) of a sweetheart corset at column x: arcs over each side, a dip in the middle."""
     rx, ry, off, byc = bust_geom(look)
-    # one straight, continuous neckline across the chest
-    return int(round(byc + 1.5))
+    # one continuous neckline, lowest in the middle and curving gently up toward
+    # the sides as the bodice wraps around the body (no notch)
+    ax = min(13.0, abs(x + 0.5 - CX))
+    return int(round(byc + 1.5 - 2.6 * (ax / 13.0) ** 2))
 
 
 def in_bust(look, x, y):
@@ -373,9 +375,8 @@ def body(cv, look, name):
             cy0 += 1
         if sweet:
             shade_bust()                               # the corset itself is shaped by the bust
-            e = sweet_edge(look, CX)
             for x in range(CX - 13, CX + 14):
-                cv.put(x, e, lace[3])                  # the trim stays one clean line
+                cv.put(x, sweet_edge(look, max(CX - 12, min(CX + 12, x))), lace[3])   # the trim stays one clean line
         for y in range(cy0 + 1, PH):
             cv.put(CX - 1 + (y % 2) * 2, y, lace[4])
         if not wc_:
