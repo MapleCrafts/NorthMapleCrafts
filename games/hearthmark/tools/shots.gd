@@ -38,6 +38,18 @@ func _initialize() -> void:
 		var img := root.get_viewport().get_texture().get_image()
 		img.save_png("%s/%s.png" % [out, s[0]])
 		print("saved ", s[0])
+	# "talk:<villager>" args shoot a conversation box with that villager
+	for a in only:
+		if String(a).begins_with("talk:"):
+			var who := String(a).substr(5)
+			game.new_game("tailor")
+			game.screens.close()
+			game.teleport(Vector2i(52, 40))
+			game.screens.talk(who)
+			for i in 30:
+				await process_frame
+			root.get_viewport().get_texture().get_image().save_png("%s/talk_%s.png" % [out, who])
+			print("saved talk ", who)
 	if only.size() > 0:
 		quit(0)
 		return

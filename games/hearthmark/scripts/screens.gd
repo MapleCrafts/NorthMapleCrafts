@@ -216,6 +216,7 @@ func talk(id: String) -> void:
 	if not jobless and d["trade"] != "":
 		opts.append(["Ask about buying %s" % Data.PROPERTIES[d["trade"]]["name"], func(): buy_out(id)])
 	opts.append(["Goodbye", close])
+	game.menu.portrait = "npc_" + id
 	show(d["name"], text, opts)
 
 func gift(id: String) -> void:

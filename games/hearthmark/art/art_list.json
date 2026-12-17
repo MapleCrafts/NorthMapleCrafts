@@ -3,245 +3,245 @@
   "file": "player_tailor.png",
   "group": "People",
   "what": "You, as the Tailor",
-  "size": "80 x 144",
+  "size": "120 x 144",
   "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "player_cook.png",
   "group": "People",
   "what": "You, as the Cook",
-  "size": "80 x 144",
+  "size": "120 x 144",
   "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "player_smith.png",
   "group": "People",
   "what": "You, as the Smith",
-  "size": "80 x 144",
+  "size": "120 x 144",
   "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "player_rancher.png",
   "group": "People",
   "what": "You, as the Rancher",
-  "size": "80 x 144",
+  "size": "120 x 144",
   "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "player_farmer.png",
   "group": "People",
   "what": "You, as the Farmer",
-  "size": "80 x 144",
+  "size": "120 x 144",
   "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_maren.png",
   "group": "People",
   "what": "Maren Ostby, farmer",
-  "size": "80 x 144",
+  "size": "120 x 144",
   "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_cal.png",
   "group": "People",
   "what": "Cal Whitlock, rancher",
-  "size": "80 x 144",
+  "size": "120 x 144",
   "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_ines.png",
   "group": "People",
   "what": "Ines Varga, tailor",
-  "size": "80 x 144",
+  "size": "120 x 144",
   "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_hob.png",
   "group": "People",
   "what": "Hob Pennant, cook",
-  "size": "80 x 144",
+  "size": "120 x 144",
   "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_greta.png",
   "group": "People",
   "what": "Greta Strand, smith",
-  "size": "80 x 144",
+  "size": "120 x 144",
   "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_saffi.png",
   "group": "People",
   "what": "Saffi Dune, caravan trader",
-  "size": "80 x 144",
+  "size": "120 x 144",
   "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_nell.png",
   "group": "People",
   "what": "Nell Quill, town record-keeper",
-  "size": "80 x 144",
+  "size": "120 x 144",
   "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_otto.png",
   "group": "People",
   "what": "Otto Reeve, carpenter and reeve",
-  "size": "80 x 144",
+  "size": "120 x 144",
   "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_pip.png",
   "group": "People",
   "what": "Pip Ostby, Maren's grown son",
-  "size": "80 x 144",
+  "size": "120 x 144",
   "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_junie.png",
   "group": "People",
   "what": "Junie Whitlock, Cal's daughter",
-  "size": "80 x 144",
+  "size": "120 x 144",
   "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_teo.png",
   "group": "People",
   "what": "Teo Lark, Ines's apprentice",
-  "size": "80 x 144",
+  "size": "120 x 144",
   "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_sela.png",
   "group": "People",
   "what": "Sela Pennant, Hob's wife",
-  "size": "80 x 144",
+  "size": "120 x 144",
   "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_ansel.png",
   "group": "People",
   "what": "Ansel Strand, Greta's brother",
-  "size": "80 x 144",
+  "size": "120 x 144",
   "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_tamsin.png",
   "group": "People",
   "what": "Tamsin Reeve, Otto's granddaughter",
-  "size": "80 x 144",
+  "size": "120 x 144",
   "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_lucan.png",
   "group": "People",
   "what": "Lucan Gilt, rival company agent",
-  "size": "80 x 144",
+  "size": "120 x 144",
   "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_tobin.png",
   "group": "People",
   "what": "Old Tobin Rook, retired delver",
-  "size": "80 x 144",
+  "size": "120 x 144",
   "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_corin.png",
   "group": "People",
   "what": "Corin Rook, street mapper",
-  "size": "80 x 144",
+  "size": "120 x 144",
   "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_wren.png",
   "group": "People",
   "what": "Wren Halloway, ferry keeper",
-  "size": "80 x 144",
+  "size": "120 x 144",
   "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_moss.png",
   "group": "People",
   "what": "Moss Halloway, Wren's brother",
-  "size": "80 x 144",
+  "size": "120 x 144",
   "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_ashby.png",
   "group": "People",
   "what": "Granny Ashby, herbalist",
-  "size": "80 x 144",
+  "size": "120 x 144",
   "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_dessa.png",
   "group": "People",
   "what": "Dessa Marlow, apothecary",
-  "size": "80 x 144",
+  "size": "120 x 144",
   "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_pryor.png",
   "group": "People",
   "what": "Doc Amos Pryor, doctor",
-  "size": "80 x 144",
+  "size": "120 x 144",
   "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_bram.png",
   "group": "People",
   "what": "Bram Tolliver, fiddler and lamplighter",
-  "size": "80 x 144",
+  "size": "120 x 144",
   "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_thorne.png",
   "group": "People",
   "what": "Keeper Ilse Thorne, shrine keeper",
-  "size": "80 x 144",
+  "size": "120 x 144",
   "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_lyle.png",
   "group": "People",
   "what": "Lyle Brandt, postmaster",
-  "size": "80 x 144",
+  "size": "120 x 144",
   "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_joss.png",
   "group": "People",
   "what": "Joss Harrow, night watchman",
-  "size": "80 x 144",
+  "size": "120 x 144",
   "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "customer_1.png",
   "group": "People",
   "what": "Shopper 1",
-  "size": "80 x 144",
+  "size": "120 x 144",
   "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "customer_2.png",
   "group": "People",
   "what": "Shopper 2",
-  "size": "80 x 144",
+  "size": "120 x 144",
   "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "customer_3.png",
   "group": "People",
   "what": "Shopper 3",
-  "size": "80 x 144",
+  "size": "120 x 144",
   "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "customer_4.png",
   "group": "People",
   "what": "Shopper 4",
-  "size": "80 x 144",
+  "size": "120 x 144",
   "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {

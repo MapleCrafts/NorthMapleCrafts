@@ -96,15 +96,21 @@ All art is pixel art at 16 px per map tile, shown at 2x, in one shared
 palette (cool purple shadows, warm highlights, outlines tinted by the colour
 they touch). The game's art lives in `art/` and is made by
 `python3 tools/art/make_art.py` (needs Pillow). Each part of the art has its
-own module in `tools/art/` (characters in `people.py` + `cast.py`, ground in
-`tiles.py`, buildings in `buildings.py`, and so on; see the top of
-`make_art.py`). `art/art_list.json` lists every piece, its size and layout.
+own module in `tools/art/` (characters in `people.py` + `cast.py`, grass,
+dirt and paving in `ground.py`, buildings in `buildings2.py` built from the
+kit in `house.py` (walls, roofs, windows, doors, chimneys), and so on; see the
+top of `make_art.py`). `python3 tools/art/buildings2.py <name>` previews one
+building at 5x in /tmp. `art/art_list.json` lists every piece, its size and layout.
 
-People are sheets of 4 x 4 frames of 20 x 36 px (rows: down, left, right, up;
-columns: stand, step, stand, step; feet on row 34). Characters are paper
-dolls: a body (`w` woman, `m` man, `c` child), a hair style, a beard and
-clothes/hats from `wear_lib.py`, each in any colour, so a new villager is
-one line in `cast.py`.
+People are sheets of 6 x 4 frames of 20 x 36 px (rows: down, left, right, up;
+columns: stand, step, stand, step, then two breathing-idle frames; feet on
+row 34). `art.gd` plays columns 0-3 when walking and 4-5 when standing, and
+the talk box shows the front idle as a portrait. Characters are paper dolls:
+a body (`w` slim woman, `wc` curvy woman, `m` man, `mb` broad man, `c`
+child), a hair style (`hair_lib.py`), a beard, and clothes built from a few
+words (sleeve length, neckline, jeans/skirt/shorts, skirt length, jacket,
+hoodie, corset, legwear, pattern) plus hats and extras from `wear_lib.py`,
+each in any colour, so a new villager is one line in `cast.py`.
 
 To hand-edit a picture, put your copy in `art/custom/` with the same name:
 `make_art.py` copies those over its own output last. `art/stand-in/` (the old

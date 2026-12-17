@@ -647,3 +647,73 @@ piece("bow", "hat",   # ribbon bow for children / young women, on the back of th
       T(12, 6, ["v.v", "vvv"]),
       T(12, 7, ["v.v", "vvv", "v.v"]),
       T(8, 9, ["vv.vv", ".vvv.", "vv.vv"]))
+
+# ------------------------------------------------------------------ second pass: modern hats and bits
+piece("beanie", "hat",
+      T(4, 3, [
+          "....####....",
+          "..########..",
+          ".##########.",
+          "############",
+          "############",
+          "vvvvvvvvvvvv",
+          "uuuuuuuuuuuu",
+      ]),
+      T(4, 3, [
+          "....####....",
+          "..########..",
+          ".##########.",
+          "############",
+          "############",
+          ".vvvvvvvvvvv",
+          ".uuuuuuuuuuu",
+      ]),
+      T(4, 3, [
+          "....####....",
+          "..########..",
+          ".##########.",
+          "############",
+          "############",
+          "vvvvvvvvvvvv",
+          "uuuuuuuuuuuu",
+      ]))
+piece("cap_back", "hat",   # a cap worn backwards: the brim sticks out behind
+      T(4, 4, [
+          "...######...",
+          ".##########.",
+          "############",
+          "vvvvvvvvvvvv",
+      ]),
+      T(4, 4, [
+          "...######.....",
+          ".##########...",
+          "############..",
+          "vvvvvvvvvvvvhh",
+      ]),
+      T(4, 4, [
+          "...######...",
+          ".##########.",
+          "############",
+          "vvvvvvvvvvvv",
+          "...hhhhhh...",
+      ]))
+piece("flower_crown", "hat",
+      T(4, 6, ["v.H.v.v.H.v.", "hhhhhhhhhhhh"]),
+      T(4, 6, ["v.H.v.v.H...", "hhhhhhhhhhh."]),
+      T(4, 6, ["v.H.v.v.H.v.", "hhhhhhhhhhhh"]))
+piece("headband", "hat",
+      T(4, 7, ["vvvvvvvvvvvv"]),
+      T(4, 7, ["vvvvvvvvvvvv"]),
+      T(4, 7, ["vvvvvvvvvvvv"]))
+piece("round_glasses", "top",
+      T(6, 10, ["hhh..hhh", "h.hhhh.h"]),
+      T(4, 11, ["ooo."]),
+      None)
+piece("earrings", "top",
+      T(5, 13, ["v........v"]),
+      T(9, 13, ["v"]),
+      None)
+piece("headphones", "hat",   # resting round the neck
+      T(6, 16, ["hh....hh", ".hhhhhh."]),
+      T(8, 16, ["hhh"]),
+      T(6, 16, ["hhhhhhhh"]))

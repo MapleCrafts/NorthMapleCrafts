@@ -304,23 +304,30 @@ func delves() -> void:
 	check(s["requests"].size() <= 4, "no more than 4 requests at once")
 	# courting and marriage
 	s["gifted"] = {}
-	s["friend"]["hob"] = 150
+	s["friend"]["hob"] = 210
 	game.gs.add_item("ribbon", 1)
 	game.do("gift", {"npc": "hob", "slot": slot_of("ribbon")})
-	check(s["courting"] == "" and game.gs.count("ribbon") == 1, "a ribbon below 8 hearts is politely refused")
-	s["friend"]["hob"] = 210
-	game.do("gift", {"npc": "hob", "slot": slot_of("ribbon")})
-	check(s["courting"] == "hob" and game.gs.count("ribbon") == 0, "a ribbon at 8 hearts starts courting")
+	check(s["courting"] == "", "friends-only villagers (Hob) can't be courted")
+	if game.gs.count("ribbon") > 0:
+		game.gs.remove_item("ribbon", game.gs.count("ribbon"))
 	s["gifted"] = {}
-	s["friend"]["hob"] = 250
+	s["friend"]["greta"] = 150
+	game.gs.add_item("ribbon", 1)
+	game.do("gift", {"npc": "greta", "slot": slot_of("ribbon")})
+	check(s["courting"] == "" and game.gs.count("ribbon") == 1, "a ribbon below 8 hearts is politely refused")
+	s["friend"]["greta"] = 210
+	game.do("gift", {"npc": "greta", "slot": slot_of("ribbon")})
+	check(s["courting"] == "greta" and game.gs.count("ribbon") == 0, "a ribbon at 8 hearts starts courting")
+	s["gifted"] = {}
+	s["friend"]["greta"] = 250
 	game.gs.add_item("pact_ring", 1)
-	game.do("gift", {"npc": "hob", "slot": slot_of("pact_ring")})
-	check(s["spouse"] == "hob" and s["courting"] == "", "a pact ring at 10 hearts: married")
+	game.do("gift", {"npc": "greta", "slot": slot_of("pact_ring")})
+	check(s["spouse"] == "greta" and s["courting"] == "", "a pact ring at 10 hearts: married")
 	var lines: Array = game.actions.end_day(false)
 	check(" ".join(lines).contains("Pact Stone"), "the wedding is in the morning summary")
 	s["minutes"] = 1200
 	game.refresh_people()
-	check(game.npc_tiles.get(Data.SPOUSE_SPOT, "") == "hob", "your spouse is home in the evening")
+	check(game.npc_tiles.get(Data.SPOUSE_SPOT, "") == "greta", "your spouse is home in the evening")
 	s["minutes"] = 700
 	game.refresh_people()
 	check(game.npc_tiles.get(Data.SPOUSE_SPOT, "") == "", "and at work during store hours")

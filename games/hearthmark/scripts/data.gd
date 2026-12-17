@@ -338,6 +338,241 @@ const NPCS := {
 			"The founders built the square in a ring. Five doors and a sixth that faces nowhere.",
 		],
 	},
+	# --- the rest of the town: friends, and six more marriage candidates
+	"pip": {
+		"loves": ["cornbread", "steel_lantern"], "likes": ["bread", "corn", "hat"], "birthday": [0, 5],
+		"name": "Pip Ostby", "trade": "", "tile": Vector2i(20, 38),
+		"body": Color(0.35, 0.55, 0.30), "hat": Color(0.25, 0.2, 0.15), "hair": Color(0.3, 0.2, 0.12),
+		"role": "Maren's son, works the fields and wants more",
+		"sells": [],
+		"buys": [],
+		"lines": [
+			"Mum says the soil is in our blood. I say it's under my nails. Same thing, I guess.",
+			"There's a whole world past the river. I've seen exactly none of it.",
+			"If you ever need a hand at the fields, I'm cheap. Very cheap. Please.",
+		],
+	},
+	"junie": {
+		"loves": ["aged_cheese", "boots"], "likes": ["milk", "leather", "cornbread"], "birthday": [1, 11],
+		"name": "Junie Whitlock", "trade": "", "tile": Vector2i(19, 29),
+		"body": Color(0.75, 0.30, 0.30), "hat": Color(0.25, 0.2, 0.15), "hair": Color(0.3, 0.2, 0.12),
+		"role": "Cal's daughter, runs the herd",
+		"sells": [],
+		"buys": [],
+		"lines": [
+			"The herd likes me more than Dad. Don't tell him. He knows.",
+			"I've been up since four. Talk fast or walk with me.",
+			"Every calf born on this ranch has a name. I've never forgotten one.",
+		],
+	},
+	"teo": {
+		"loves": ["fine_dress", "ribbon"], "likes": ["cloth", "wool_cloth", "needles"], "birthday": [2, 8],
+		"name": "Teo Lark", "trade": "", "tile": Vector2i(87, 34),
+		"body": Color(0.90, 0.86, 0.75), "hat": Color(0.25, 0.2, 0.15), "hair": Color(0.3, 0.2, 0.12),
+		"role": "Ines's apprentice tailor",
+		"sells": [],
+		"buys": [],
+		"lines": [
+			"Ines says my seams wander. I say they explore.",
+			"One day I'll have my own shop. Small. Expensive. Perfect.",
+			"You can tell everything about a person from their buttons. Yours are fine. Mostly.",
+		],
+	},
+	"sela": {
+		"loves": ["butter_cake", "painting"], "likes": ["pumpkin_soup", "bread", "flowerbox"], "birthday": [3, 3],
+		"name": "Sela Pennant", "trade": "", "tile": Vector2i(66, 53),
+		"body": Color(0.88, 0.70, 0.25), "hat": Color(0.25, 0.2, 0.15), "hair": Color(0.3, 0.2, 0.12),
+		"role": "Hob's wife, runs the Lantern's front room",
+		"sells": [],
+		"buys": [],
+		"lines": [
+			"Hob cooks. I make sure people pay for it. It's a good marriage.",
+			"Sit down if you like. Nobody's ever too busy for tea at the Lantern.",
+			"I hear every bit of gossip in this town eventually. Usually twice.",
+		],
+	},
+	"ansel": {
+		"loves": ["stew", "steel_knife"], "likes": ["iron_bar", "cornbread", "potato_pie"], "birthday": [1, 9],
+		"name": "Ansel Strand", "trade": "", "tile": Vector2i(77, 33),
+		"body": Color(0.66, 0.20, 0.20), "hat": Color(0.25, 0.2, 0.15), "hair": Color(0.3, 0.2, 0.12),
+		"role": "Greta's brother, works the bellows",
+		"sells": [],
+		"buys": [],
+		"lines": [
+			"Greta does the hammering. I do the talking. And the bellows. Mostly the talking.",
+			"Ever tried to sleep with a forge going all night? Don't.",
+			"I'm stronger than I look. Which is saying something, because I look very strong.",
+		],
+	},
+	"tamsin": {
+		"loves": ["butter_cake", "plant"], "likes": ["bread", "ribbon", "corn"], "birthday": [0, 15],
+		"name": "Tamsin Reeve", "trade": "", "tile": Vector2i(74, 18),
+		"body": Color(0.85, 0.45, 0.55), "hat": Color(0.25, 0.2, 0.15), "hair": Color(0.3, 0.2, 0.12),
+		"role": "Otto's granddaughter",
+		"sells": [],
+		"buys": [],
+		"lines": [
+			"Grandpa says I ask too many questions. Why does he say that?",
+			"I found a beetle that looks like a tiny knight. Want to see? He's in my pocket.",
+			"Miss Quill says the Pact Stone is older than the river. That's very old.",
+		],
+	},
+	"lucan": {
+		"loves": ["tailored_coat", "pact_ring"], "likes": ["steel_lantern", "aged_cheese", "fine_dress"], "birthday": [2, 19],
+		"name": "Lucan Gilt", "trade": "", "tile": Vector2i(58, 34),
+		"body": Color(0.95, 0.93, 0.88), "hat": Color(0.25, 0.2, 0.15), "hair": Color(0.3, 0.2, 0.12),
+		"role": "Agent for a city trading company",
+		"sells": [],
+		"buys": [],
+		"lines": [
+			"My employers admire this town. Such a charming little market.",
+			"Five trades, five families. Rather inefficient, wouldn't you say?",
+			"If you ever want to grow, truly grow, my company could make you an offer.",
+		],
+	},
+	"tobin": {
+		"loves": ["steel_lantern", "stew"], "likes": ["coal", "iron_ore", "porridge"], "birthday": [3, 18],
+		"name": "Tobin Rook", "trade": "", "tile": Vector2i(64, 64),
+		"body": Color(0.48, 0.42, 0.32), "hat": Color(0.25, 0.2, 0.15), "hair": Color(0.3, 0.2, 0.12),
+		"role": "Retired delver who worked the old quarry",
+		"sells": [],
+		"buys": [],
+		"lines": [
+			"Forty years under this town. My knees remember every one of them.",
+			"The streets below aren't empty. Don't let anyone tell you they are.",
+			"My grandson draws maps. I tell him where not to go. He goes anyway.",
+		],
+	},
+	"corin": {
+		"loves": ["flare", "old_coin"], "likes": ["wedge", "bread", "hat"], "birthday": [1, 16],
+		"name": "Corin Rook", "trade": "", "tile": Vector2i(41, 34),
+		"body": Color(0.85, 0.80, 0.69), "hat": Color(0.25, 0.2, 0.15), "hair": Color(0.3, 0.2, 0.12),
+		"role": "Tobin's grandson, maps the buried streets",
+		"sells": [],
+		"buys": [],
+		"lines": [
+			"I'm mapping the old streets under town, one lantern at a time.",
+			"Grandpa won't go down anymore. So I go for both of us.",
+			"Found a shop sign down there yesterday. The same mark as your store's.",
+		],
+	},
+	"wren": {
+		"loves": ["steel_knife", "tailored_coat"], "likes": ["boots", "cheese", "cornbread"], "birthday": [0, 17],
+		"name": "Wren Halloway", "trade": "", "tile": Vector2i(57, 54),
+		"body": Color(0.94, 0.92, 0.89), "hat": Color(0.25, 0.2, 0.15), "hair": Color(0.3, 0.2, 0.12),
+		"role": "Keeps the ferry on the Mill River",
+		"sells": [],
+		"buys": [],
+		"lines": [
+			"Ferry runs when I say it runs. Today I said maybe.",
+			"The river remembers things. It brings them back up in spring.",
+			"Moss is my brother. If he's bothering you, I'm sorry. If he's not, give it a minute.",
+		],
+	},
+	"moss": {
+		"loves": ["pumpkin", "cornbread"], "likes": ["bread", "corn", "plant"], "birthday": [1, 2],
+		"name": "Moss Halloway", "trade": "", "tile": Vector2i(55, 54),
+		"body": Color(0.30, 0.48, 0.35), "hat": Color(0.25, 0.2, 0.15), "hair": Color(0.3, 0.2, 0.12),
+		"role": "Wren's little brother",
+		"sells": [],
+		"buys": [],
+		"lines": [
+			"Wren says I can drive the ferry when I'm taller. I'm almost taller.",
+			"I caught a fish THIS big. Okay, this big. Okay, I saw a fish.",
+			"Do you sell frogs? You should sell frogs.",
+		],
+	},
+	"ashby": {
+		"loves": ["pumpkin_soup", "wool_cloth"], "likes": ["potato", "plant", "porridge"], "birthday": [2, 11],
+		"name": "Granny Ashby", "trade": "", "tile": Vector2i(47, 64),
+		"body": Color(0.48, 0.54, 0.35), "hat": Color(0.25, 0.2, 0.15), "hair": Color(0.3, 0.2, 0.12),
+		"role": "Herbalist of the Eastwood",
+		"sells": [],
+		"buys": [],
+		"lines": [
+			"Everything in the Eastwood is medicine or poison. Mostly it's both.",
+			"Your great-aunt bought willow bark from me every autumn. Bad knees. Good woman.",
+			"Sit, sit. You're too young to look that tired.",
+		],
+	},
+	"dessa": {
+		"loves": ["hollow_dust", "steel_lantern"], "likes": ["ribbon", "aged_cheese", "painting"], "birthday": [3, 10],
+		"name": "Dessa Marlow", "trade": "", "tile": Vector2i(60, 39),
+		"body": Color(0.23, 0.12, 0.23), "hat": Color(0.25, 0.2, 0.15), "hair": Color(0.3, 0.2, 0.12),
+		"role": "Apothecary on the square",
+		"sells": [],
+		"buys": [],
+		"lines": [
+			"Tonics, tinctures, and the occasional regret. What can I get you?",
+			"Granny Ashby grows it. I bottle it. We argue about the labels.",
+			"Don't touch the black jar. No, the other black jar.",
+		],
+	},
+	"pryor": {
+		"loves": ["aged_cheese", "bookshelf"], "likes": ["porridge", "stew", "coat"], "birthday": [0, 12],
+		"name": "Doc Pryor", "trade": "", "tile": Vector2i(44, 30),
+		"body": Color(0.54, 0.66, 0.78), "hat": Color(0.25, 0.2, 0.15), "hair": Color(0.3, 0.2, 0.12),
+		"role": "Town doctor",
+		"sells": [],
+		"buys": [],
+		"lines": [
+			"Eat something warm, sleep a full night, and don't go down the well. That's most of medicine.",
+			"I've stitched up half this town. The other half is too stubborn to come in.",
+			"Delvers' coughs are getting more common. I'd like to know why.",
+		],
+	},
+	"bram": {
+		"loves": ["steel_lantern", "stew"], "likes": ["bread", "cheese", "lamp"], "birthday": [2, 5],
+		"name": "Bram Tolliver", "trade": "", "tile": Vector2i(52, 29),
+		"body": Color(0.50, 0.35, 0.20), "hat": Color(0.25, 0.2, 0.15), "hair": Color(0.3, 0.2, 0.12),
+		"role": "Fiddler and lamplighter",
+		"sells": [],
+		"buys": [],
+		"lines": [
+			"I light the lamps at dusk and play till someone tells me to stop. Nobody ever does.",
+			"A town's only as good as its songs. Ours are pretty good.",
+			"Come by the Lantern on festival nights. I'll play you something.",
+		],
+	},
+	"thorne": {
+		"loves": ["pact_ring", "old_coin"], "likes": ["cloth", "bread", "flowerbox"], "birthday": [3, 1],
+		"name": "Ilse Thorne", "trade": "", "tile": Vector2i(52, 37),
+		"body": Color(0.88, 0.88, 0.84), "hat": Color(0.25, 0.2, 0.15), "hair": Color(0.3, 0.2, 0.12),
+		"role": "Keeper of the Pact Stone",
+		"sells": [],
+		"buys": [],
+		"lines": [
+			"The stone remembers every promise made in this square.",
+			"Six houses swore an oath here. The words are worn, but the oath isn't.",
+			"Walk soft near the stone. It's older than any of us.",
+		],
+	},
+	"lyle": {
+		"loves": ["coat", "steel_knife"], "likes": ["bread", "needles", "table"], "birthday": [1, 20],
+		"name": "Lyle Brandt", "trade": "", "tile": Vector2i(104, 30),
+		"body": Color(0.24, 0.35, 0.56), "hat": Color(0.25, 0.2, 0.15), "hair": Color(0.3, 0.2, 0.12),
+		"role": "Postmaster on the east road",
+		"sells": [],
+		"buys": [],
+		"lines": [
+			"Letters for half the town and none for me. Again.",
+			"That city company sends a lot of mail lately. I don't read it. Much.",
+			"If it's got a stamp, I'll carry it. If it hasn't, I'll still carry it, but I'll sigh.",
+		],
+	},
+	"joss": {
+		"loves": ["stew", "flare"], "likes": ["porridge", "coat", "cornbread"], "birthday": [0, 1],
+		"name": "Joss Harrow", "trade": "", "tile": Vector2i(36, 44),
+		"body": Color(0.29, 0.29, 0.35), "hat": Color(0.25, 0.2, 0.15), "hair": Color(0.3, 0.2, 0.12),
+		"role": "Night watchman",
+		"sells": [],
+		"buys": [],
+		"lines": [
+			"I walk the town all night. You'd be surprised who's out at three in the morning.",
+			"Lights in the old well again last week. I didn't go look.",
+			"Sleep well, shopkeeper. Somebody's awake so you can.",
+		],
+	},
 }
 
 # --- Properties and buy-outs ------------------------------------------------------------
@@ -434,18 +669,20 @@ const REQUEST_BONUS := 1.5       # pays this many times the market price
 const REQUEST_FRIENDSHIP := 40   # friendship points for a delivery (25 = one heart)
 
 # --- Courting and marriage ------------------------------------------------------
-# DESIGN CHOICE TO CONFIRM: every adult villager can be courted, whatever
-# their trade (the open "who is romanceable" question). Edit ROMANCEABLE to change it.
+# Alex chose a Stardew-sized romance cast: twelve marriage candidates, open to
+# any player. Everyone else is a friend only. Edit ROMANCEABLE to change it.
 # 8 hearts: give a Hearth Ribbon (Ines sells it; or sew one from cloth) to start courting.
 # 10 hearts while courting: give a Pact Ring (Greta sells it; or forge steel + an old coin).
 # Your spouse lives in your shop's home, works their trade by day, and brings
 # something from it most mornings.
-const ROMANCEABLE := ["maren", "cal", "ines", "hob", "greta", "saffi", "nell", "otto"]
+const ROMANCEABLE := ["junie", "greta", "nell", "saffi", "wren", "dessa", "pip", "teo", "ansel", "lucan", "corin", "bram"]
 const RIBBON_HEARTS := 8
 const RING_HEARTS := 10
 const SPOUSE_GIFTS := {   # what your spouse brings home: [item, count]
 	"maren": ["wheat", 3], "cal": ["milk", 2], "ines": ["cloth", 1], "hob": ["stew", 1],
 	"greta": ["iron_bar", 2], "saffi": ["old_coin", 1], "nell": ["bread", 2], "otto": ["coal", 3],
+	"junie": ["milk", 2], "wren": ["cheese", 1], "dessa": ["hollow_dust", 1], "pip": ["corn", 3],
+	"teo": ["cloth", 1], "ansel": ["coal", 3], "lucan": ["old_coin", 1], "corin": ["iron_ore", 3], "bram": ["bread", 2],
 }
 const SPOUSE_LINES := [
 	"I left the kettle on for you. Don't let it boil dry this time.",
@@ -476,7 +713,7 @@ const HEART_EVENTS := {
 	"cal": {4: "Cal shows you a brand iron shaped like a horn. \"The Whitlock mark. It's on the Pact Stone too, you know. Grandad said our family swore to keep the town fed with meat and leather, so long as the store never kept a herd.\"",
 		8: "\"Junie's better with the animals than I ever was,\" Cal admits. \"If anything happens to the ranch, she'll be the one who loses most.\" He looks at you hard. \"I trust you. Don't make me wrong about that.\""},
 	"ines": {4: "Ines unrolls a faded pattern. \"Your great-aunt's coat. I made it forty years ago. She paid me in coin and never once asked me to teach her. Said a shopkeeper shouldn't know how to sew. Strange woman.\"",
-		8: "\"My eyes are going,\" Ines says plainly. \"Teo won't come back for the shop. When I stop, Kettle Crossing will have no tailor but whoever's clever enough to buy the name.\" She glances at your store sign and says nothing else."},
+		8: "\"My eyes are going,\" Ines says plainly. \"Teo won't be ready for years. When I stop, Kettle Crossing will have no tailor but whoever's clever enough to buy the name.\" She glances at your store sign and says nothing else."},
 	"hob": {4: "Hob sets a bowl in front of you. \"The Lantern's founding stew. Every keeper adds one thing and never tells. Mine's the rosemary.\" He winks. \"The first keeper's was ash from a hearth that isn't in this town anymore.\"",
 		8: "\"Sela and I nearly sold up last winter,\" Hob says. \"A man from the city offered good money. Said he'd keep the name on the door.\" He shakes his head. \"A name on a door isn't a tavern. Remember that.\""},
 	"greta": {4: "Greta rolls up her sleeve to show an old burn scar. \"The old well. I went down once, years back. There are streets down there. Shopfronts. And a mark on every door, the same one that's over yours.\"",

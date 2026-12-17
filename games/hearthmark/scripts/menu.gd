@@ -20,6 +20,33 @@ var fields := {}      # key -> LineEdit
 var sfx               # sfx.gd, for clicks (set by main.gd)
 var quiet := 0.0      # no click for the focus the menu itself sets
 var anchor_y := 0.5   # where the box's middle sits, as a share of the screen height
+var portrait := ""    # sprite name (e.g. "npc_saffi") to show beside the title; used once
+
+## The chat portrait: the villager's front-facing sprite, big, with their
+## slow breathing idle (sheet columns 4 and 5).
+class Portrait extends Control:
+	var t: Texture2D
+	const S := 5
+	func _process(_d: float) -> void:
+		queue_redraw()
+	func _draw() -> void:
+		var bg: StyleBox = Art.ui_box("slot", 6)
+		if bg:
+			draw_style_box(bg, Rect2(Vector2.ZERO, size))
+		else:
+			draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, 0.25))
+		if t == null:
+			return
+		var fh := t.get_height() / 4
+		var fw := int(round(fh * 20.0 / 36.0))
+		var cols := t.get_width() / fw
+		var col := 0
+		if cols >= 6:
+			col = 4 + int(Time.get_ticks_msec() / 650) % 2
+		# show from the head to the knees: the top 27 rows of the frame
+		var src := Rect2(col * fw, 0, fw, 27)
+		var dst := Rect2((size.x - fw * S) / 2, size.y - 27 * S - 4, fw * S, 27 * S)
+		draw_texture_rect_region(t, dst, src)
 
 func _ready() -> void:
 	var sb: StyleBox = Art.ui_box("panel", 12, 24)
@@ -85,19 +112,37 @@ func open(title: String, text: String, options: Array) -> void:
 	for ch in box.get_children():
 		box.remove_child(ch)
 		ch.queue_free()
+	var pt: Texture2D = Art.tex(portrait) if portrait != "" else null
+	portrait = ""
+	var head: Container = box
+	var text_w := 590
+	if pt:
+		# portrait on the left, title and text on the right
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 14)
+		var p := Portrait.new()
+		p.t = pt
+		p.custom_minimum_size = Vector2(20 * Portrait.S + 16, 27 * Portrait.S + 12)
+		p.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		row.add_child(p)
+		head = VBoxContainer.new()
+		head.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(head)
+		box.add_child(row)
+		text_w = 460
 	if title != "":
 		var h := Label.new()
 		h.text = title
 		h.add_theme_font_size_override("font_size", 26)
 		h.add_theme_color_override("font_color", Color(1, 0.85, 0.5))
-		box.add_child(h)
+		head.add_child(h)
 	if text != "":
 		var l := Label.new()
 		l.text = text
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		l.custom_minimum_size = Vector2(590, 0)
+		l.custom_minimum_size = Vector2(text_w, 0)
 		l.add_theme_font_size_override("font_size", 17)
-		box.add_child(l)
+		head.add_child(l)
 	var first: Button = null
 	for o in options:
 		if o[0] == "@field":

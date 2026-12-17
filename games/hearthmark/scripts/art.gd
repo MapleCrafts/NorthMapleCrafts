@@ -80,15 +80,23 @@ static func person(ci: CanvasItem, look: Dictionary, facing: Vector2i, walk: flo
 	shadow(ci, Vector2(0, 0), 11)
 	var t := tex(look.get("sprite", ""))
 	if t:
-		# sheet: 4 x 4 frames (any size; ours are 20 x 36 with the feet on
-		# the third row from the bottom). rows: down, left, right, up
-		var fw := t.get_width() / 4
+		# sheet: 4 rows (down, left, right, up) of 20 x 36 frames, feet on
+		# the third row from the bottom. Columns: 0-3 walk cycle, then (on
+		# the new 6-column sheets) 4-5 a slow breathing idle.
 		var fh := t.get_height() / 4
+		var fw := int(round(fh * 20.0 / 36.0)) if fh >= 32 else t.get_width() / 4
+		var cols := maxi(1, t.get_width() / fw)
 		var row := 0
 		if facing.x < 0: row = 1
 		elif facing.x > 0: row = 2
 		elif facing.y < 0: row = 3
-		var col := (int(walk / 1.4) % 4) if moving else 0
+		var col := 0
+		if moving:
+			col = int(walk / 1.4) % 4
+		elif cols >= 6:
+			# everyone breathes at their own pace so a crowd doesn't pulse in sync
+			var phase := float(hash(String(look.get("sprite", ""))) % 1000)
+			col = 4 + int((Time.get_ticks_msec() + phase * 7.0) / 650.0) % 2
 		draw2x(ci, t, Vector2(0, 3 if fh >= 32 else 1), fw, col, fh, row, false, look.get("tint", Color.WHITE))
 		return
 	var body: Color = look["body"]

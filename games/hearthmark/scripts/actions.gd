@@ -730,7 +730,7 @@ func end_day(passed_out: bool) -> Array:
 		lines.append("This morning the whole town gathered at the Pact Stone, and you and %s shared a hearth. %s has moved into your home behind the shop." % [Data.NPCS[sp]["name"].split(" ")[0], Data.NPCS[sp]["name"].split(" ")[0]])
 		gs.s["wedding"] = ""
 	elif sp != "" and gs.rng.randf() < 0.75 and gs.villager_status(sp) != "homeless":
-		var g: Array = Data.SPOUSE_GIFTS[sp]
+		var g: Array = Data.SPOUSE_GIFTS.get(sp, ["bread", 1])
 		if gs.add_item(g[0], int(g[1])):
 			lines.append("%s left you %d %s on the table." % [Data.NPCS[sp]["name"].split(" ")[0], g[1], gs.item_name(g[0]).to_lower()])
 	for r in gs.s["requests"]:
