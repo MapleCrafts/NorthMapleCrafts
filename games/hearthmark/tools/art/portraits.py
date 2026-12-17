@@ -106,11 +106,8 @@ def is_sweetheart(look):
 def sweet_edge(look, x):
     """Top edge (y) of a sweetheart corset at column x: arcs over each side, a dip in the middle."""
     rx, ry, off, byc = bust_geom(look)
-    ax = abs(x + 0.5 - CX)
-    if ax < 1.0:
-        return int(byc + 1)
-    t = max(0.0, 1 - ((ax - off) / (rx * 0.95)) ** 2)
-    return int(round(byc + 0.5 - 2.6 * math.sqrt(t)))
+    # one straight, continuous neckline across the chest
+    return int(round(byc + 1.5))
 
 
 def in_bust(look, x, y):
@@ -188,15 +185,34 @@ def body(cv, look, name):
     curvy = kind == "wc" and not child
     sweet = is_sweetheart(look)
     if sweet:
-        for x in range(CX - 12, CX + 13):
-            e = sweet_edge(look, x)
-            for y in range(sh_y - 2, e):
-                if cv.get(x, y)[3]:
-                    u = (x + 0.5 - CX) / 12
-                    skin_px(x, y, 1 if u > 0.75 or y == sh_y - 2 else 2)
-        for y in range(sh_y - 1, sweet_edge(look, CX - 12)):
-            cv.put(CX - 13, y, top[0])
-            cv.put(CX + 13, y, top[0])
+        # bare neck and shoulders sloping out to the open cardigan, so the
+        # neck flows into the chest instead of meeting a flat box
+        def open_half(y):
+            return min(12.0, 5.5 + (y - (sh_y - 3)) * 1.5)
+        for y in range(sh_y - 2, PH):
+            oh = open_half(y)
+            for x in range(int(CX - oh), int(CX + oh) + 1):
+                if y >= sweet_edge(look, max(CX - 12, min(CX + 12, x))) or not cv.get(x, y)[3]:
+                    continue
+                u = (x + 0.5 - CX) / max(1.0, oh)
+                skin_px(x, y, 1 if u > 0.72 else 2)
+            if y < sweet_edge(look, CX - 12):
+                cv.put(int(CX - oh) - 1, y, top[0])     # the cardigan's edge
+                cv.put(int(CX + oh) + 1, y, top[0])
+        # collarbones from the throat out to the shoulders, a small hollow between
+        for s_ in (-1, 1):
+            for k in range(2, 10):
+                x = CX + s_ * k - (1 if s_ < 0 else 0)
+                y = sh_y - 1 + k // 4
+                if cv.get(x, y + 1) in skin and 3 <= k <= 8:
+                    cv.put(x, y + 1, mix(skin[2], skin[1], 0.6))   # a faint line under the bone
+        cv.put(CX, sh_y - 1, skin[1])
+        cv.put(CX - 1, sh_y - 1, skin[1])
+        # the shadow of the jaw and neck falling on the chest, to the right
+        for y in range(sh_y - 2, sh_y + 1):
+            for x in range(CX + 3, CX + 6):
+                if cv.get(x, y) == skin[2]:
+                    cv.put(x, y, skin[1])
     elif neck == "crew" or child:
         for x in range(CX - 6, CX + 6):
             cv.put(x, sh_y - 1, top[0])
@@ -267,27 +283,36 @@ def body(cv, look, name):
                     lam = nx * lx + ny * ly + nz * lz
                     dark_cloth = not on_skin and sum(rmp[2][:3]) < 330
                     patterned = not on_skin and st.get("top_pattern")
+                    soft = 0.55 if (not on_skin and sum(rmp[2][:3]) > 560) else 1.0   # pale cloth: gentler shadows
                     if lam > 0.82:
                         c = mix(c, rmp[-1], 0.0 if patterned else 0.55 if dark_cloth else 0.3)   # highlight
                     elif lam > 0.6:
                         c = mix(c, rmp[-1], 0.0 if patterned else 0.25 if dark_cloth else 0.12)
                     elif lam < 0.05:
-                        c = mix(c, rmp[0], 0.65)         # underside
+                        c = mix(c, rmp[0], 0.65 * soft)  # underside
                     elif lam < 0.28:
-                        c = mix(c, rmp[0], 0.35)
+                        c = mix(c, rmp[0], 0.35 * soft)
                     if d > 0.8 and ny > (0.3 if on_skin else 0.6):
-                        c = mix(c, rmp[0], 0.6 if on_skin else 0.4)   # lower contour
+                        c = mix(c, rmp[0], 0.6 if on_skin else 0.4 if dark_cloth else 0.25)   # lower contour
                     elif d > 0.8 and side * nx > 0.7 and ny > 0.0 and not on_skin:
                         c = mix(c, rmp[0], 0.25)         # the outer side turning away
                     if sweet and on_skin:
-                        if d > 0.8 and ny < 0.1:
-                            c = mix(c, rmp[0], 0.45)     # the rounded tops, lifted
-                        if side * nx < -0.5 and d > 0.6:
-                            c = mix(c, rmp[0], 0.35)     # pressed together
+                        if d > 0.88 and -0.7 < ny < -0.1 and side * nx < 0.2:
+                            c = mix(c, rmp[1], 0.35)     # a soft line where the tops round over
+                        if side * nx < -0.6 and d > 0.7 and ny > -0.1:
+                            c = mix(c, rmp[1], 0.4)      # pressed together
                     # between them: a cleavage shadow, strongest in a low neckline
-                    if abs(x + 0.5 - CX) < 1.0 and ny > -0.6:
-                        c = mix(c, rmp[0], 0.7 if on_skin else 0.4)
-                    elif on_skin and abs(x + 0.5 - CX) < 2.0 and ny > -0.3:
+                    if sweet and on_skin:
+                        e = sweet_edge(look, CX)
+                        if x == CX and y > e - 7:
+                            c = mix(c, rmp[0], 0.35 + 0.08 * (y - (e - 7)))   # deepening toward the corset
+                        elif abs(x - CX) == 1 and y > e - 4:
+                            c = mix(c, rmp[1], 0.5)                          # soft sides of the cleft
+                        elif abs(x - CX) in (2, 3) and y > e - 2:
+                            c = mix(c, rmp[1], 0.35)                         # the curves meeting
+                    elif abs(x + 0.5 - CX) < 1.0 and ny > -0.6:
+                        c = mix(c, rmp[0], 0.7 if on_skin else 0.4 * soft)
+                    elif on_skin and abs(x + 0.5 - CX) < 2.0 and ny > -0.3 and not sweet:
                         c = mix(c, rmp[0], 0.3)
                 elif d <= 1.35 and ny > 0.55:
                     c = mix(c, rmp[0], 0.4)              # shadow cast on the cloth below
@@ -348,6 +373,9 @@ def body(cv, look, name):
             cy0 += 1
         if sweet:
             shade_bust()                               # the corset itself is shaped by the bust
+            e = sweet_edge(look, CX)
+            for x in range(CX - 13, CX + 14):
+                cv.put(x, e, lace[3])                  # the trim stays one clean line
         for y in range(cy0 + 1, PH):
             cv.put(CX - 1 + (y % 2) * 2, y, lace[4])
         if not wc_:
@@ -442,16 +470,16 @@ def head(cv, look, name, frame):
             u = (x + 0.5 - CX) / max(1.0, h)
             v = (y - top) / (chin - top)
             light = -u * 0.8 - (0.15 if v < 0.25 else 0) + (0.25 if v > 0.85 else 0) * -1
-            i = 2
+            c = skin[2]
             if light > 0.45:
-                i = 3
-            if light > 0.75 and v < 0.7:
-                i = 4 if (x + y) % 2 == 0 else 3
+                c = mix(skin[2], skin[3], 0.5)        # a gentle lit side, no dither blotches
+            if light > 0.78 and v < 0.7:
+                c = skin[3]
             if light < -0.5:
-                i = 1
+                c = skin[1]
             if light < -0.82:
-                i = 0
-            cv.put(x, y, skin[i])
+                c = skin[0]
+            cv.put(x, y, c)
     # jaw shadow under the chin edge (right side)
     for y in range(chin - 6, chin + 1):
         h = hw(y)
