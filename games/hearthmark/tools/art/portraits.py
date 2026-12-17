@@ -91,7 +91,26 @@ def bust_geom(look):
     size = look.get("bust", 1)
     if size >= 2:
         size = 2.5          # the portrait reads a little fuller than the 2x walking sprite
-    return 7.6 + (size - 1) * 1.5, 6.2 + (size - 1) * 1.1, 6.6 + (size - 1) * 1.2, 60.5
+    rx, ry, off, byc = 7.6 + (size - 1) * 1.5, 6.2 + (size - 1) * 1.1, 6.6 + (size - 1) * 1.2, 60.5
+    if is_sweetheart(look):
+        off -= 1.6           # a push-up corset lifts and gathers
+        byc -= 1.5
+    return rx, ry, off, byc
+
+
+def is_sweetheart(look):
+    """A plunge worn with a corset on a curvy figure reads as an overbust corset."""
+    return look["body"] == "wc" and look.get("style", {}).get("neck") == "plunge" and "corset" in overlay_names(look)
+
+
+def sweet_edge(look, x):
+    """Top edge (y) of a sweetheart corset at column x: arcs over each side, a dip in the middle."""
+    rx, ry, off, byc = bust_geom(look)
+    ax = abs(x + 0.5 - CX)
+    if ax < 1.0:
+        return int(byc + 1)
+    t = max(0.0, 1 - ((ax - off) / (rx * 0.95)) ** 2)
+    return int(round(byc + 0.5 - 2.6 * math.sqrt(t)))
 
 
 def in_bust(look, x, y):
@@ -167,7 +186,18 @@ def body(cv, look, name):
     def skin_px(x, y, shade=2):
         cv.put(x, y, skin[shade])
     curvy = kind == "wc" and not child
-    if neck == "crew" or child:
+    sweet = is_sweetheart(look)
+    if sweet:
+        for x in range(CX - 12, CX + 13):
+            e = sweet_edge(look, x)
+            for y in range(sh_y - 2, e):
+                if cv.get(x, y)[3]:
+                    u = (x + 0.5 - CX) / 12
+                    skin_px(x, y, 1 if u > 0.75 or y == sh_y - 2 else 2)
+        for y in range(sh_y - 1, sweet_edge(look, CX - 12)):
+            cv.put(CX - 13, y, top[0])
+            cv.put(CX + 13, y, top[0])
+    elif neck == "crew" or child:
         for x in range(CX - 6, CX + 6):
             cv.put(x, sh_y - 1, top[0])
     else:
@@ -175,6 +205,8 @@ def body(cv, look, name):
         if curvy and neck in ("deep_v", "plunge"):
             depth += 3
         width = {"v": 6, "deep_v": 6, "plunge": 7, "scoop": 9, "square": 8, "off": 18}.get(neck, 6)
+        if curvy and neck == "deep_v":
+            width = 9                                   # a wider V shows more chest
         for y in range(sh_y - 2, sh_y - 2 + depth + 1):
             k = (y - (sh_y - 2)) / max(1, depth)
             if neck in ("v", "deep_v", "plunge"):
@@ -208,7 +240,7 @@ def body(cv, look, name):
                     cv.put(x, y, skin[3] if s_ < 0 else skin[2])
                 if cv.get(x, y + 1) in (skin[1], skin[2], skin[3]):
                     cv.put(x, y + 1, skin[1])
-    if curvy:
+    def shade_bust():
         # A fuller figure: two rounded forms, lit from the upper left. The light is
         # layered over whatever is already drawn (plaid, stripes, skin) instead of
         # replacing it, so patterns carry on across the chest. look["bust"] 1..2.
@@ -236,17 +268,22 @@ def body(cv, look, name):
                     dark_cloth = not on_skin and sum(rmp[2][:3]) < 330
                     patterned = not on_skin and st.get("top_pattern")
                     if lam > 0.82:
-                        c = mix(c, rmp[-1], 0.55 if dark_cloth else 0.12 if patterned else 0.3)   # highlight
+                        c = mix(c, rmp[-1], 0.0 if patterned else 0.55 if dark_cloth else 0.3)   # highlight
                     elif lam > 0.6:
-                        c = mix(c, rmp[-1], 0.25 if dark_cloth else 0.05 if patterned else 0.12)
+                        c = mix(c, rmp[-1], 0.0 if patterned else 0.25 if dark_cloth else 0.12)
                     elif lam < 0.05:
                         c = mix(c, rmp[0], 0.65)         # underside
                     elif lam < 0.28:
                         c = mix(c, rmp[0], 0.35)
-                    if d > 0.8 and ny > 0.3:
+                    if d > 0.8 and ny > (0.3 if on_skin else 0.6):
                         c = mix(c, rmp[0], 0.6 if on_skin else 0.4)   # lower contour
-                    elif d > 0.78 and side * nx > 0.55 and not on_skin:
-                        c = mix(c, rmp[0], 0.35)         # the outer side turning away
+                    elif d > 0.8 and side * nx > 0.7 and ny > 0.0 and not on_skin:
+                        c = mix(c, rmp[0], 0.25)         # the outer side turning away
+                    if sweet and on_skin:
+                        if d > 0.8 and ny < 0.1:
+                            c = mix(c, rmp[0], 0.45)     # the rounded tops, lifted
+                        if side * nx < -0.5 and d > 0.6:
+                            c = mix(c, rmp[0], 0.35)     # pressed together
                     # between them: a cleavage shadow, strongest in a low neckline
                     if abs(x + 0.5 - CX) < 1.0 and ny > -0.6:
                         c = mix(c, rmp[0], 0.7 if on_skin else 0.4)
@@ -257,6 +294,8 @@ def body(cv, look, name):
                 else:
                     continue
                 cv.put(x, y, c)
+    if curvy and not sweet:
+        shade_bust()
     # clothing overlays
     if "jacket" in ovn or "coat_m" in ovn or "robe_w" in ovn:
         jr = overlay_ramp(look, ("jacket", "coat_m", "robe_w"))
@@ -293,7 +332,9 @@ def body(cv, look, name):
         wc_ = look["body"] == "wc"
         for x in range(CX - 13, CX + 14):
             top_y = 63
-            if wc_:
+            if sweet:
+                top_y = sweet_edge(look, max(CX - 12, min(CX + 12, x)))
+            elif wc_:
                 while top_y < PH and in_bust(look, x, top_y):
                     top_y += 1
             u = (x + 0.5 - CX) / 13
@@ -305,6 +346,8 @@ def body(cv, look, name):
         cy0 = 63
         while wc_ and cy0 < PH and in_bust(look, CX, cy0):
             cy0 += 1
+        if sweet:
+            shade_bust()                               # the corset itself is shaped by the bust
         for y in range(cy0 + 1, PH):
             cv.put(CX - 1 + (y % 2) * 2, y, lace[4])
         if not wc_:
