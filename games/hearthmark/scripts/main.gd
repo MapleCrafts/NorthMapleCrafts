@@ -28,6 +28,7 @@ const NetScript = preload("res://scripts/net.gd")
 const DelveScript = preload("res://scripts/delve.gd")
 const LightsScript = preload("res://scripts/lights.gd")
 const FxScript = preload("res://scripts/fx.gd")
+const AmbientScript = preload("res://scripts/ambient.gd")
 const SfxScript = preload("res://scripts/sfx.gd")
 
 const T := 32
@@ -99,6 +100,8 @@ var minute_acc := 0.0
 var next_customer := 0.0
 var tool_cooldown := 0.0
 var toasts := []
+var ground_life: Node2D
+var air_life: Node2D
 
 # ============================================================ set-up
 
@@ -117,6 +120,9 @@ func _ready() -> void:
 	delve.game = self
 	delve.visible = false
 	add_child(delve)
+	ground_life = AmbientScript.new()   # swaying grass, under everyone
+	ground_life.game = self
+	add_child(ground_life)
 	sorted = Node2D.new()   # people, trees, buildings and props, drawn by how far down they stand
 	sorted.y_sort_enabled = true
 	add_child(sorted)
@@ -131,6 +137,11 @@ func _ready() -> void:
 	cam.position_smoothing_speed = 8.0
 	player.add_child(cam)
 	add_child(fx)
+	air_life = AmbientScript.new()      # butterflies, birds, leaves, smoke, fireflies
+	air_life.game = self
+	air_life.layer = "air"
+	air_life.z_index = 4
+	add_child(air_life)
 	shade = CanvasModulate.new()
 	add_child(shade)
 	lights = LightsScript.new()
@@ -637,6 +648,7 @@ func _process(delta: float) -> void:
 	area_name = delve.area_name() if in_delve() else world.zone_name(player_tile())
 	update_light()
 	fade_cover(delta)
+	sway_trees()
 	watch_pack()
 	shake = maxf(0.0, shake - delta * 3.0)
 	cam.offset = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * 7.0 * shake * shake if settings_shake else Vector2.ZERO
@@ -671,6 +683,15 @@ func _process(delta: float) -> void:
 	if int(gs.s["minutes"]) >= Data.DAY_END:
 		run_night(true)
 
+## Trees lean gently with the wind (the skew pivots on the trunk's foot).
+func sway_trees() -> void:
+	var t := Time.get_ticks_msec() / 1000.0
+	var wind: float = air_life.wind if air_life else 0.5
+	var view := Rect2(player.position - Vector2(700, 450), Vector2(1400, 900))
+	for st in world.standing:
+		if st.kind == "tree" and view.has_point(st.position):
+			st.skew = sin(t * 1.3 + st.position.x * 0.013) * (0.012 + wind * 0.022)
+
 ## Villagers walk their daily routines (see routines.gd). Runs on every
 ## machine in co-op: the goals come from the shared clock, so everyone sees
 ## people heading to the same places.
@@ -696,6 +717,27 @@ func move_villagers(delta: float) -> void:
 		elif stop:
 			n.moving = false
 		npc_tiles[Routines.tile_of(n.position)] = id
+	# standing villagers turn to you when you're close, or chat with a neighbour
+	var ids := npcs.keys()
+	for i in ids.size():
+		var n: Actors.Person = npcs[ids[i]]
+		n.chatting = false
+		if n.moving or not n.visible:
+			continue
+		if n.position.distance_to(player.position) < 60:
+			n.facing = face_dir(player.position - n.position)
+			continue
+		for j in ids.size():
+			var o: Actors.Person = npcs[ids[j]]
+			if j != i and not o.moving and o.visible and n.position.distance_to(o.position) < 50:
+				n.facing = face_dir(o.position - n.position)
+				n.chatting = (i + int(Time.get_ticks_msec() / 2500)) % 2 == 0   # take turns talking
+				break
+
+func face_dir(d: Vector2) -> Vector2i:
+	if absf(d.x) > absf(d.y):
+		return Vector2i(int(signf(d.x)), 0)
+	return Vector2i(0, int(signf(d.y)) if d.y != 0 else 1)
 
 func move_player(delta: float) -> void:
 	var v := Input.get_vector("move_left", "move_right", "move_up", "move_down")
@@ -870,10 +912,12 @@ func update_light() -> void:
 		var k := clampf((m - 1050) / 180.0, 0.0, 1.0)
 		c = Color.WHITE.lerp(DUSK, clampf(k * 2.0, 0, 1)).lerp(NIGHT, clampf(k * 1.6 - 0.6, 0, 1))
 		dark = clampf(k * 1.5 - 0.35, 0.0, 1.0)
-	elif m < 420:     # dawn
-		var k := clampf((m - 360) / 60.0, 0.0, 1.0)
-		c = Color(0.62, 0.64, 0.86).lerp(Color.WHITE, k)
-		dark = 0.4 * (1.0 - k)
+	elif m < 600:     # morning: a soft warm light that fades by 10 AM
+		c = Color(1.0, 0.94, 0.84).lerp(Color.WHITE, clampf((m - 420) / 180.0, 0.0, 1.0))
+		if m < 420:
+			var k0 := clampf((m - 360) / 60.0, 0.0, 1.0)
+			c = Color(0.62, 0.64, 0.86).lerp(Color(1.0, 0.94, 0.84), k0)
+			dark = 0.4 * (1.0 - k0)
 	if gs.s["rain"] and where == "out":
 		c = c * Color(0.82, 0.85, 0.93)
 	shade.color = c

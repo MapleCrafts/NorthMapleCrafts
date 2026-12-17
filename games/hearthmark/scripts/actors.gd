@@ -20,6 +20,7 @@ class Person extends Node2D:
 	var tool_id := ""     # the tool being swung (hoe, can, pickaxe...)
 	var tool_t := 0.0     # seconds left on that swing
 	var is_player := false
+	var chatting := false # a villager talking with a neighbour: a small "..." bubble
 	## Where the local player stands; name tags only show within NAME_RANGE of it.
 	static var focus := Vector2(-99999, -99999)
 	const NAME_RANGE := 110.0
@@ -46,6 +47,12 @@ class Person extends Node2D:
 			draw_set_transform(Vector2.ZERO)
 		if title != "" and (is_player or position.distance_to(focus) < NAME_RANGE):
 			Art.name_tag(self, title, -78)
+		if chatting and not (bubble or wants):
+			var dots := int(Time.get_ticks_msec() / 350) % 4
+			draw_rect(Rect2(-9, -70, 18, 10), Color(1, 1, 1, 0.9))
+			draw_rect(Rect2(-3, -60, 3, 3), Color(1, 1, 1, 0.9))
+			for k in dots:
+				draw_rect(Rect2(-6 + k * 5, -66, 2, 2), Color(0.25, 0.2, 0.2))
 		if bubble or wants:
 			var bob := sin(walk * 0.0 + Time.get_ticks_msec() / 300.0) * 1.5
 			draw_circle(Vector2(0, -92 + bob), 8, Art.OUTLINE)
