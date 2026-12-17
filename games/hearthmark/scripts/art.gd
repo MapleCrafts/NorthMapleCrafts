@@ -76,7 +76,8 @@ static func shadow(ci: CanvasItem, at: Vector2, w: float) -> void:
 
 ## Draws a villager or the player with their feet at (0, 0).
 ## look: {body, hat, hair, sprite}. walk: animation phase in radians.
-static func person(ci: CanvasItem, look: Dictionary, facing: Vector2i, walk: float, moving: bool) -> void:
+## pose: -1 normal, 6 "raise" (hands up), 7 "strike" (hands down in front) on 8-column sheets.
+static func person(ci: CanvasItem, look: Dictionary, facing: Vector2i, walk: float, moving: bool, pose := -1) -> void:
 	shadow(ci, Vector2(0, 0), 11)
 	var t := tex(look.get("sprite", ""))
 	if t:
@@ -91,7 +92,9 @@ static func person(ci: CanvasItem, look: Dictionary, facing: Vector2i, walk: flo
 		elif facing.x > 0: row = 2
 		elif facing.y < 0: row = 3
 		var col := 0
-		if moving:
+		if pose >= 0 and cols >= 8:
+			col = pose
+		elif moving:
 			col = int(walk / 1.4) % 4
 		elif cols >= 6:
 			# everyone breathes at their own pace so a crowd doesn't pulse in sync
@@ -212,11 +215,36 @@ static func tree(ci: CanvasItem, p: Vector2, variant: int, season: int = 0) -> v
 		for a in [Vector2(-8, 0), Vector2(6, -8), Vector2(9, 5)]:
 			ci.draw_circle(c + a, 2.2, Color(0.85, 0.25, 0.2))
 
-static func rock(ci: CanvasItem, p: Vector2, kind: String) -> void:
+## A rock. dmg 0..1 is how close it is to breaking (cracks spread over it);
+## jolt 0..1 makes it shudder for a moment after a hit.
+const CRACKS := [
+	[Vector2i(9, 6), Vector2i(9, 7), Vector2i(10, 8)],
+	[Vector2i(10, 9), Vector2i(11, 10), Vector2i(8, 8), Vector2i(7, 9), Vector2i(6, 9), Vector2i(12, 10)],
+	[Vector2i(5, 10), Vector2i(4, 11), Vector2i(7, 10), Vector2i(7, 11), Vector2i(8, 12), Vector2i(11, 11), Vector2i(12, 12), Vector2i(10, 5), Vector2i(11, 4)],
+]
+static func rock(ci: CanvasItem, p: Vector2, kind: String, dmg := 0.0, jolt := 0.0) -> void:
 	var t := tex("rock_" + kind)
 	if t:
 		shadow(ci, p + Vector2(16, 28), 13)
-		draw2x(ci, t, p + Vector2(16, 32))
+		var off := Vector2(sin(jolt * 40.0) * 2.0 * jolt, -absf(sin(jolt * 20.0)) * 1.5 * jolt)
+		if kind == "coldstar":
+			# a cold glow around the white dwarf shard
+			ci.draw_circle(p + Vector2(16, 20), 15, Color(0.7, 0.85, 1.0, 0.10 + 0.04 * sin(Time.get_ticks_msec() / 400.0)))
+		draw2x(ci, t, p + Vector2(16, 32) + off)
+		# cracks: more of them the closer it is to breaking, in pixel steps
+		var stages := int(ceil(dmg * 3.0 - 0.01)) if dmg > 0 else 0
+		var dark := Color(0.08, 0.06, 0.09, 0.9)
+		var o := p + Vector2(0, 0) + off
+		for s in mini(stages, 3):
+			for c in CRACKS[s]:
+				# an engraved look: a lit lip under each dark crack pixel
+				ci.draw_rect(Rect2(o + Vector2(c) * 2 + Vector2(0, 2), Vector2(2, 2)), Color(1, 0.97, 0.9, 0.28))
+		for s in mini(stages, 3):
+			for c in CRACKS[s]:
+				ci.draw_rect(Rect2(o + Vector2(c) * 2 + Vector2(-1, 0), Vector2(3, 2)), dark)
+		if stages >= 3:
+			# a chunk already knocked off the top
+			ci.draw_rect(Rect2(o + Vector2(18, 8), Vector2(4, 2)), Color(0.08, 0.06, 0.09, 0.6))
 		return
 	var c := p + Vector2(16, 20)
 	shadow(ci, c + Vector2(0, 8), 13)

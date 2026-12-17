@@ -252,6 +252,16 @@ func mine(pid: String, t: Vector2i) -> void:
 		toast("Rocks worth mining are in the Old Quarry, south across the river.", pid)
 		return
 	var kind: String = gs.s["rocks"][k]
+	# a rock takes a few swings (Data.ROCK_HP); the cracks show how close it is
+	if not gs.s.has("rock_hits"):
+		gs.s["rock_hits"] = {}
+	var power: int = Data.PICK_POWER[clampi(int(gs.s["tools"]["pickaxe"]), 1, 2)] + (1 if gs.has_perk("strong_swing") else 0)
+	var done: int = int(gs.s["rock_hits"].get(k, 0)) + power
+	if done < int(Data.ROCK_HP.get(kind, 4)):
+		gs.s["rock_hits"][k] = done
+		gs.burn(pid, gs.grit_cost(1, "smith", pid))
+		return
+	gs.s["rock_hits"].erase(k)
 	gs.s["rocks"].erase(k)
 	var id := "coal" if kind == "coal" else "iron_ore"
 	var n := 1
@@ -272,7 +282,7 @@ func loot(pid: String, id: String, n: int, xp: int, grit: int) -> void:
 		gs.add_item(id, n)
 	if grit > 0:
 		gs.burn(pid, gs.grit_cost(grit, "smith", pid))
-	if xp > 0 and id in ["iron_ore", "coal"]:
+	if xp > 0 and id in ["iron_ore", "coal", "strayheart_ore", "coldstar_shard"]:
 		gs.gain_xp("smith", xp)
 
 ## Your great-aunt left a sword under the well's boards.

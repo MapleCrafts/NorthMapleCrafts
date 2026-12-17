@@ -710,8 +710,60 @@ PROC = {"skirt": draw_skirt, "jacket": draw_jacket, "hoodie": draw_hoodie_bits, 
 
 # ------------------------------------------------------------------ frames
 
-# columns of a sheet: 0 stand, 1 step, 2 stand, 3 other step, 4 idle (breathe in), 5 idle (breathe out)
-COLS = 6
+# columns of a sheet: 0 stand, 1 step, 2 stand, 3 other step, 4 idle (breathe in), 5 idle (breathe out),
+# 6 work pose "raise" (both hands up, ready to swing), 7 work pose "strike" (hands down in front).
+# The game draws the held tool at HANDS[view][pose] (frame pixels, left-facing for side views).
+COLS = 8
+POSES = {6: "raise", 7: "strike"}
+HANDS = {
+    "down": {"raise": (9.5, 4), "strike": (9.5, 25)},
+    "up": {"raise": (9.5, 4), "strike": (9.5, 22)},
+    "left": {"raise": (12.5, 5), "strike": (4, 24)},
+}
+
+def _line_pts(x0, y0, x1, y1):
+    n = int(round(max(abs(x1 - x0), abs(y1 - y0), 1)))
+    return [(round(x0 + (x1 - x0) * i / n), round(y0 + (y1 - y0) * i / n)) for i in range(n + 1)]
+
+def pose_arm(im, look, *pts, thick=2):
+    """An arm drawn as a 2-px limb through the points (shoulder, [elbow,] hand), in
+    the sleeve colour (skin past the sleeve's end), edged in a dark line where it
+    crosses the body so it reads against a same-coloured shirt, with a skin hand."""
+    mats = look["mats"]
+    sleeves = look.get("style", {}).get("sleeves", "long")
+    reach = {"none": 0.0, "short": 0.35, "elbow": 0.6}.get(sleeves, 1.0)
+    path = []
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        seg = _line_pts(x0, y0, x1, y1)
+        path += seg if not path else seg[1:]
+    n = len(path)
+    cells = []
+    for i, (x, y) in enumerate(path[:-1]):
+        nx, ny = path[min(i + 1, n - 1)]
+        horiz = abs(nx - x) > abs(ny - y)
+        f = i / max(1, n - 1)
+        ramp5 = mats["sleeve"] if f < reach else mats["skin"]
+        cells.append((x, y, ramp5[2]))
+        if thick > 1:
+            cells.append((x, y + 1, ramp5[1]) if horiz else (x + 1, y, ramp5[1]))
+    own = {(x, y) for x, y, _ in cells}
+    hx, hy = pts[-1]
+    own |= {(int(hx - 0.5) + i, int(hy - 0.5) + j) for i in (0, 1) for j in (0, 1)}
+    edge = mix(mats["sleeve"][0], (20, 14, 20, 255), 0.45)
+    for x, y, _ in cells:
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            q = (x + dx, y + dy)
+            if q not in own and 0 <= q[0] < W and 0 <= q[1] < H and opaque(im, q[0], q[1]):
+                put(im, q[0], q[1], edge)
+    for x, y, c in cells:
+        put(im, x, y, c)
+    pose_hand(im, look, hx, hy)
+
+def pose_hand(im, look, hx, hy):
+    sk = look["mats"]["skin"]
+    x, y = int(hx - 0.5), int(hy - 0.5)
+    put(im, x, y, sk[3]); put(im, x + 1, y, sk[2])
+    put(im, x, y + 1, sk[2]); put(im, x + 1, y + 1, sk[1])
 
 def body_frame(look, view, step):
     """view: 'down', 'up' or 'left'. step: a column (see COLS)."""
@@ -722,6 +774,7 @@ def body_frame(look, view, step):
     child = kind == "c"
     woman = kind in ("w", "wc")
     walking = step < 4
+    pose = POSES.get(step)
     swing = 0 if (not walking or step in (0, 2)) else (1 if step == 1 else -1)
     hy = -1 if swing else 0          # mid-step the upper body rises a pixel
     uy = -1 if step == 5 else 0      # breathing: shoulders and head lift a pixel, the hips stay
@@ -796,11 +849,24 @@ def body_frame(look, view, step):
             x0, y0, rows = tor
             stamp(im, (x0, y0 + 2, rows[1:4]), mats, 0, hy + uy, part="torso")
         s = -swing if back else swing
-        stamp(im, al, mats, 0, hy + uy + max(0, s), part="arm")
-        stamp(im, ar, mats, 0, hy + uy + max(0, -s), part="arm")
+        lsx, rsx = al[0] + 1, ar[0]
+        hand = HANDS["up" if back else "down"].get(pose) if pose else None
+        if not pose:
+            stamp(im, al, mats, 0, hy + uy + max(0, s), part="arm")
+            stamp(im, ar, mats, 0, hy + uy + max(0, -s), part="arm")
         style_pass(im, look, view)
         ovl("torso")
-        ovl("arms")
+        if not pose:
+            ovl("arms")
+        elif pose == "raise":
+            pass   # drawn after the hair (below): the arms are beside and above the head
+        elif back:
+            # from behind, the hands are hidden in front of the body: only the shoulders show
+            pose_arm(im, look, (lsx, 17), (lsx + 1, 21), (lsx + 3, 22))
+            pose_arm(im, look, (rsx, 17), (rsx - 1, 21), (rsx - 3, 22))
+        else:
+            pose_arm(im, look, (lsx, 17), (lsx, 21), (hand[0] - 1, hand[1] - 1))
+            pose_arm(im, look, (rsx, 17), (rsx, 21), (hand[0] + 1, hand[1] - 1))
         if not child:
             stamp(im, NECK_F, mats, 0, hy + uy)
         stamp(im, head, mats, 0, hy + uy)
@@ -809,6 +875,9 @@ def body_frame(look, view, step):
         ovl("hair", uy)
         ovl("hat", uy)
         ovl("top", uy)
+        if pose == "raise":
+            pose_arm(im, look, (lsx, 17), (lsx - 2, 11), (hand[0] - 1, hand[1]))
+            pose_arm(im, look, (rsx, 17), (rsx + 2, 11), (hand[0] + 1, hand[1]))
     else:
         if child:
             tor, hips, arm, head, hip_y, armback = TORSO_C_S, HIPS_C_S, ARM_C_S, HEAD_C_S, 29, T(11, 23, ["A", "A", "A"])
@@ -829,7 +898,8 @@ def body_frame(look, view, step):
         side_leg(im, mats, 9, hip_y + hy, far_foot, False, slim=slim)
         side_leg(im, mats, 8, hip_y + hy, near_foot, True, slim=slim)
         ovl("legs")
-        stamp(im, armback, mats, 2 * swing, hy + uy, part="arm")
+        if not pose:
+            stamp(im, armback, mats, 2 * swing, hy + uy, part="arm")
         stamp(im, hips, mats, 0, hy, part="hips")
         style_pass(im, look, view)
         MAP.clear()
@@ -841,10 +911,17 @@ def body_frame(look, view, step):
         if lag:
             x0, y0, rows = tor
             stamp(im, (x0, y0 + 2, rows[1:4]), mats, 0, hy + uy, part="torso")
-        stamp(im, arm, mats, -swing, hy + uy, part="arm")
+        if not pose:
+            stamp(im, arm, mats, -swing, hy + uy, part="arm")
         style_pass(im, look, view)
         ovl("torso")
-        ovl("arms")
+        hand = HANDS["left"].get(pose) if pose else None
+        if not pose:
+            ovl("arms")
+        elif pose == "raise":
+            pass   # drawn after the hair (below)
+        else:
+            pose_arm(im, look, (arm[0] + 1, 17), (arm[0] - 1, 21), (hand[0], hand[1]))   # forward and down
         if not child:
             stamp(im, NECK_S, mats, 0, hy + uy)
         stamp(im, head, mats, 0, hy + uy)
@@ -853,6 +930,8 @@ def body_frame(look, view, step):
         ovl("hair", uy)
         ovl("hat", uy)
         ovl("top", uy)
+        if pose == "raise":
+            pose_arm(im, look, (arm[0] + 1, 17), (arm[0] + 5, 12), (hand[0], hand[1]))   # up and back over the head
     return im
 
 def sheet(look):

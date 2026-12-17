@@ -3,245 +3,245 @@
   "file": "player_tailor.png",
   "group": "People",
   "what": "You, as the Tailor",
-  "size": "120 x 144",
+  "size": "160 x 144",
   "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "player_cook.png",
   "group": "People",
   "what": "You, as the Cook",
-  "size": "120 x 144",
+  "size": "160 x 144",
   "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "player_smith.png",
   "group": "People",
   "what": "You, as the Smith",
-  "size": "120 x 144",
+  "size": "160 x 144",
   "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "player_rancher.png",
   "group": "People",
   "what": "You, as the Rancher",
-  "size": "120 x 144",
+  "size": "160 x 144",
   "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "player_farmer.png",
   "group": "People",
   "what": "You, as the Farmer",
-  "size": "120 x 144",
+  "size": "160 x 144",
   "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_maren.png",
   "group": "People",
   "what": "Maren Ostby, farmer",
-  "size": "120 x 144",
+  "size": "160 x 144",
   "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_cal.png",
   "group": "People",
   "what": "Cal Whitlock, rancher",
-  "size": "120 x 144",
+  "size": "160 x 144",
   "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_ines.png",
   "group": "People",
   "what": "Ines Varga, tailor",
-  "size": "120 x 144",
+  "size": "160 x 144",
   "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_hob.png",
   "group": "People",
   "what": "Hob Pennant, cook",
-  "size": "120 x 144",
+  "size": "160 x 144",
   "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_greta.png",
   "group": "People",
   "what": "Greta Strand, smith",
-  "size": "120 x 144",
+  "size": "160 x 144",
   "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_saffi.png",
   "group": "People",
   "what": "Saffi Dune, caravan trader",
-  "size": "120 x 144",
+  "size": "160 x 144",
   "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_nell.png",
   "group": "People",
   "what": "Nell Quill, town record-keeper",
-  "size": "120 x 144",
+  "size": "160 x 144",
   "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_otto.png",
   "group": "People",
   "what": "Otto Reeve, carpenter and reeve",
-  "size": "120 x 144",
+  "size": "160 x 144",
   "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_pip.png",
   "group": "People",
   "what": "Pip Ostby, Maren's grown son",
-  "size": "120 x 144",
+  "size": "160 x 144",
   "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_junie.png",
   "group": "People",
   "what": "Junie Whitlock, Cal's daughter",
-  "size": "120 x 144",
+  "size": "160 x 144",
   "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_teo.png",
   "group": "People",
   "what": "Teo Lark, Ines's apprentice",
-  "size": "120 x 144",
+  "size": "160 x 144",
   "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_sela.png",
   "group": "People",
   "what": "Sela Pennant, Hob's wife",
-  "size": "120 x 144",
+  "size": "160 x 144",
   "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_ansel.png",
   "group": "People",
   "what": "Ansel Strand, Greta's brother",
-  "size": "120 x 144",
+  "size": "160 x 144",
   "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_tamsin.png",
   "group": "People",
   "what": "Tamsin Reeve, Otto's granddaughter",
-  "size": "120 x 144",
+  "size": "160 x 144",
   "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_lucan.png",
   "group": "People",
   "what": "Lucan Gilt, rival company agent",
-  "size": "120 x 144",
+  "size": "160 x 144",
   "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_tobin.png",
   "group": "People",
   "what": "Old Tobin Rook, retired delver",
-  "size": "120 x 144",
+  "size": "160 x 144",
   "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_corin.png",
   "group": "People",
   "what": "Corin Rook, street mapper",
-  "size": "120 x 144",
+  "size": "160 x 144",
   "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_wren.png",
   "group": "People",
   "what": "Wren Halloway, ferry keeper",
-  "size": "120 x 144",
+  "size": "160 x 144",
   "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_moss.png",
   "group": "People",
   "what": "Moss Halloway, Wren's brother",
-  "size": "120 x 144",
+  "size": "160 x 144",
   "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_ashby.png",
   "group": "People",
   "what": "Granny Ashby, herbalist",
-  "size": "120 x 144",
+  "size": "160 x 144",
   "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_dessa.png",
   "group": "People",
   "what": "Dessa Marlow, apothecary",
-  "size": "120 x 144",
+  "size": "160 x 144",
   "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_pryor.png",
   "group": "People",
   "what": "Doc Amos Pryor, doctor",
-  "size": "120 x 144",
+  "size": "160 x 144",
   "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_bram.png",
   "group": "People",
   "what": "Bram Tolliver, fiddler and lamplighter",
-  "size": "120 x 144",
+  "size": "160 x 144",
   "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_thorne.png",
   "group": "People",
   "what": "Keeper Ilse Thorne, shrine keeper",
-  "size": "120 x 144",
+  "size": "160 x 144",
   "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_lyle.png",
   "group": "People",
   "what": "Lyle Brandt, postmaster",
-  "size": "120 x 144",
+  "size": "160 x 144",
   "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_joss.png",
   "group": "People",
   "what": "Joss Harrow, night watchman",
-  "size": "120 x 144",
+  "size": "160 x 144",
   "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "customer_1.png",
   "group": "People",
   "what": "Shopper 1",
-  "size": "120 x 144",
+  "size": "160 x 144",
   "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "customer_2.png",
   "group": "People",
   "what": "Shopper 2",
-  "size": "120 x 144",
+  "size": "160 x 144",
   "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "customer_3.png",
   "group": "People",
   "what": "Shopper 3",
-  "size": "120 x 144",
+  "size": "160 x 144",
   "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "customer_4.png",
   "group": "People",
   "what": "Shopper 4",
-  "size": "120 x 144",
+  "size": "160 x 144",
   "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
@@ -497,6 +497,20 @@
   "spec": "16 x 16"
  },
  {
+  "file": "rock_strayheart.png",
+  "group": "Nature",
+  "what": "strayheart rock (deep Old Town ore)",
+  "size": "16 x 16",
+  "spec": "16 x 16"
+ },
+ {
+  "file": "rock_coldstar.png",
+  "group": "Nature",
+  "what": "coldstar rock (deep Old Town ore)",
+  "size": "16 x 16",
+  "spec": "16 x 16"
+ },
+ {
   "file": "fence.png",
   "group": "Nature",
   "what": "fence: running across, then a post",
@@ -675,477 +689,519 @@
   "file": "item_hoe.png",
   "group": "Item icons",
   "what": "Hoe",
-  "size": "16 x 16",
-  "spec": "16 x 16 icon"
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
  },
  {
   "file": "item_can.png",
   "group": "Item icons",
   "what": "Watering Can",
-  "size": "16 x 16",
-  "spec": "16 x 16 icon"
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
  },
  {
   "file": "item_pickaxe.png",
   "group": "Item icons",
   "what": "Pickaxe",
-  "size": "16 x 16",
-  "spec": "16 x 16 icon"
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
  },
  {
   "file": "item_sword.png",
   "group": "Item icons",
   "what": "Sword",
-  "size": "16 x 16",
-  "spec": "16 x 16 icon"
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
  },
  {
   "file": "item_wheat_seeds.png",
   "group": "Item icons",
   "what": "Wheat Seeds",
-  "size": "16 x 16",
-  "spec": "16 x 16 icon"
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
  },
  {
   "file": "item_cotton_seeds.png",
   "group": "Item icons",
   "what": "Cotton Seeds",
-  "size": "16 x 16",
-  "spec": "16 x 16 icon"
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
  },
  {
   "file": "item_potato_seeds.png",
   "group": "Item icons",
   "what": "Seed Potatoes",
-  "size": "16 x 16",
-  "spec": "16 x 16 icon"
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
  },
  {
   "file": "item_wheat.png",
   "group": "Item icons",
   "what": "Wheat",
-  "size": "16 x 16",
-  "spec": "16 x 16 icon"
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
  },
  {
   "file": "item_cotton.png",
   "group": "Item icons",
   "what": "Cotton",
-  "size": "16 x 16",
-  "spec": "16 x 16 icon"
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
  },
  {
   "file": "item_potato.png",
   "group": "Item icons",
   "what": "Potato",
-  "size": "16 x 16",
-  "spec": "16 x 16 icon"
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
  },
  {
   "file": "item_milk.png",
   "group": "Item icons",
   "what": "Milk",
-  "size": "16 x 16",
-  "spec": "16 x 16 icon"
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
  },
  {
   "file": "item_wool.png",
   "group": "Item icons",
   "what": "Wool",
-  "size": "16 x 16",
-  "spec": "16 x 16 icon"
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
  },
  {
   "file": "item_rawhide.png",
   "group": "Item icons",
   "what": "Rawhide",
-  "size": "16 x 16",
-  "spec": "16 x 16 icon"
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
  },
  {
   "file": "item_leather.png",
   "group": "Item icons",
   "what": "Leather",
-  "size": "16 x 16",
-  "spec": "16 x 16 icon"
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
  },
  {
   "file": "item_shirt.png",
   "group": "Item icons",
   "what": "Cotton Shirt",
-  "size": "16 x 16",
-  "spec": "16 x 16 icon"
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
  },
  {
   "file": "item_gloves.png",
   "group": "Item icons",
   "what": "Work Gloves",
-  "size": "16 x 16",
-  "spec": "16 x 16 icon"
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
  },
  {
   "file": "item_hat.png",
   "group": "Item icons",
   "what": "Wide-Brim Hat",
-  "size": "16 x 16",
-  "spec": "16 x 16 icon"
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
  },
  {
   "file": "item_boots.png",
   "group": "Item icons",
   "what": "Leather Boots",
-  "size": "16 x 16",
-  "spec": "16 x 16 icon"
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
  },
  {
   "file": "item_coat.png",
   "group": "Item icons",
   "what": "Wool Coat",
-  "size": "16 x 16",
-  "spec": "16 x 16 icon"
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
  },
  {
   "file": "item_bread.png",
   "group": "Item icons",
   "what": "Crusty Bread",
-  "size": "16 x 16",
-  "spec": "16 x 16 icon"
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
  },
  {
   "file": "item_porridge.png",
   "group": "Item icons",
   "what": "Milk Porridge",
-  "size": "16 x 16",
-  "spec": "16 x 16 icon"
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
  },
  {
   "file": "item_cheese.png",
   "group": "Item icons",
   "what": "Farmhouse Cheese",
-  "size": "16 x 16",
-  "spec": "16 x 16 icon"
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
  },
  {
   "file": "item_stew.png",
   "group": "Item icons",
   "what": "Hearty Stew",
-  "size": "16 x 16",
-  "spec": "16 x 16 icon"
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
  },
  {
   "file": "item_iron_ore.png",
   "group": "Item icons",
   "what": "Iron Ore",
-  "size": "16 x 16",
-  "spec": "16 x 16 icon"
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
  },
  {
   "file": "item_coal.png",
   "group": "Item icons",
   "what": "Coal",
-  "size": "16 x 16",
-  "spec": "16 x 16 icon"
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
  },
  {
   "file": "item_iron_bar.png",
   "group": "Item icons",
   "what": "Iron Bar",
-  "size": "16 x 16",
-  "spec": "16 x 16 icon"
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
  },
  {
   "file": "item_needles.png",
   "group": "Item icons",
   "what": "Sewing Needles",
-  "size": "16 x 16",
-  "spec": "16 x 16 icon"
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
  },
  {
   "file": "item_horseshoes.png",
   "group": "Item icons",
   "what": "Horseshoes",
-  "size": "16 x 16",
-  "spec": "16 x 16 icon"
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
  },
  {
   "file": "item_cookpot.png",
   "group": "Item icons",
   "what": "Cast Cookpot",
-  "size": "16 x 16",
-  "spec": "16 x 16 icon"
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
  },
  {
   "file": "item_corn_seeds.png",
   "group": "Item icons",
   "what": "Corn Seeds",
-  "size": "16 x 16",
-  "spec": "16 x 16 icon"
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
  },
  {
   "file": "item_pumpkin_seeds.png",
   "group": "Item icons",
   "what": "Pumpkin Seeds",
-  "size": "16 x 16",
-  "spec": "16 x 16 icon"
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
  },
  {
   "file": "item_corn.png",
   "group": "Item icons",
   "what": "Corn",
-  "size": "16 x 16",
-  "spec": "16 x 16 icon"
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
  },
  {
   "file": "item_pumpkin.png",
   "group": "Item icons",
   "what": "Pumpkin",
-  "size": "16 x 16",
-  "spec": "16 x 16 icon"
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
  },
  {
   "file": "item_flour.png",
   "group": "Item icons",
   "what": "Flour",
-  "size": "16 x 16",
-  "spec": "16 x 16 icon"
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
  },
  {
   "file": "item_butter.png",
   "group": "Item icons",
   "what": "Butter",
-  "size": "16 x 16",
-  "spec": "16 x 16 icon"
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
  },
  {
   "file": "item_cloth.png",
   "group": "Item icons",
   "what": "Linen Cloth",
-  "size": "16 x 16",
-  "spec": "16 x 16 icon"
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
  },
  {
   "file": "item_wool_cloth.png",
   "group": "Item icons",
   "what": "Woollen Cloth",
-  "size": "16 x 16",
-  "spec": "16 x 16 icon"
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
  },
  {
   "file": "item_fine_dress.png",
   "group": "Item icons",
   "what": "Fine Dress",
-  "size": "16 x 16",
-  "spec": "16 x 16 icon"
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
  },
  {
   "file": "item_tailored_coat.png",
   "group": "Item icons",
   "what": "Tailored Coat",
-  "size": "16 x 16",
-  "spec": "16 x 16 icon"
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
  },
  {
   "file": "item_aged_cheese.png",
   "group": "Item icons",
   "what": "Aged Cheese",
-  "size": "16 x 16",
-  "spec": "16 x 16 icon"
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
  },
  {
   "file": "item_pumpkin_soup.png",
   "group": "Item icons",
   "what": "Pumpkin Soup",
-  "size": "16 x 16",
-  "spec": "16 x 16 icon"
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
  },
  {
   "file": "item_potato_pie.png",
   "group": "Item icons",
   "what": "Potato Pie",
-  "size": "16 x 16",
-  "spec": "16 x 16 icon"
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
  },
  {
   "file": "item_butter_cake.png",
   "group": "Item icons",
   "what": "Butter Cake",
-  "size": "16 x 16",
-  "spec": "16 x 16 icon"
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
  },
  {
   "file": "item_cornbread.png",
   "group": "Item icons",
   "what": "Cornbread",
-  "size": "16 x 16",
-  "spec": "16 x 16 icon"
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
  },
  {
   "file": "item_steel_bar.png",
   "group": "Item icons",
   "what": "Steel Bar",
-  "size": "16 x 16",
-  "spec": "16 x 16 icon"
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
  },
  {
   "file": "item_steel_knife.png",
   "group": "Item icons",
   "what": "Steel Knife",
-  "size": "16 x 16",
-  "spec": "16 x 16 icon"
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
  },
  {
   "file": "item_steel_lantern.png",
   "group": "Item icons",
   "what": "Steel Lantern",
-  "size": "16 x 16",
-  "spec": "16 x 16 icon"
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
  },
  {
   "file": "item_hollow_dust.png",
   "group": "Item icons",
   "what": "Hollow Dust",
-  "size": "16 x 16",
-  "spec": "16 x 16 icon"
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
  },
  {
   "file": "item_old_coin.png",
   "group": "Item icons",
   "what": "Old Town Coin",
-  "size": "16 x 16",
-  "spec": "16 x 16 icon"
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_strayheart_ore.png",
+  "group": "Item icons",
+  "what": "Strayheart Ore",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_coldstar_shard.png",
+  "group": "Item icons",
+  "what": "Coldstar Shard",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
  },
  {
   "file": "item_ribbon.png",
   "group": "Item icons",
   "what": "Hearth Ribbon",
-  "size": "16 x 16",
-  "spec": "16 x 16 icon"
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
  },
  {
   "file": "item_pact_ring.png",
   "group": "Item icons",
   "what": "Pact Ring",
-  "size": "16 x 16",
-  "spec": "16 x 16 icon"
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
  },
  {
   "file": "item_wedge.png",
   "group": "Item icons",
   "what": "Splitting Wedge",
-  "size": "16 x 16",
-  "spec": "16 x 16 icon"
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
  },
  {
   "file": "item_flare.png",
   "group": "Item icons",
   "what": "Flare Lantern",
-  "size": "16 x 16",
-  "spec": "16 x 16 icon"
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
  },
  {
   "file": "item_mill.png",
   "group": "Item icons",
   "what": "Hand Mill",
-  "size": "16 x 16",
-  "spec": "16 x 16 icon"
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
  },
  {
   "file": "item_loom.png",
   "group": "Item icons",
   "what": "Loom",
-  "size": "16 x 16",
-  "spec": "16 x 16 icon"
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
  },
  {
   "file": "item_churn.png",
   "group": "Item icons",
   "what": "Butter Churn",
-  "size": "16 x 16",
-  "spec": "16 x 16 icon"
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
  },
  {
   "file": "item_cellar.png",
   "group": "Item icons",
   "what": "Cheese Cellar",
-  "size": "16 x 16",
-  "spec": "16 x 16 icon"
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
  },
  {
   "file": "item_oven.png",
   "group": "Item icons",
   "what": "Brick Oven",
-  "size": "16 x 16",
-  "spec": "16 x 16 icon"
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
  },
  {
   "file": "item_smelter.png",
   "group": "Item icons",
   "what": "Smelter",
-  "size": "16 x 16",
-  "spec": "16 x 16 icon"
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
  },
  {
   "file": "item_chair.png",
   "group": "Item icons",
   "what": "Wooden Chair",
-  "size": "16 x 16",
-  "spec": "16 x 16 icon"
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
  },
  {
   "file": "item_table.png",
   "group": "Item icons",
   "what": "Oak Table",
-  "size": "16 x 16",
-  "spec": "16 x 16 icon"
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
  },
  {
   "file": "item_plant.png",
   "group": "Item icons",
   "what": "Potted Fern",
-  "size": "16 x 16",
-  "spec": "16 x 16 icon"
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
  },
  {
   "file": "item_bookshelf.png",
   "group": "Item icons",
   "what": "Bookshelf",
-  "size": "16 x 16",
-  "spec": "16 x 16 icon"
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
  },
  {
   "file": "item_rug.png",
   "group": "Item icons",
   "what": "Woven Rug",
-  "size": "16 x 16",
-  "spec": "16 x 16 icon"
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
  },
  {
   "file": "item_painting.png",
   "group": "Item icons",
   "what": "Painting of the Valley",
-  "size": "16 x 16",
-  "spec": "16 x 16 icon"
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
  },
  {
   "file": "item_lamp.png",
   "group": "Item icons",
   "what": "Standing Lamp",
-  "size": "16 x 16",
-  "spec": "16 x 16 icon"
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
  },
  {
   "file": "item_flowerbox.png",
   "group": "Item icons",
   "what": "Flower Box",
-  "size": "16 x 16",
-  "spec": "16 x 16 icon"
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
  },
  {
   "file": "item_chest.png",
   "group": "Item icons",
   "what": "Storage Chest",
-  "size": "16 x 16",
-  "spec": "16 x 16 icon"
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "held_hoe.png",
+  "group": "Item icons",
+  "what": "hoe held in the hand (grip at (6, 19))",
+  "size": "12 x 22",
+  "spec": "12 x 22, drawn at 2x"
+ },
+ {
+  "file": "held_pickaxe.png",
+  "group": "Item icons",
+  "what": "pickaxe held in the hand (grip at (6, 19))",
+  "size": "12 x 22",
+  "spec": "12 x 22, drawn at 2x"
+ },
+ {
+  "file": "held_can.png",
+  "group": "Item icons",
+  "what": "can held in the hand (grip at (4.5, 1))",
+  "size": "14 x 12",
+  "spec": "14 x 12, drawn at 2x"
+ },
+ {
+  "file": "held_sword.png",
+  "group": "Item icons",
+  "what": "sword held in the hand (grip at (4, 20))",
+  "size": "8 x 24",
+  "spec": "8 x 24, drawn at 2x"
  },
  {
   "file": "prop_pact_stone.png",

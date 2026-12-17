@@ -211,3 +211,40 @@ def make_birds(out_dir, sec=40.0):
             out[j:j + len(c)] += c * 0.22 * far
     out = reverb(out, 1.4, 0.35, seed=9)
     write_ogg(out, os.path.join(out_dir, "ambient_birds.ogg"), 0.35)
+
+
+def make_crickets(out_dir, sec=40.0):
+    """A soft summer night (Dec 17: the first version was one pulsing tone and
+    sounded like an alarm). A dozen crickets at different pitches and distances,
+    each chirping in its own slow rhythm, over a hush of night air."""
+    rng = np.random.default_rng(31)
+    n = int(RATE * sec)
+    air = rng.normal(0, 1, n)
+    for _ in range(4):
+        air = np.convolve(air, np.ones(60) / 60, "same")
+    out = air / (np.max(np.abs(air)) or 1) * 0.05
+    for c in range(12):
+        f = rng.uniform(3600, 5000)
+        far = rng.uniform(0.15, 1.0) ** 1.5      # most of them are some way off
+        period = rng.uniform(0.7, 1.6)           # seconds between chirps
+        pulses = int(rng.integers(2, 4))         # each chirp is 2-3 quick pulses
+        rest = rng.uniform(2.0, 7.0)             # then it goes quiet for a while
+        song_len = rng.uniform(3.0, 8.0)
+        tcur = rng.uniform(0, 4)
+        while tcur < sec - 0.3:
+            end = min(sec - 0.3, tcur + song_len)
+            while tcur < end:
+                for p in range(pulses):
+                    st = int((tcur + p * 0.045) * RATE)
+                    ln = int(0.028 * RATE)
+                    if st + ln >= n:
+                        break
+                    x = np.arange(ln) / RATE
+                    envp = np.sin(np.pi * np.arange(ln) / ln) ** 2
+                    tone = np.sin(2 * np.pi * f * x) + 0.3 * np.sin(2 * np.pi * f * 2 * x)
+                    out[st:st + ln] += tone * envp * 0.16 * far
+                tcur += period * rng.uniform(0.9, 1.1)
+            tcur += rest
+    # distance softens the highs: a gentle low-pass over everything
+    soft = np.convolve(out, np.ones(3) / 3, "same")
+    write_ogg(soft, os.path.join(out_dir, "ambient_crickets.ogg"), peak=0.32)

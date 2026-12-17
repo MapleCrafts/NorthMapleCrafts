@@ -60,7 +60,8 @@ var floor_n := 0         # the street number, 1-12
 var hp := MAX_HP
 var invulnerable := 0.0
 var walls := {}          # Vector2i -> true
-var rocks := {}          # Vector2i -> "ore" | "coal" | "stone"
+var rocks := {}          # Vector2i -> "ore" | "coal" | "stone" | "strayheart" | "coldstar"
+var rock_hits := {}      # Vector2i -> damage so far (see Data.ROCK_HP)
 var hidden_ore := {}     # Vector2i -> true for plain-looking rubble with ore inside
 var ladder_up := Vector2i.ZERO
 var ladder_down := Vector2i.ZERO   # the far end: stair, gate or sealed door
@@ -116,6 +117,7 @@ func build_floor() -> void:
 	for attempt in 30:
 		walls.clear()
 		rocks.clear()
+		rock_hits.clear()
 		hidden_ore.clear()
 		for y in range(RECT.position.y, RECT.end.y):
 			for x in range(RECT.position.x, RECT.end.x):
@@ -141,6 +143,11 @@ func build_floor() -> void:
 			continue
 		var r := rng.randf()
 		rocks[rt] = "ore" if r < 0.18 else ("coal" if r < 0.32 else "stone")
+		# the deep ores: Strayheart from street 6, Coldstar (rarer) from street 9
+		if floor_n >= 6 and rng.randf() < 0.025 + (floor_n - 6) * 0.006:
+			rocks[rt] = "strayheart"
+		if floor_n >= 9 and rng.randf() < 0.008 + (floor_n - 9) * 0.004:
+			rocks[rt] = "coldstar"
 		if rocks[rt] == "stone" and rng.randf() < 0.15 + floor_n * 0.01:
 			hidden_ore[rt] = true
 	for i in mini(2 + floor_n / 2, 9):
@@ -247,10 +254,22 @@ func attack(power: int) -> void:
 				game.toast("The %s crumbles. You found %s." % ["Hollow" if m.kind == "hollow" else "rust-moth", Data.ITEMS[drop]["name"].to_lower()])
 
 ## Break a rock with the pickaxe. Deeper streets give more.
-func mine(t: Vector2i) -> bool:
+## One pickaxe swing at rock t (force: the wedge splits it outright).
+func mine(t: Vector2i, force := false) -> bool:
 	if not rocks.has(t):
 		return false
 	var kind: String = rocks[t]
+	# each swing chips at it; denser rock takes more swings (Data.ROCK_HP)
+	var hp: int = Data.ROCK_HP.get(kind, 3)
+	var done: int = hp if force else int(rock_hits.get(t, 0)) + game.pick_power()
+	game.jolt("d" + str(t))
+	if done < hp:
+		rock_hits[t] = done
+		game.rock_chip(Vector2(t) * T + Vector2(16, 18), kind, float(done) / hp)
+		if done == game.pick_power() and kind in ["strayheart", "coldstar"] and game.pick_power() < 2:
+			game.toast("It barely chips. An iron pickaxe would bite deeper.")
+		return true
+	rock_hits.erase(t)
 	rocks.erase(t)
 	game.sfx.play("rock_break")
 	game.add_shake(0.3)
@@ -258,7 +277,13 @@ func mine(t: Vector2i) -> bool:
 	if hidden_ore.has(t):
 		hidden_ore.erase(t)
 		kind = "ore"
-	if kind == "stone":
+	if kind == "strayheart":
+		game.do("loot", {"item": "strayheart_ore", "n": 1, "xp": 25, "grit": 6})
+		game.toast("Strayheart Ore! It hums faintly, and it's heavier than it should be.")
+	elif kind == "coldstar":
+		game.do("loot", {"item": "coldstar_shard", "n": 1, "xp": 60, "grit": 8})
+		game.toast("A Coldstar Shard: a sliver of a dead star, cold to the touch.")
+	elif kind == "stone":
 		game.do("loot", {"item": "coal", "n": 1, "xp": 2, "grit": 3} if rng.randf() < 0.12 else {"item": "", "n": 0, "grit": 3})
 	else:
 		game.do("loot", {"item": "coal" if kind == "coal" else "iron_ore", "n": 1 + floor_n / 4, "xp": 6, "grit": 4})
@@ -273,7 +298,7 @@ func split_line(from: Vector2i, dir: Vector2i) -> int:
 		if walls.has(t) or not inner().has_point(t) or n >= Data.WEDGE_REACH:
 			break
 		if rocks.has(t):
-			mine(t)
+			mine(t, true)
 			n += 1
 		t += dir
 	return n
@@ -327,7 +352,7 @@ func _draw() -> void:
 		draw_line(wp + Vector2(16, 9), wp + Vector2(16, 32), Color(0.3, 0.26, 0.28), 2)
 	draw_string(ThemeDB.fallback_font, Vector2(RECT.position.x + 6, STREET_TOP - 2.6) * T, street_name(), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(0.95, 0.85, 0.6))
 	for t in rocks:
-		Art.rock(self, Vector2(t) * T, rocks[t])
+		Art.rock(self, Vector2(t) * T, rocks[t], float(rock_hits.get(t, 0)) / Data.ROCK_HP.get(rocks[t], 3), game.jolt_of("d" + str(t)))
 	draw_ladder(ladder_up, "Up")
 	draw_far_end()
 	draw_lantern()

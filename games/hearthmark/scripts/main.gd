@@ -854,9 +854,6 @@ func tool_fx(id: String, t: Vector2i) -> void:
 	var k := GameState.key(t)
 	var c := Vector2(t) * T + Vector2(16, 20)
 	var kind: String = Data.ITEMS[id]["kind"]
-	if kind == "tool":
-		player.tool_id = id
-		player.tool_t = 0.22
 	if in_delve():
 		return
 	match id:
@@ -870,9 +867,16 @@ func tool_fx(id: String, t: Vector2i) -> void:
 				sfx.play("water")
 		"pickaxe":
 			if gs.s["rocks"].has(k):
-				fx.burst(c, [Color(0.6, 0.58, 0.55), Color(0.45, 0.43, 0.42), Color(0.75, 0.72, 0.68)], 10, 120.0)
-				add_shake(0.35)
-				sfx.play("rock")
+				var kind_r: String = gs.s["rocks"][k]
+				var hp: int = Data.ROCK_HP.get(kind_r, 4)
+				var after: int = int(gs.s.get("rock_hits", {}).get(k, 0)) + pick_power()
+				jolt(k)
+				if after < hp:
+					rock_chip(c, kind_r, float(after) / hp)
+				else:
+					fx.burst(c, [Color(0.6, 0.58, 0.55), Color(0.45, 0.43, 0.42), Color(0.75, 0.72, 0.68)], 16, 140.0)
+					add_shake(0.4)
+					sfx.play("rock_break")
 			else:
 				sfx.play("swish")
 		_:
@@ -881,6 +885,35 @@ func tool_fx(id: String, t: Vector2i) -> void:
 				sfx.play("plant")
 			elif kind == "tool":
 				sfx.play("swish")
+
+## How hard one pickaxe swing hits (Data.PICK_POWER, +1 with Strong Swing).
+func pick_power() -> int:
+	return Data.PICK_POWER[clampi(int(gs.s["tools"]["pickaxe"]), 1, 2)] + (1 if gs.has_perk("strong_swing") else 0)
+
+## A swing that doesn't break the rock yet: chips fly, it shudders, a click.
+func rock_chip(at: Vector2, kind: String, frac: float) -> void:
+	var cols := [Color(0.6, 0.58, 0.55), Color(0.45, 0.43, 0.42)]
+	if kind == "ore":
+		cols.append(Color(0.85, 0.5, 0.3))
+	elif kind == "coal":
+		cols = [Color(0.2, 0.18, 0.22), Color(0.35, 0.33, 0.38)]
+	elif kind == "strayheart":
+		cols = [Color(0.25, 0.2, 0.3), Color(0.35, 0.9, 0.82), Color(0.9, 0.4, 0.85)]
+	elif kind == "coldstar":
+		cols = [Color(0.85, 0.92, 1.0), Color(1, 1, 1), Color(0.6, 0.75, 0.95)]
+	fx.burst(at, cols, 4 + int(frac * 5), 90.0, 380.0, 2.0)
+	if kind in ["strayheart", "coldstar"]:
+		fx.sparkle(at + Vector2(0, -4), cols[1])
+	add_shake(0.12 + frac * 0.1)
+	sfx.play("rock", 0.8, 0.12)
+
+var jolts := {}   # rock key -> msec of the last hit (the rock shudders for a moment)
+func jolt(key) -> void:
+	jolts[str(key)] = Time.get_ticks_msec()
+
+func jolt_of(key) -> float:
+	var at: int = jolts.get(str(key), -100000)
+	return clampf(1.0 - (Time.get_ticks_msec() - at) / 220.0, 0.0, 1.0)
 
 ## Trees you walk behind turn see-through, so you never lose yourself.
 func fade_cover(delta: float) -> void:
@@ -1294,6 +1327,10 @@ func go_home(trade: String) -> void:
 	world.queue_redraw()
 
 ## X / Space: use the selected hotbar item on the tile in front of you.
+## Tools swing first (actors.gd draws the wind-up and strike); the hit lands
+## at the impact beat, so the soil turns or the rock cracks as the head lands.
+var instant_tools := false   # the smoke test sets this to skip the wait
+
 func use_tool() -> void:
 	if tool_cooldown > 0 or gs.s["inv"][selected] == null:
 		return
@@ -1301,19 +1338,37 @@ func use_tool() -> void:
 	var id: String = gs.s["inv"][selected]["id"]
 	if id == "sword":
 		if in_delve():
-			tool_cooldown = 0.4
+			tool_cooldown = 0.3
 			player.swing = 0.25
+			player.start_tool("sword")
 			delve.attack(Data.SWORD_POWER[clampi(int(gs.s["tools"]["sword"]), 1, 2)])
 		else:
 			toast("Best keep the sword for the Old Town.")
 		return
+	var tile := target_tile()
+	var slot := selected
+	if id in ["hoe", "pickaxe", "can"]:
+		var len: float = Actors.Person.swing_time(id)
+		tool_cooldown = len * 0.9
+		player.start_tool(id)
+		sfx.play("swish", 0.5)
+		if not instant_tools:
+			var impact: float = len * (0.55 if id != "can" else 0.35)
+			get_tree().create_timer(impact).timeout.connect(func(): land_tool(id, tile, slot))
+			return
+	land_tool(id, tile, slot)
+
+## The moment the tool (or item) acts on the tile.
+func land_tool(id: String, tile: Vector2i, slot: int) -> void:
+	if gs.s["inv"][slot] == null or gs.s["inv"][slot]["id"] != id:
+		return   # it was moved or used up meanwhile
 	if in_delve():
 		if id == "pickaxe":
-			tool_fx(id, target_tile())
-			if not delve.mine(target_tile()):
+			tool_fx(id, tile)
+			if not delve.mine(tile):
 				toast("Nothing to break there.")
 		elif id == "wedge":
-			var n: int = delve.split_line(target_tile(), player.facing)
+			var n: int = delve.split_line(tile, player.facing)
 			if n > 0:
 				do("spend", {"item": "wedge"})
 				toast("Crack! %d rocks split." % n)
@@ -1325,10 +1380,10 @@ func use_tool() -> void:
 			toast("The flare blazes. The Hollows freeze, and ore glints in the rubble.")
 		elif Data.ITEMS[id]["kind"] == "food":
 			delve.hp = mini(DelveScript.MAX_HP, delve.hp + 25)
-			do("use", {"slot": selected, "tile": target_tile(), "dir": player.facing, "home": "delve"})
+			do("use", {"slot": slot, "tile": tile, "dir": player.facing, "home": "delve"})
 		return
-	tool_fx(id, target_tile())
-	do("use", {"slot": selected, "tile": target_tile(), "dir": player.facing, "home": place_home()})
+	tool_fx(id, tile)
+	do("use", {"slot": slot, "tile": tile, "dir": player.facing, "home": place_home()})
 
 # ============================================================ the Old Town delves
 

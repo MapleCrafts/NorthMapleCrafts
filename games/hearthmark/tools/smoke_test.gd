@@ -22,6 +22,7 @@ func check(ok: bool, what: String) -> void:
 func _initialize() -> void:
 	game = load("res://main.tscn").instantiate()
 	root.add_child(game)
+	game.instant_tools = true
 	await process_frame
 	for trade in Data.TRADES:
 		await play(trade)
@@ -86,6 +87,9 @@ func play(trade: String) -> void:
 			game.selected = slot_of("pickaxe")
 			var ore: int = game.gs.count("iron_ore")
 			game.use_tool(); game.tool_cooldown = 0
+			check(game.gs.count("iron_ore") == ore and s["rock_hits"].size() == 1, "one swing only cracks an ore rock")
+			for i in 8:
+				game.use_tool(); game.tool_cooldown = 0
 			check(game.gs.count("iron_ore") > ore, "pickaxe mines ore")
 			game.do("craft", {"station": "forge", "recipe": "iron_bar"})
 			check(s["stations"]["forge"]["job"] == "iron_bar", "forge smelting")
@@ -238,9 +242,18 @@ func delves() -> void:
 	game.delve.rocks[rt] = "ore"
 	game.selected = slot_of("pickaxe")
 	var ore: int = game.gs.count("iron_ore")
+	for i in 8:
+		game.tool_cooldown = 0
+		game.use_tool()
+	check(game.gs.count("iron_ore") > ore, "mined ore below")
+	game.delve.rocks[rt] = "coldstar"
 	game.tool_cooldown = 0
 	game.use_tool()
-	check(game.gs.count("iron_ore") > ore, "mined ore below")
+	check(game.delve.rocks.has(rt) and int(game.delve.rock_hits[rt]) <= 2, "a Coldstar rock barely chips")
+	for i in 30:
+		game.tool_cooldown = 0
+		game.use_tool()
+	check(game.gs.count("coldstar_shard") == 1, "a Coldstar Shard breaks free in the end")
 	# wedge and flare (made at the forge, used instead of bombs)
 	game.gs.add_item("wedge", 1)
 	game.gs.add_item("flare", 1)

@@ -35,8 +35,10 @@ func _draw() -> void:
 			if s["stations"].has(sk) and s["stations"][sk]["done"].size() > 0:
 				draw_circle(p + Vector2(16, -6), 7, Art.OUTLINE)
 				draw_circle(p + Vector2(16, -6), 6, Color(0.6, 1, 0.6))
+	var hits: Dictionary = s.get("rock_hits", {})
 	for k in s["rocks"]:
-		Art.rock(self, Vector2(game.gs.unkey(k)) * T, s["rocks"][k])
+		var kind: String = s["rocks"][k]
+		Art.rock(self, Vector2(game.gs.unkey(k)) * T, kind, float(hits.get(k, 0)) / Data.ROCK_HP.get(kind, 4), game.jolt_of(k))
 	var shelves: Array = s["shelves"]
 	for i in shelves.size():
 		var sh: Dictionary = shelves[i]

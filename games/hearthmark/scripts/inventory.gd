@@ -351,6 +351,16 @@ func draw_tooltip(it: Dictionary, near: Rect2) -> void:
 		lines.append(["Eat: +%d grit" % int(d.get("grit", 0)), 13, Color(1.0, 0.75, 0.4)])
 	if d.has("trade") and Data.TRADES.has(d["trade"]):
 		lines.append(["From the %s's trade" % Data.TRADES[d["trade"]].to_lower(), 12, MUTED])
+	if d.has("desc"):
+		# a line or two of lore, wrapped by words
+		var row := ""
+		for w in String(d["desc"]).split(" "):
+			if row.length() + w.length() > 40:
+				lines.append([row, 12, CREAM])
+				row = ""
+			row += ("" if row == "" else " ") + w
+		if row != "":
+			lines.append([row, 12, CREAM])
 	var name: String = game.gs.item_name(it["id"])
 	var w := bold.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
 	for l in lines:

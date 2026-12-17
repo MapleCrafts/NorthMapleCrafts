@@ -104,6 +104,11 @@ const ITEMS := {
 	# --- found in the Old Town delves
 	"hollow_dust": {"name": "Hollow Dust", "kind": "good", "base": 45, "color": Color(0.45, 0.6, 0.6)},
 	"old_coin": {"name": "Old Town Coin", "kind": "good", "base": 150, "color": Color(0.9, 0.75, 0.3)},
+	# the two rarest ores, deep under the Old Town (Alex, Dec 17)
+	"strayheart_ore": {"name": "Strayheart Ore", "kind": "good", "base": 260, "trade": "smith", "color": Color(0.35, 0.8, 0.78),
+		"desc": "Matter from another star's system, caught in the world's heart while it was still molten. Far heavier than it looks."},
+	"coldstar_shard": {"name": "Coldstar Shard", "kind": "good", "base": 950, "trade": "smith", "color": Color(0.88, 0.94, 1.0),
+		"desc": "A sliver of a dead white dwarf star, long gone cold. A thimbleful outweighs an anvil."},
 	# --- made at the forge for the Old Town (instead of bombs)
 	"ribbon": {"name": "Hearth Ribbon", "kind": "keepsake", "base": 0, "color": Color(0.8, 0.27, 0.24)},
 	"pact_ring": {"name": "Pact Ring", "kind": "keepsake", "base": 0, "color": Color(0.9, 0.75, 0.3)},
@@ -206,6 +211,11 @@ const UPGRADES := [
 ]
 const BASIC_TOOLS := {"hoe": 120, "can": 90, "pickaxe": 150, "sword": 300}
 const SWORD_POWER := [0, 12, 24]   # damage by sword level
+## Mining: how many points of damage each rock takes before it breaks, and how
+## much a swing does by pickaxe level (1 copper-and-wood, 2 iron). The Smith's
+## Strong Swing perk adds 1. Deeper ores are denser: Coldstar is a white dwarf's heart.
+const ROCK_HP := {"stone": 3, "coal": 4, "ore": 6, "strayheart": 14, "coldstar": 24}
+const PICK_POWER := [0, 1, 2]
 
 # --- Shop -------------------------------------------------------------------------
 const SHELVES := 6

@@ -272,4 +272,5 @@ if __name__ == "__main__":
     import music2
     music2.make_songs(OUT)
     music2.make_birds(OUT)
+    music2.make_crickets(OUT)
     print("wrote", len(os.listdir(OUT)), "files to", OUT)

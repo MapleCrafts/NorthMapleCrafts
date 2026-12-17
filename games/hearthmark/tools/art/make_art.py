@@ -22,7 +22,7 @@ files there are copied over the generated ones last.
 import json, os, re, sys, shutil
 sys.path.insert(0, os.path.dirname(__file__))
 from pal import *
-import people, cast, tiles, nature, creatures, props, icons, buildings, buildings2, ui, stations
+import people, cast, tiles, nature, creatures, props, icons, icons32, buildings, buildings2, ui, stations
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT = os.path.join(ROOT, "art")
@@ -64,6 +64,8 @@ save("tree_winter", nature.tree_strip("winter"), "Nature", "trees in winter", "e
 save("bush", nature.bush(), "Nature", "flowering bush", "16 x 16")
 for k, w in (("ore", "iron ore rock"), ("coal", "coal rock"), ("stone", "plain rock")):
     save("rock_" + k, nature.rock(k), "Nature", w, "16 x 16")
+for k, im in icons32.ROCKS.items():
+    save("rock_" + k, im, "Nature", k + " rock (deep Old Town ore)", "16 x 16")
 save("fence", nature.fence(), "Nature", "fence: running across, then a post", "2 pieces side by side, each 16 x 16")
 for c in ("wheat", "cotton", "potato", "corn", "pumpkin"):
     save("crop_" + c, nature.crop(c), "Crops", c + " growing", "4 growth stages side by side, each 16 x 16 (sprout to ripe)")
@@ -87,27 +89,34 @@ for iid, nm, kind, col in ITEMS:
         save("furniture_" + iid, im, "Furniture and stations", nm + " (placed)", "16 wide, up to 32 tall, bottom aligned")
 
 def shrink(im):
-    """Fit a placed sprite into a 16 x 16 icon (nearest-neighbour, whole pixels)."""
+    """Fit a placed sprite into a 32 x 32 icon (nearest-neighbour, whole pixels:
+    small pieces are doubled, tall ones kept at 1x)."""
     bb = im.getbbox()
     im = im.crop(bb)
     w, h = im.size
-    k = min(1.0, 14 / max(w, h))
-    if k < 1:
+    if max(w, h) <= 15:
+        im = im.resize((w * 2, h * 2), Image.NEAREST)
+    elif max(w, h) > 30:
+        k = 30 / max(w, h)
         im = im.resize((max(1, round(w * k)), max(1, round(h * k))), Image.NEAREST)
-    out = new(16, 16)
-    out.alpha_composite(im, ((16 - im.width) // 2, (16 - im.height) // 2))
+    out = new(32, 32)
+    out.alpha_composite(im, ((32 - im.width) // 2, (32 - im.height) // 2))
     return out
 
 from PIL import Image
 for iid, nm, kind, col in ITEMS:
-    if iid in icons.I:
+    if iid in icons32.I:
+        im = icons32.I[iid]           # the Dec 17 32 x 32 redraw
+    elif iid in icons.I:
         im = icons.I[iid]
     elif iid in furn:
         im = shrink(furn[iid])
     else:
         print("no icon for", iid)
         continue
-    save("item_" + iid, im, "Item icons", nm, "16 x 16 icon")
+    save("item_" + iid, im, "Item icons", nm, "32 x 32 icon")
+for k, im in icons32.HELD.items():
+    save("held_" + k, im, "Item icons", k + " held in the hand (grip at %s)" % (icons32.HELD_GRIP[k],), "%d x %d, drawn at 2x" % im.size)
 
 # ---------------------------------------------------------------- props and buildings
 for k, (fn, what) in props.PROPS.items():

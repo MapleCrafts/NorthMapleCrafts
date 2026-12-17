@@ -51,6 +51,7 @@ func new_game(trade: String, host_name: String) -> void:
 		"sleeping": [],        # player ids in bed (the day ends when everyone is)
 		"inv": [], "shelves": [],
 		"tilled": {},          # "x,y" -> {w: watered, crop: id, age: days grown}
+		"rock_hits": {},       # "x,y" -> damage so far on a quarry rock
 		"rocks": {},           # "x,y" -> "ore" | "coal"   (the Eastwood quarry)
 		"animals": [],         # {kind, name, fed, petted, mood, days, ready: [items]}
 		"trough": 0,           # wheat waiting in the feed trough
@@ -167,6 +168,10 @@ func load_save() -> bool:
 			r[k] = int(r[k])
 	s["lanterns"] = (s.get("lanterns", [1]) as Array).map(func(v): return int(v))
 	s["delve_best"] = int(s.get("delve_best", 0))
+	if not s.has("rock_hits"):
+		s["rock_hits"] = {}
+	for k in s["rock_hits"]:
+		s["rock_hits"][k] = int(s["rock_hits"][k])
 	for it in s["inv"]:
 		if it != null:
 			it["n"] = int(it["n"])
