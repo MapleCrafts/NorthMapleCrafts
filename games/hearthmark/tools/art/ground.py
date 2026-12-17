@@ -387,6 +387,76 @@ def flagstones(seed=12, n=62, pal_a=FLAG, pal_b=FLAG_WARM, moss=True):
                         wput(im, x + dx, y + dy, GRASS[rng.choice((3, 4, 5))])
     return im
 
+# ---- cobbles (round 2b): small rounded setts, each shaded like a low dome
+# (lit top-left), in soft warm and cool greys, set in sandy joints.
+COB_A = P("3a3438", "4e464a", "625a5c", "776d6c", "8c8280", "a29894", "b8aea6", "ccc2b8")
+COB_B = P("3c3430", "52463e", "685a4e", "7e6e5e", "948270", "aa9884", "beac96", "d0c0a8")
+JOINT = P("4a3e34", "5c4e40", "6e5e4c")
+
+def cobbles(seed=21, cell=9.0, pal_a=COB_A, pal_b=COB_B, moss=True):
+    rng = random.Random(seed)
+    k = int(S / cell)
+    pts = []
+    for j in range(k):
+        for i in range(k):
+            # rows offset by half a stone, like laid setts
+            ox = 0.5 if j % 2 else 0.0
+            pts.append((((i + ox + 0.5 + rng.uniform(-0.18, 0.18)) * S / k) % S, (j + 0.5 + rng.uniform(-0.15, 0.15)) * S / k))
+    owner = [[0] * S for _ in range(S)]
+    gap = [[0.0] * S for _ in range(S)]
+    off = [[(0.0, 0.0)] * S for _ in range(S)]
+    for y in range(S):
+        for x in range(S):
+            best, second, bi, bd = 1e9, 1e9, 0, (0, 0)
+            for idx, (px, py) in enumerate(pts):
+                dx = x + 0.5 - px
+                dx = dx - S if dx > S / 2 else dx + S if dx < -S / 2 else dx
+                dy = y + 0.5 - py
+                dy = dy - S if dy > S / 2 else dy + S if dy < -S / 2 else dy
+                d = (dx * dx + dy * dy) ** 0.5
+                if d < best:
+                    second, best, bi, bd = best, d, idx, (dx, dy)
+                elif d < second:
+                    second = d
+            owner[y][x] = bi
+            gap[y][x] = second - best
+            off[y][x] = bd
+    tones = []
+    for i in range(len(pts)):
+        t = rng.uniform(0.15, 0.85)
+        tones.append(([mix(a, b, t) for a, b in zip(pal_a, pal_b)], rng.choice((4, 4, 5))))
+    im = new(S, S)
+    for y in range(S):
+        for x in range(S):
+            o = owner[y][x]
+            pal, base = tones[o]
+            g = gap[y][x]
+            if g < 1.1:
+                c = JOINT[1] if (x * 7 + y * 13) % 5 else JOINT[0]
+            else:
+                dx, dy = off[y][x]
+                r = cell * 0.5
+                # dome: lit when the pixel faces up-left, dark toward the joint on the lower right
+                facing = -(dx + dy) / (r * 1.6)
+                edge = 1.0 - min(1.0, g / 3.0)
+                i = base + int(round(facing * 1.3))
+                if edge > 0.5 and (dx + dy) > 0:
+                    i -= 1
+                if g < 1.8 and (dx + dy) > 0:
+                    i -= 1
+                c = pal[max(1, min(7, i))]
+                if rng.random() < 0.04:
+                    c = pal[max(1, min(7, i - 1))]
+            put(im, x, y, c)
+    if moss:
+        for _ in range(40):
+            x, y = rng.randrange(S), rng.randrange(S)
+            if gap[y][x] < 1.1:
+                for (dx, dy) in ((0, 0), (1, 0), (0, 1)):
+                    if gap[(y + dy) % S][(x + dx) % S] < 1.4 and rng.random() < 0.7:
+                        wput(im, x + dx, y + dy, GRASS[rng.choice((3, 4))])
+    return im
+
 def all_ground():
     from PIL import Image
     pen = grass_sheet(GRASS_PEN, seed=21, flowers=False, tufts=180)
@@ -397,6 +467,6 @@ def all_ground():
         "tile_yard": (grass_sheet(GRASS, seed=11, flowers=False, tufts=110), "yard grass (seamless sheet)"),
         "tile_pen": (pen, "pasture grass (seamless sheet)"),
         "tile_path": (dirt_sheet(3), "dirt path (seamless sheet)"),
-        "tile_cobble": (flagstones(), "town square flagstones (seamless sheet)"),
+        "tile_cobble": (cobbles(), "town square cobbles (seamless sheet)"),
         "tile_field": (dirt_sheet(9, P("221614", "342220", "4a3028", "5e3e30", "704c38", "865e46", "9c7458", "b08c6c"), pebbles=8, ruts=False), "farm field earth (seamless sheet)"),
     }

@@ -26,7 +26,10 @@ var s: Dictionary:
 
 func show(title: String, text: String, options: Array, live: Callable = Callable()) -> void:
 	current = live
-	game.menu.anchor_y = 0.66 if game.in_title else 0.5   # below the logo on the title screen
+	# on the title screen the box sits low and to the left, so the town scene shows
+	game.menu.anchor_y = 0.64 if game.in_title else 0.5
+	game.menu.anchor_x = 0.2 if game.in_title else 0.5
+	game.menu.width = 400 if game.in_title else 640
 	game.menu.open(title, text, options)
 
 func close() -> void:
@@ -54,7 +57,7 @@ func title() -> void:
 	opts.append(["Settings", func(): settings(title)])
 	if not OS.has_feature("web"):
 		opts.append(["Quit", func(): game.get_tree().quit()])
-	show("", "Test build: new pixel art, stand-in sound. Plays with an Xbox controller or keyboard and mouse.", opts)
+	show("", "Test build. Plays with an Xbox controller or keyboard and mouse.", opts)
 
 const TRADE_BLURBS := {
 	"tailor": "Start at Varga Tailoring. Sew shirts, gloves, hats, boots and coats.",

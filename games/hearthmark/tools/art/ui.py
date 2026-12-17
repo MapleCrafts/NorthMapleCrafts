@@ -6,6 +6,7 @@ Margins for 9-slicing are given in the spec (in screen pixels).
 """
 from pal import *
 from PIL import Image
+import title
 
 WOOD = [hexc(h) for h in ("1e1214", "3a2220", "5a3628", "7a4c32", "9a6640", "b88250", "d8a868")]
 BRASS = [hexc(h) for h in ("3a2416", "6a4420", "9a6a2a", "c89a3a", "e8c05a", "f8e08a")]
@@ -291,6 +292,8 @@ def all_ui():
         "ui_slot": (x2(slot()), "hotbar / inventory slot", "48 x 48"),
         "ui_slot_selected": (x2(slot(True)), "selected slot", "48 x 48"),
         "ui_grit_lantern": (grit_lantern(), "grit lantern body (HUD)", "20 x 32, drawn 3x, glass see-through"),
+        "ui_title_bg": (title.title_bg(), "title screen backdrop: the town at dusk", "320 x 180, drawn 4x to fill the screen"),
+        "ui_logo": (title.logo(), "Hearthmark logo", "drawn 3x at the top of the title screen"),
         "ui_grit_gauge": (grit_gauge(), "grit gauge frame (HUD)", "26 x 88, drawn 3x; lantern glass and oil tube see-through"),
         "ui_grit_flame": (grit_flames(), "grit lantern flame", "6 sizes (rows) x 4 flicker frames, 12 x 16 each"),
         "ui_sign": (x2(sign()), "building name sign", "48 x 24, 9-slice with 8 px margins"),

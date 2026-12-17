@@ -76,20 +76,39 @@ func _draw() -> void:
 				var ry := fmod(i * 53.7 + game.anim * 700.0, size.y)
 				draw_line(Vector2(rx, ry), Vector2(rx - 4, ry + 14), Color(0.75, 0.85, 1.0, 0.45), 1.5)
 
-## The title screen's name plate (stand-in until a real logo is drawn).
+## The title screen: the town at dusk (art/ui_title_bg.png) filling the
+## screen, the logo on top, fireflies drifting over the fields.
 func draw_logo() -> void:
+	var bg: Texture2D = Art.tex("ui_title_bg")
+	var lg: Texture2D = Art.tex("ui_logo")
+	if bg and lg:
+		# cover the screen, keeping the art's shape (crop the overflow)
+		var sc: float = maxf(size.x / bg.get_width(), size.y / bg.get_height())
+		var bs := Vector2(bg.get_width(), bg.get_height()) * sc
+		draw_texture_rect(bg, Rect2((size - bs) / 2, bs), false)
+		var ls := Vector2(lg.get_width(), lg.get_height()) * 3.0
+		var bob := sin(game.anim * 1.2) * 2.0
+		draw_texture_rect(lg, Rect2(Vector2(size.x / 2 - ls.x / 2, size.y * 0.06 + bob), ls), false)
+		var sub := "A general store at the crossroads"
+		var sw := text_width(sub, 20)
+		var sp := Vector2(size.x / 2 - sw / 2, size.y * 0.06 + ls.y + 24)
+		draw_string_outline(ThemeDB.fallback_font, sp, sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, 6, Color(0.1, 0.06, 0.14))
+		text(sp, sub, 20, Color(1, 0.93, 0.8))
+		# fireflies
+		for i in 26:
+			var fx := fmod(i * 173.3 + sin(game.anim * 0.4 + i) * 40.0 + game.anim * (6.0 + i % 4), size.x)
+			var fy := size.y * 0.72 + fmod(i * 61.7, size.y * 0.26) + sin(game.anim * 0.9 + i * 1.7) * 10.0
+			var on := 0.5 + 0.5 * sin(game.anim * (1.5 + (i % 5) * 0.3) + i)
+			draw_circle(Vector2(fx, fy), 6.0, Color(1.0, 0.85, 0.4, 0.10 * on))
+			draw_rect(Rect2(floor(fx / 2) * 2, floor(fy / 2) * 2, 3, 3), Color(1.0, 0.92, 0.55, 0.9 * on))
+		return
 	var font := ThemeDB.fallback_font
 	var t := "Hearthmark"
 	var big := 78
 	var w := font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, big).x
 	var p := Vector2(size.x / 2 - w / 2, size.y * 0.24)
-	draw_string_outline(font, p + Vector2(0, 5), t, HORIZONTAL_ALIGNMENT_LEFT, -1, big, 14, Color(0.1, 0.06, 0.04, 0.55))
 	draw_string_outline(font, p, t, HORIZONTAL_ALIGNMENT_LEFT, -1, big, 12, Color(0.22, 0.13, 0.08))
 	draw_string(font, p, t, HORIZONTAL_ALIGNMENT_LEFT, -1, big, Color(1, 0.86, 0.5))
-	var sub := "A general store at the crossroads"
-	var sw := font.get_string_size(sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
-	draw_string_outline(font, Vector2(size.x / 2 - sw / 2, p.y + 42), sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, 6, Color(0.15, 0.09, 0.06))
-	draw_string(font, Vector2(size.x / 2 - sw / 2, p.y + 42), sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(1, 0.95, 0.85))
 
 ## Health only matters below, in the Old Town.
 func draw_health() -> void:
@@ -129,7 +148,7 @@ func draw_area() -> void:
 ## The grit gauge: a brass lantern on a glass oil tube (art/ui_grit_gauge.png,
 ## drawn 3x). The oil level is your grit; the flame grows and shrinks with it,
 ## and both turn red when you're running low.
-const GAUGE_S := 3.0
+const GAUGE_S := 2.0
 const GAUGE_TUBE := Rect2i(10, 30, 6, 46)   # the tube's inside, in gauge pixels
 const OIL := [Color("7a3a10"), Color("b86418"), Color("e89a2a"), Color("f8c850"), Color("fff0a0")]
 const OIL_LOW := [Color("5a1410"), Color("9a2a14"), Color("c8461c"), Color("e8743a"), Color("f8b080")]
@@ -143,9 +162,9 @@ func draw_lantern() -> void:
 	var frame: Texture2D = Art.tex("ui_grit_gauge")
 	var flame: Texture2D = Art.tex("ui_grit_flame")
 	if frame and flame:
-		var o := Vector2(size.x - 26 * GAUGE_S - 22, size.y - 88 * GAUGE_S - 52)
+		var o := Vector2(size.x - 26 * GAUGE_S - 24, size.y - 88 * GAUGE_S - 58)
 		var low := g < 30
-		panel(Rect2(o.x - 14, o.y - 8, 26 * GAUGE_S + 28, 88 * GAUGE_S + 38))
+		panel(Rect2(o.x - 10, o.y - 6, 26 * GAUGE_S + 20, 88 * GAUGE_S + 30))
 		var oil: Array = OIL_LOW if low else OIL
 		# warm glow around the lantern, stronger with more grit
 		if e > 0.0:
@@ -183,10 +202,12 @@ func draw_lantern() -> void:
 			var tint := Color(1.0, 0.75, 0.65) if low else Color.WHITE
 			draw_texture_rect_region(flame, Rect2(o + Vector2(7, 5) * GAUGE_S, Vector2(12, 16) * GAUGE_S), Rect2(fr * 12, row * 16, 12, 16), tint)
 		draw_texture_rect(frame, Rect2(o, Vector2(26, 88) * GAUGE_S), false)
-		var label := "Grit %d" % g if g > 0 else "Out of grit"
+		var label := "%d" % g if g > 0 else "Out"
 		var col := Color(1.0, 0.6, 0.5) if low else Color(1.0, 0.93, 0.78)
-		text(Vector2(o.x - 20, o.y + 88 * GAUGE_S + 20), label, 15, Color(0, 0, 0, 0.6), 26 * GAUGE_S + 42, HORIZONTAL_ALIGNMENT_CENTER)
-		text(Vector2(o.x - 21, o.y + 88 * GAUGE_S + 19), label, 15, col, 26 * GAUGE_S + 42, HORIZONTAL_ALIGNMENT_CENTER)
+		var lw := 26 * GAUGE_S + 20
+		var ly := o.y + 88 * GAUGE_S + 16
+		text(Vector2(o.x - 10 + 1, ly + 1), label, 14, Color(0, 0, 0, 0.6), lw, HORIZONTAL_ALIGNMENT_CENTER)
+		text(Vector2(o.x - 10, ly), label, 14, col, lw, HORIZONTAL_ALIGNMENT_CENTER)
 		return
 	var c := Vector2(size.x - 64, size.y - 150)
 	var metal := Color(0.35, 0.3, 0.25)

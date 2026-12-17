@@ -114,14 +114,16 @@ func build() -> void:
 		add_tree(Vector2i(OUT_W - 1, y))
 
 	# Roads
-	fill(Rect2i(8, 47, 8, 1), G.PATH)            # Ostby house to the field gate
+	fill(Rect2i(7, 47, 8, 1), G.PATH)            # Ostby House door to the fields lane
 	fill(Rect2i(36, 29, 28, 14), G.COBBLE)       # Crossing Square
 	fill(Rect2i(1, 34, 35, 3), G.PATH)           # west road (the Gilt Road)
 	fill(Rect2i(64, 34, 45, 3), G.PATH)          # east road (to the caravan road)
 	fill(Rect2i(59, 1, 3, 28), G.PATH)           # north road (the Highland Trail)
 	fill(Rect2i(59, 43, 3, 36), G.PATH)          # south road (to the Lakeshore)
 	fill(Rect2i(20, 25, 2, 9), G.PATH)           # ranch lane
-	fill(Rect2i(14, 37, 2, 3), G.PATH)           # fields lane
+	fill(Rect2i(13, 37, 2, 10), G.PATH)          # fields lane, from the road down to the Ostby path
+	fill(Rect2i(27, 33, 1, 1), G.PATH)           # Schoolhouse door to the west road
+	fill(Rect2i(62, 14, 8, 1), G.PATH)           # Reeve's House door to the north road
 	fill(Rect2i(66, 29, 24, 2), G.PATH)          # Smithy Row
 	fill(Rect2i(66, 31, 2, 3), G.PATH)
 	fill(Rect2i(62, 53, 14, 2), G.PATH)          # in front of the Lantern

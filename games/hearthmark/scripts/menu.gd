@@ -20,6 +20,8 @@ var fields := {}      # key -> LineEdit
 var sfx               # sfx.gd, for clicks (set by main.gd)
 var quiet := 0.0      # no click for the focus the menu itself sets
 var anchor_y := 0.5   # where the box's middle sits, as a share of the screen height
+var anchor_x := 0.5   # the same across (the title screen moves the box left of the town)
+var width := 640      # box width; the title screen uses a narrower one
 var portrait := ""    # sprite name (e.g. "npc_saffi") to show beside the title; used once
 
 ## The chat portrait: the villager's front-facing sprite, big, with their
@@ -115,7 +117,9 @@ func open(title: String, text: String, options: Array) -> void:
 	var pt: Texture2D = Art.tex(portrait) if portrait != "" else null
 	portrait = ""
 	var head: Container = box
-	var text_w := 590
+	custom_minimum_size.x = width
+	scroll.custom_minimum_size.x = width - 20
+	var text_w := width - 50
 	if pt:
 		# portrait on the left, title and text on the right
 		var row := HBoxContainer.new()
@@ -129,7 +133,7 @@ func open(title: String, text: String, options: Array) -> void:
 		head.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(head)
 		box.add_child(row)
-		text_w = 460
+		text_w = width - 180
 	if title != "":
 		var h := Label.new()
 		h.text = title
@@ -174,7 +178,7 @@ func open(title: String, text: String, options: Array) -> void:
 	reset_size()
 	scroll.custom_minimum_size.y = minf(box.get_combined_minimum_size().y, screen.y - 140)
 	reset_size()
-	position = Vector2((screen.x - size.x) / 2, clampf(screen.y * anchor_y - size.y / 2, 20, screen.y - size.y - 20))
+	position = Vector2(clampf(screen.x * anchor_x - size.x / 2, 20, screen.x - size.x - 20), clampf(screen.y * anchor_y - size.y / 2, 20, screen.y - size.y - 20))
 	cooldown = 0.2
 	quiet = 0.1
 	if keep >= 0 and keep < box.get_child_count() and box.get_child(keep) is Button and not box.get_child(keep).disabled:

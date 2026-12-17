@@ -11,6 +11,7 @@ at 2x. To change a piece, edit the module that draws it:
     nature.py     trees, bushes, rocks, fences, crops
     creatures.py  animals and Old Town monsters
     props.py      town and shop props, furniture and stations
+    stations.py   second-pass stations and square landmarks (override props.py)
     icons.py      item icons
     buildings.py  the buildings
     ui.py         panels and frames for menus and the HUD
@@ -21,7 +22,7 @@ files there are copied over the generated ones last.
 import json, os, re, sys, shutil
 sys.path.insert(0, os.path.dirname(__file__))
 from pal import *
-import people, cast, tiles, nature, creatures, props, icons, buildings, buildings2, ui
+import people, cast, tiles, nature, creatures, props, icons, buildings, buildings2, ui, stations
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT = os.path.join(ROOT, "art")
@@ -74,6 +75,10 @@ save("hollow", creatures.hollow(), "Old Town monsters", "Hollow", "2 frames side
 save("moth", creatures.moth(), "Old Town monsters", "rust-moth", "2 frames side by side, each 16 x 16")
 
 # ---------------------------------------------------------------- furniture, stations, icons
+# second-pass stations and landmarks (stations.py) replace the first versions
+props.PROPS.update(stations.STATION_PROPS)
+for _k, _fn in stations.STATION_FURN.items():
+    props.FURNITURE[_k] = (lambda f: (lambda c: f()))(_fn)
 furn = {}
 for iid, nm, kind, col in ITEMS:
     if kind in ("furniture", "station") and iid in props.FURNITURE:
