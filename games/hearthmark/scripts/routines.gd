@@ -24,12 +24,12 @@ const WANDER := 2           # how far (tiles) they potter around a spot
 
 ## Named places villagers visit. Each is a list of tiles; people spread over them.
 const PLACES := {
-	"square": [Vector2i(46, 33), Vector2i(53, 33), Vector2i(48, 40), Vector2i(56, 38), Vector2i(44, 36), Vector2i(58, 31)],
-	"board": [Vector2i(42, 32), Vector2i(44, 32)],
-	"lantern": [Vector2i(66, 56), Vector2i(70, 56), Vector2i(73, 56), Vector2i(63, 55)],
-	"river": [Vector2i(55, 56), Vector2i(58, 57), Vector2i(52, 57)],
-	"east_road": [Vector2i(80, 36), Vector2i(90, 36), Vector2i(96, 34)],
-	"plots": [Vector2i(45, 20), Vector2i(52, 14), Vector2i(40, 12)],
+	"square": [Vector2i(81, 49), Vector2i(88, 49), Vector2i(83, 56), Vector2i(91, 55), Vector2i(79, 52), Vector2i(93, 48)],
+	"board": [Vector2i(76, 49), Vector2i(78, 49)],
+	"lantern": [Vector2i(58, 49), Vector2i(62, 49), Vector2i(65, 49), Vector2i(55, 48)],
+	"river": [Vector2i(70, 87), Vector2i(76, 86), Vector2i(66, 88), Vector2i(86, 68), Vector2i(92, 73)],
+	"east_road": [Vector2i(160, 53), Vector2i(172, 54), Vector2i(180, 55)],
+	"plots": [Vector2i(100, 37), Vector2i(106, 36), Vector2i(96, 35)],
 }
 
 ## Where non-trade villagers spend the day, one entry per weekday (day % 7).

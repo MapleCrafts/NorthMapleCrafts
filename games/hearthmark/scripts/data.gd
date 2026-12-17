@@ -246,7 +246,7 @@ const PERKS := {
 const NPCS := {
 	"maren": {
 		"loves": ["pumpkin", "butter_cake"], "likes": ["bread", "potato_pie", "corn"], "birthday": [0, 9],
-		"name": "Maren Ostby", "trade": "farmer", "tile": Vector2i(15, 37),
+		"name": "Maren Ostby", "trade": "farmer", "tile": Vector2i(19, 72),
 		"body": Color(0.45, 0.6, 0.3), "hat": Color(0.85, 0.75, 0.45), "hair": Color(0.55, 0.35, 0.2),
 		"role": "Farmer of the Ostby fields",
 		"sells": [["wheat_seeds", 12], ["cotton_seeds", 18], ["potato_seeds", 14], ["wheat", 34], ["cotton", 40], ["potato", 30]],
@@ -259,7 +259,7 @@ const NPCS := {
 	},
 	"cal": {
 		"loves": ["aged_cheese", "steel_knife"], "likes": ["horseshoes", "stew", "leather"], "birthday": [1, 4],
-		"name": "Cal Whitlock", "trade": "rancher", "tile": Vector2i(21, 27),
+		"name": "Cal Whitlock", "trade": "rancher", "tile": Vector2i(36, 41),
 		"body": Color(0.55, 0.35, 0.25), "hat": Color(0.3, 0.2, 0.12), "hair": Color(0.4, 0.38, 0.35),
 		"role": "Rancher, Whitlock Ranch",
 		"sells": [["milk", 34], ["wool", 52], ["leather", 70]],
@@ -272,7 +272,7 @@ const NPCS := {
 	},
 	"ines": {
 		"loves": ["fine_dress", "cloth"], "likes": ["needles", "wool", "hat"], "birthday": [2, 16],
-		"name": "Ines Varga", "trade": "tailor", "tile": Vector2i(83, 30),
+		"name": "Ines Varga", "trade": "tailor", "tile": Vector2i(111, 52),
 		"body": Color(0.55, 0.3, 0.5), "hat": Color(0.2, 0.15, 0.2), "hair": Color(0.2, 0.15, 0.15),
 		"role": "Tailor and cobbler",
 		"sells": [["shirt", 185], ["gloves", 170], ["boots", 280], ["ribbon", 200]],
@@ -285,7 +285,7 @@ const NPCS := {
 	},
 	"hob": {
 		"loves": ["aged_cheese", "pumpkin"], "likes": ["butter", "flour", "cookpot"], "birthday": [3, 7],
-		"name": "Hob Pennant", "trade": "cook", "tile": Vector2i(71, 54),
+		"name": "Hob Pennant", "trade": "cook", "tile": Vector2i(63, 48),
 		"body": Color(0.85, 0.85, 0.8), "hat": Color(0.95, 0.95, 0.95), "hair": Color(0.6, 0.3, 0.15),
 		"role": "Cook, keeps the Lantern tavern",
 		"sells": [["bread", 60], ["porridge", 65], ["stew", 95]],
@@ -298,7 +298,7 @@ const NPCS := {
 	},
 	"greta": {
 		"loves": ["steel_bar", "steel_lantern"], "likes": ["coal", "iron_bar", "stew"], "birthday": [1, 18],
-		"name": "Greta Strand", "trade": "smith", "tile": Vector2i(73, 30),
+		"name": "Greta Strand", "trade": "smith", "tile": Vector2i(153, 48),
 		"body": Color(0.35, 0.35, 0.4), "hat": Color(0.15, 0.15, 0.15), "hair": Color(0.85, 0.75, 0.5),
 		"role": "Smith",
 		"sells": [["iron_bar", 85], ["needles", 130], ["horseshoes", 140], ["pact_ring", 1500]],
@@ -311,7 +311,7 @@ const NPCS := {
 	},
 	"saffi": {
 		"loves": ["tailored_coat", "steel_lantern"], "likes": ["boots", "cheese", "potato_pie"], "birthday": [2, 3],
-		"name": "Saffi Dune", "trade": "", "tile": Vector2i(98, 37),
+		"name": "Saffi Dune", "trade": "", "tile": Vector2i(184, 55),
 		"body": Color(0.8, 0.55, 0.2), "hat": Color(0.6, 0.2, 0.15), "hair": Color(0.15, 0.1, 0.08),
 		"role": "Caravan master",
 		"sells": [["wheat_seeds", 16], ["cotton_seeds", 25], ["potato_seeds", 20], ["cotton", 55], ["leather", 95], ["milk", 45], ["iron_ore", 35], ["coal", 28], ["bread", 90]],
@@ -324,7 +324,7 @@ const NPCS := {
 	},
 	"nell": {
 		"loves": ["potato_pie", "butter_cake"], "likes": ["bread", "hat", "cloth"], "birthday": [0, 20],
-		"name": "Nell Quill", "trade": "", "tile": Vector2i(48, 38),
+		"name": "Nell Quill", "trade": "", "tile": Vector2i(83, 29),
 		"body": Color(0.3, 0.4, 0.6), "hat": Color(0.25, 0.2, 0.15), "hair": Color(0.75, 0.45, 0.25),
 		"role": "Schoolteacher and archivist",
 		"sells": [],
@@ -337,7 +337,7 @@ const NPCS := {
 	},
 	"otto": {
 		"loves": ["steel_knife", "butter_cake"], "likes": ["iron_bar", "table", "cornbread"], "birthday": [3, 14],
-		"name": "Otto Reeve", "trade": "", "tile": Vector2i(70, 15),
+		"name": "Otto Reeve", "trade": "", "tile": Vector2i(104, 30),
 		"body": Color(0.5, 0.45, 0.3), "hat": Color(0.35, 0.3, 0.2), "hair": Color(0.6, 0.6, 0.6),
 		"role": "Carpenter and town reeve",
 		"sells": [["chair", 60], ["table", 120], ["plant", 50], ["bookshelf", 180], ["rug", 90], ["painting", 150], ["lamp", 110], ["flowerbox", 70], ["chest", 150],
@@ -352,7 +352,7 @@ const NPCS := {
 	# --- the rest of the town: friends, and six more marriage candidates
 	"pip": {
 		"loves": ["cornbread", "steel_lantern"], "likes": ["bread", "corn", "hat"], "birthday": [0, 5],
-		"name": "Pip Ostby", "trade": "", "tile": Vector2i(20, 38),
+		"name": "Pip Ostby", "trade": "", "tile": Vector2i(27, 62),
 		"body": Color(0.35, 0.55, 0.30), "hat": Color(0.25, 0.2, 0.15), "hair": Color(0.3, 0.2, 0.12),
 		"role": "Maren's son, works the fields and wants more",
 		"sells": [],
@@ -365,7 +365,7 @@ const NPCS := {
 	},
 	"junie": {
 		"loves": ["aged_cheese", "boots"], "likes": ["milk", "leather", "cornbread"], "birthday": [1, 11],
-		"name": "Junie Whitlock", "trade": "", "tile": Vector2i(19, 29),
+		"name": "Junie Whitlock", "trade": "", "tile": Vector2i(46, 40),
 		"body": Color(0.75, 0.30, 0.30), "hat": Color(0.25, 0.2, 0.15), "hair": Color(0.3, 0.2, 0.12),
 		"role": "Cal's daughter, runs the herd",
 		"sells": [],
@@ -378,7 +378,7 @@ const NPCS := {
 	},
 	"teo": {
 		"loves": ["fine_dress", "ribbon"], "likes": ["cloth", "wool_cloth", "needles"], "birthday": [2, 8],
-		"name": "Teo Lark", "trade": "", "tile": Vector2i(87, 34),
+		"name": "Teo Lark", "trade": "", "tile": Vector2i(114, 52),
 		"body": Color(0.90, 0.86, 0.75), "hat": Color(0.25, 0.2, 0.15), "hair": Color(0.3, 0.2, 0.12),
 		"role": "Ines's apprentice tailor",
 		"sells": [],
@@ -391,7 +391,7 @@ const NPCS := {
 	},
 	"sela": {
 		"loves": ["butter_cake", "painting"], "likes": ["pumpkin_soup", "bread", "flowerbox"], "birthday": [3, 3],
-		"name": "Sela Pennant", "trade": "", "tile": Vector2i(66, 53),
+		"name": "Sela Pennant", "trade": "", "tile": Vector2i(58, 48),
 		"body": Color(0.88, 0.70, 0.25), "hat": Color(0.25, 0.2, 0.15), "hair": Color(0.3, 0.2, 0.12),
 		"role": "Hob's wife, runs the Lantern's front room",
 		"sells": [],
@@ -404,7 +404,7 @@ const NPCS := {
 	},
 	"ansel": {
 		"loves": ["stew", "steel_knife"], "likes": ["iron_bar", "cornbread", "potato_pie"], "birthday": [1, 9],
-		"name": "Ansel Strand", "trade": "", "tile": Vector2i(77, 33),
+		"name": "Ansel Strand", "trade": "", "tile": Vector2i(157, 51),
 		"body": Color(0.66, 0.20, 0.20), "hat": Color(0.25, 0.2, 0.15), "hair": Color(0.3, 0.2, 0.12),
 		"role": "Greta's brother, works the bellows",
 		"sells": [],
@@ -417,7 +417,7 @@ const NPCS := {
 	},
 	"tamsin": {
 		"loves": ["butter_cake", "plant"], "likes": ["bread", "ribbon", "corn"], "birthday": [0, 15],
-		"name": "Tamsin Reeve", "trade": "", "tile": Vector2i(74, 18),
+		"name": "Tamsin Reeve", "trade": "", "tile": Vector2i(101, 30),
 		"body": Color(0.85, 0.45, 0.55), "hat": Color(0.25, 0.2, 0.15), "hair": Color(0.3, 0.2, 0.12),
 		"role": "Otto's granddaughter",
 		"sells": [],
@@ -430,7 +430,7 @@ const NPCS := {
 	},
 	"lucan": {
 		"loves": ["tailored_coat", "pact_ring"], "likes": ["steel_lantern", "aged_cheese", "fine_dress"], "birthday": [2, 19],
-		"name": "Lucan Gilt", "trade": "", "tile": Vector2i(58, 34),
+		"name": "Lucan Gilt", "trade": "", "tile": Vector2i(92, 50),
 		"body": Color(0.95, 0.93, 0.88), "hat": Color(0.25, 0.2, 0.15), "hair": Color(0.3, 0.2, 0.12),
 		"role": "Agent for a city trading company",
 		"sells": [],
@@ -443,7 +443,7 @@ const NPCS := {
 	},
 	"tobin": {
 		"loves": ["steel_lantern", "stew"], "likes": ["coal", "iron_ore", "porridge"], "birthday": [3, 18],
-		"name": "Tobin Rook", "trade": "", "tile": Vector2i(64, 64),
+		"name": "Tobin Rook", "trade": "", "tile": Vector2i(156, 57),
 		"body": Color(0.48, 0.42, 0.32), "hat": Color(0.25, 0.2, 0.15), "hair": Color(0.3, 0.2, 0.12),
 		"role": "Retired delver who worked the old quarry",
 		"sells": [],
@@ -456,7 +456,7 @@ const NPCS := {
 	},
 	"corin": {
 		"loves": ["flare", "old_coin"], "likes": ["wedge", "bread", "hat"], "birthday": [1, 16],
-		"name": "Corin Rook", "trade": "", "tile": Vector2i(41, 34),
+		"name": "Corin Rook", "trade": "", "tile": Vector2i(80, 49),
 		"body": Color(0.85, 0.80, 0.69), "hat": Color(0.25, 0.2, 0.15), "hair": Color(0.3, 0.2, 0.12),
 		"role": "Tobin's grandson, maps the buried streets",
 		"sells": [],
@@ -469,7 +469,7 @@ const NPCS := {
 	},
 	"wren": {
 		"loves": ["steel_knife", "tailored_coat"], "likes": ["boots", "cheese", "cornbread"], "birthday": [0, 17],
-		"name": "Wren Halloway", "trade": "", "tile": Vector2i(57, 54),
+		"name": "Wren Halloway", "trade": "", "tile": Vector2i(72, 88),
 		"body": Color(0.94, 0.92, 0.89), "hat": Color(0.25, 0.2, 0.15), "hair": Color(0.3, 0.2, 0.12),
 		"role": "Keeps the ferry on the Mill River",
 		"sells": [],
@@ -482,7 +482,7 @@ const NPCS := {
 	},
 	"moss": {
 		"loves": ["pumpkin", "cornbread"], "likes": ["bread", "corn", "plant"], "birthday": [1, 2],
-		"name": "Moss Halloway", "trade": "", "tile": Vector2i(55, 54),
+		"name": "Moss Halloway", "trade": "", "tile": Vector2i(68, 88),
 		"body": Color(0.30, 0.48, 0.35), "hat": Color(0.25, 0.2, 0.15), "hair": Color(0.3, 0.2, 0.12),
 		"role": "Wren's little brother",
 		"sells": [],
@@ -495,7 +495,7 @@ const NPCS := {
 	},
 	"ashby": {
 		"loves": ["pumpkin_soup", "wool_cloth"], "likes": ["potato", "plant", "porridge"], "birthday": [2, 11],
-		"name": "Granny Ashby", "trade": "", "tile": Vector2i(47, 64),
+		"name": "Granny Ashby", "trade": "", "tile": Vector2i(112, 111),
 		"body": Color(0.48, 0.54, 0.35), "hat": Color(0.25, 0.2, 0.15), "hair": Color(0.3, 0.2, 0.12),
 		"role": "Herbalist of the Eastwood",
 		"sells": [],
@@ -508,7 +508,7 @@ const NPCS := {
 	},
 	"dessa": {
 		"loves": ["hollow_dust", "steel_lantern"], "likes": ["ribbon", "aged_cheese", "painting"], "birthday": [3, 10],
-		"name": "Dessa Marlow", "trade": "", "tile": Vector2i(60, 39),
+		"name": "Dessa Marlow", "trade": "", "tile": Vector2i(95, 50),
 		"body": Color(0.23, 0.12, 0.23), "hat": Color(0.25, 0.2, 0.15), "hair": Color(0.3, 0.2, 0.12),
 		"role": "Apothecary on the square",
 		"sells": [],
@@ -521,7 +521,7 @@ const NPCS := {
 	},
 	"pryor": {
 		"loves": ["aged_cheese", "bookshelf"], "likes": ["porridge", "stew", "coat"], "birthday": [0, 12],
-		"name": "Doc Pryor", "trade": "", "tile": Vector2i(44, 30),
+		"name": "Doc Pryor", "trade": "", "tile": Vector2i(92, 33),
 		"body": Color(0.54, 0.66, 0.78), "hat": Color(0.25, 0.2, 0.15), "hair": Color(0.3, 0.2, 0.12),
 		"role": "Town doctor",
 		"sells": [],
@@ -534,7 +534,7 @@ const NPCS := {
 	},
 	"bram": {
 		"loves": ["steel_lantern", "stew"], "likes": ["bread", "cheese", "lamp"], "birthday": [2, 5],
-		"name": "Bram Tolliver", "trade": "", "tile": Vector2i(52, 29),
+		"name": "Bram Tolliver", "trade": "", "tile": Vector2i(86, 48),
 		"body": Color(0.50, 0.35, 0.20), "hat": Color(0.25, 0.2, 0.15), "hair": Color(0.3, 0.2, 0.12),
 		"role": "Fiddler and lamplighter",
 		"sells": [],
@@ -547,7 +547,7 @@ const NPCS := {
 	},
 	"thorne": {
 		"loves": ["pact_ring", "old_coin"], "likes": ["cloth", "bread", "flowerbox"], "birthday": [3, 1],
-		"name": "Ilse Thorne", "trade": "", "tile": Vector2i(52, 37),
+		"name": "Ilse Thorne", "trade": "", "tile": Vector2i(86, 55),
 		"body": Color(0.88, 0.88, 0.84), "hat": Color(0.25, 0.2, 0.15), "hair": Color(0.3, 0.2, 0.12),
 		"role": "Keeper of the Pact Stone",
 		"sells": [],
@@ -560,7 +560,7 @@ const NPCS := {
 	},
 	"lyle": {
 		"loves": ["coat", "steel_knife"], "likes": ["bread", "needles", "table"], "birthday": [1, 20],
-		"name": "Lyle Brandt", "trade": "", "tile": Vector2i(104, 30),
+		"name": "Lyle Brandt", "trade": "", "tile": Vector2i(190, 54),
 		"body": Color(0.24, 0.35, 0.56), "hat": Color(0.25, 0.2, 0.15), "hair": Color(0.3, 0.2, 0.12),
 		"role": "Postmaster on the east road",
 		"sells": [],
@@ -573,7 +573,7 @@ const NPCS := {
 	},
 	"joss": {
 		"loves": ["stew", "flare"], "likes": ["porridge", "coat", "cornbread"], "birthday": [0, 1],
-		"name": "Joss Harrow", "trade": "", "tile": Vector2i(36, 44),
+		"name": "Joss Harrow", "trade": "", "tile": Vector2i(180, 57),
 		"body": Color(0.29, 0.29, 0.35), "hat": Color(0.25, 0.2, 0.15), "hair": Color(0.3, 0.2, 0.12),
 		"role": "Night watchman",
 		"sells": [],
@@ -592,11 +592,11 @@ const NPCS := {
 # (your shop's front door is there). To take on another trade you buy out that
 # villager: it costs coins AND their friendship. A struggling business sells cheaper.
 const PROPERTIES := {
-	"tailor": {"name": "Varga Tailoring", "door": Vector2i(83, 28), "owner": "ines", "land": Rect2i(80, 31, 9, 3)},
-	"cook": {"name": "The Lantern", "door": Vector2i(69, 52), "owner": "hob", "land": Rect2i(75, 45, 8, 8)},
-	"smith": {"name": "Strand Smithy", "door": Vector2i(73, 28), "owner": "greta", "land": Rect2i(68, 31, 12, 3)},
-	"rancher": {"name": "Whitlock Ranch", "door": Vector2i(12, 18), "owner": "cal", "land": Rect2i(3, 19, 15, 6)},
-	"farmer": {"name": "Ostby Farm", "door": Vector2i(8, 46), "owner": "maren", "land": Rect2i(3, 48, 12, 7)},
+	"tailor": {"name": "Varga Tailoring", "door": Vector2i(111, 50), "owner": "ines", "land": Rect2i(116, 46, 5, 5)},
+	"cook": {"name": "The Lantern", "door": Vector2i(61, 46), "owner": "hob", "land": Rect2i(67, 40, 7, 8)},
+	"smith": {"name": "Strand Smithy", "door": Vector2i(153, 46), "owner": "greta", "land": Rect2i(148, 48, 12, 3)},
+	"rancher": {"name": "Whitlock Ranch", "door": Vector2i(35, 39), "owner": "cal", "land": Rect2i(28, 41, 14, 6)},
+	"farmer": {"name": "Ostby Farm", "door": Vector2i(17, 70), "owner": "maren", "land": Rect2i(12, 72, 10, 6)},
 }
 const BUYOUT_BASE := 2500      # coins, before the business-health discount
 const BUYOUT_HEARTS := 3       # friendship hearts the owner must have with you
@@ -612,23 +612,23 @@ const BUYOUT_EXTRAS := {
 
 # Where a bought-out villager moves, and what they say there.
 const MOVED := {
-	"maren": {"tile": Vector2i(63, 54), "role": "Sold the Ostby fields, lodges at the Lantern now", "lines": [
+	"maren": {"tile": Vector2i(60, 50), "role": "Sold the Ostby fields, lodges at the Lantern now", "lines": [
 		"You own my fields now. I hope you're kind to the soil. It remembers.",
 		"I do odd jobs at the Lantern. Pip says we should leave town. I'm not ready.",
 		"The money was good. It won't last forever, but it was good."]},
-	"ines": {"tile": Vector2i(46, 40), "role": "Sold Varga Tailoring, lives above the square", "lines": [
+	"ines": {"tile": Vector2i(100, 47), "role": "Sold Varga Tailoring, lives above the square", "lines": [
 		"My eyes were going anyway. Still, it's strange watching someone else run my shop.",
 		"Forty years with a needle. Now I count coins and wait.",
 		"Teo went to the city. I stayed. One of us was wrong."]},
-	"cal": {"tile": Vector2i(64, 33), "role": "Sold Whitlock Ranch, rents a room on the east road", "lines": [
+	"cal": {"tile": Vector2i(176, 55), "role": "Sold Whitlock Ranch, rents a room on the east road", "lines": [
 		"Three generations of Whitlocks, and I signed it away in an afternoon.",
 		"Junie won't talk about it. Neither will I.",
 		"Treat those animals right. They know when you don't."]},
-	"hob": {"tile": Vector2i(44, 41), "role": "Sold the Lantern, sleeps at his sister's", "lines": [
+	"hob": {"tile": Vector2i(80, 40), "role": "Sold the Lantern, sleeps at his sister's", "lines": [
 		"I still wake at four to knead dough nobody needs from me.",
 		"Sela says the money will see us through. Sela is usually right. Usually.",
 		"You cook? Then cook well. This town deserves a warm meal."]},
-	"greta": {"tile": Vector2i(58, 31), "role": "Sold the smithy, stays with Ansel", "lines": [
+	"greta": {"tile": Vector2i(138, 50), "role": "Sold the smithy, stays with Ansel", "lines": [
 		"My hands don't know what to do without a hammer in them.",
 		"The coin's fine. It's the quiet I can't stand.",
 		"Ansel took me in. He talks too much. I let him."]},
@@ -641,7 +641,7 @@ const HOMELESS_LINES := [
 ]
 
 # Villagers who have lost their homes camp together in tents by the river.
-const TENT_VILLAGE := [Vector2i(92, 47), Vector2i(96, 47), Vector2i(100, 47), Vector2i(94, 51), Vector2i(98, 51)]
+const TENT_VILLAGE := [Vector2i(101, 107), Vector2i(105, 107), Vector2i(109, 107), Vector2i(103, 111), Vector2i(107, 111)]
 
 # Pen space for animals, and how much a road trader charges over the ranch price.
 const MAX_ANIMALS := 8
@@ -703,7 +703,7 @@ const SPOUSE_LINES := [
 	"If you're heading out, take something to eat. I mean it.",
 	"Your great-aunt would have liked me. I'm almost sure of it.",
 ]
-const SPOUSE_SPOT := Vector2i(124, 11)   # where your spouse stands in the shop's home
+const SPOUSE_SPOT := Vector2i(214, 11)   # where your spouse stands in the shop's home
 
 ## "First steps": a short checklist on screen for a new store. It hides once done.
 const GOALS := [
@@ -747,7 +747,7 @@ const FESTIVALS := {
 	3: {"name": "Long Night Market", "text": "It's the Long Night Market! The square is full. Coats, cake and aged cheese are wanted.", "items": {"tailored_coat": 0.5, "butter_cake": 0.4, "aged_cheese": 0.4, "coat": 0.4}},
 }
 # Where villagers stand during a festival (a ring around the Pact Stone).
-const FESTIVAL_SPOTS := [Vector2i(47, 33), Vector2i(50, 32), Vector2i(53, 33), Vector2i(55, 36), Vector2i(53, 39), Vector2i(50, 40), Vector2i(47, 39), Vector2i(45, 36)]
+const FESTIVAL_SPOTS := [Vector2i(82, 49), Vector2i(85, 48), Vector2i(88, 49), Vector2i(90, 52), Vector2i(88, 55), Vector2i(85, 56), Vector2i(82, 55), Vector2i(80, 52)]
 
 # --- The Old Town: the first Hearthmark, buried under the well -------------------
 # Twelve buried streets in a row. Some streets end in a blocked way through that

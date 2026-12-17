@@ -11,7 +11,7 @@ extends RefCounted
 
 const Data = preload("res://scripts/data.gd")
 const SAVE_PATH := "user://hearthmark_save.json"
-const SAVE_VERSION := 4
+const SAVE_VERSION := 5   # 5: the new valley map (Dec 17); older saves start fresh
 
 var s := {}                     # the whole saved game
 var rng := RandomNumberGenerator.new()
@@ -463,7 +463,7 @@ func add_animal(kind: String) -> void:
 
 # ============================================================ the Eastwood quarry
 
-const QUARRY := Rect2i(64, 62, 13, 8)
+const QUARRY := Rect2i(158, 58, 13, 8)   # keep in step with world.gd QUARRY_RECT
 
 func respawn_rocks() -> void:
 	var rocks: Dictionary = s["rocks"]

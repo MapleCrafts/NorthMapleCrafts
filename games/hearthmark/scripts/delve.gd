@@ -15,7 +15,7 @@ extends Node2D
 const Data = preload("res://scripts/data.gd")
 const Art = preload("res://scripts/art.gd")
 const T := 32
-const RECT := Rect2i(110, 26, 22, 18)   # where streets are built, in map tiles
+const RECT := Rect2i(200, 26, 22, 18)   # where streets are built, in map tiles
 const MAX_FLOOR := 12                    # streets (kept as "floor" in code for short)
 const MAX_HP := 100
 const STREET_TOP := 30                   # first walkable row

@@ -6,17 +6,21 @@ extends SceneTree
 ## ---------------------------------------------------------------------------
 
 const SPOTS := [
-	["square", "tailor", Vector2i(52, 40)],
-	["farm", "farmer", Vector2i(10, 47)],
-	["ranch", "rancher", Vector2i(16, 18)],
-	["smithy", "smith", Vector2i(73, 30)],
-	["lantern", "cook", Vector2i(69, 54)],
-	["shop", "tailor", Vector2i(121, 15)],
-	["ostby", "farmer", Vector2i(14, 46)],
-	["tailoring", "tailor", Vector2i(84, 32)],
-	["school", "tailor", Vector2i(27, 36)],
-	["reeves", "tailor", Vector2i(69, 17)],
-	["barn", "rancher", Vector2i(12, 22)],
+	["square", "tailor", Vector2i(85, 56)],
+	["farm", "farmer", Vector2i(26, 72)],
+	["ranch", "rancher", Vector2i(46, 40)],
+	["smithy", "smith", Vector2i(153, 49)],
+	["lantern", "cook", Vector2i(61, 49)],
+	["shop", "tailor", Vector2i(211, 15)],
+	["ostby", "farmer", Vector2i(17, 73)],
+	["tailoring", "tailor", Vector2i(111, 53)],
+	["school", "tailor", Vector2i(83, 31)],
+	["reeves", "tailor", Vector2i(103, 31)],
+	["barn", "rancher", Vector2i(35, 42)],
+	["green", "tailor", Vector2i(88, 66)],
+	["mill", "tailor", Vector2i(105, 84)],
+	["bridge", "tailor", Vector2i(143, 56)],
+	["ridge", "rancher", Vector2i(60, 26)],
 ]
 
 func _initialize() -> void:
@@ -44,7 +48,7 @@ func _initialize() -> void:
 			var who := String(a).substr(5)
 			game.new_game("tailor")
 			game.screens.close()
-			game.teleport(Vector2i(52, 40))
+			game.teleport(Vector2i(85, 56))
 			game.screens.talk(who)
 			for i in 30:
 				await process_frame
@@ -56,7 +60,7 @@ func _initialize() -> void:
 			var n := int(String(a).substr(5))
 			game.new_game("tailor")
 			game.screens.close()
-			game.teleport(Vector2i(52, 40))
+			game.teleport(Vector2i(85, 56))
 			game.gs.s["players"][game.me]["grit"] = n
 			for i in 30:
 				await process_frame
@@ -68,7 +72,7 @@ func _initialize() -> void:
 	# a conversation box, to check the menu art and font
 	game.new_game("tailor")
 	game.screens.close()
-	game.teleport(Vector2i(52, 40))
+	game.teleport(Vector2i(85, 56))
 	game.screens.talk("ines")
 	for i in 30:
 		await process_frame

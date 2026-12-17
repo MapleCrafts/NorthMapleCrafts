@@ -35,7 +35,7 @@ const SfxScript = preload("res://scripts/sfx.gd")
 const T := 32
 const WALK_SPEED := 150.0
 const PROFILE_PATH := "user://profile.cfg"
-const WELL_EXIT := Vector2i(59, 22)   # where you climb back out of the delve
+const WELL_EXIT := Vector2i(166, 49)   # where you climb back out of the delve
 
 ## What each trade's shopkeeper wears (placeholder until real sprites exist).
 const PLAYER_LOOKS := {
@@ -175,7 +175,7 @@ func _ready() -> void:
 	gs.toast = state_toast
 	actions = Actions.new(gs, world)
 	screens = Screens.new(self)
-	player.position = Vector2(50, 36) * T
+	player.position = Vector2(85, 55) * T
 	screens.title()
 	setup_debug()
 
@@ -798,8 +798,8 @@ func title_drift(delta: float) -> void:
 		world.show_outdoors(true)
 	update_camera_limits()
 	player.position += Vector2(18.0 * delta, 0)
-	if player.position.x > 98 * T or player.position.y < 20 * T:
-		player.position = Vector2(14, 35) * T
+	if player.position.x > 140 * T or player.position.y < 20 * T:
+		player.position = Vector2(60, 56) * T
 		cam.reset_smoothing()
 	shade.color = Color(1.0, 0.88, 0.76)
 	lights.update(0.25, "out", 100, delta)
