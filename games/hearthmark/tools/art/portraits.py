@@ -94,7 +94,7 @@ def bust_geom(look):
     rx, ry, off, byc = 7.6 + (size - 1) * 1.5, 6.2 + (size - 1) * 1.1, 6.6 + (size - 1) * 1.2, 60.5
     if is_sweetheart(look):
         off -= 1.6           # a push-up corset lifts and gathers
-        byc -= 1.5
+        byc -= 3.5
     return rx, ry, off, byc
 
 
@@ -109,7 +109,7 @@ def sweet_edge(look, x):
     # one continuous neckline, lowest in the middle and curving gently up toward
     # the sides as the bodice wraps around the body (no notch)
     ax = min(13.0, abs(x + 0.5 - CX))
-    return int(round(byc + 1.5 - 2.6 * (ax / 13.0) ** 2))
+    return int(round(60.5 - 2.6 * (ax / 13.0) ** 2))   # fixed, independent of the lift
 
 
 def in_bust(look, x, y):
@@ -206,7 +206,7 @@ def body(cv, look, name):
             for k in range(2, 10):
                 x = CX + s_ * k - (1 if s_ < 0 else 0)
                 y = sh_y - 1 + k // 4
-                if cv.get(x, y + 1) in skin and 3 <= k <= 8:
+                if cv.get(x, y + 1) in skin and 4 <= k <= 7 and not sweet:
                     cv.put(x, y + 1, mix(skin[2], skin[1], 0.6))   # a faint line under the bone
         cv.put(CX, sh_y - 1, skin[1])
         cv.put(CX - 1, sh_y - 1, skin[1])
@@ -299,16 +299,23 @@ def body(cv, look, name):
                     elif d > 0.8 and side * nx > 0.7 and ny > 0.0 and not on_skin:
                         c = mix(c, rmp[0], 0.25)         # the outer side turning away
                     if sweet and on_skin:
-                        if d > 0.88 and -0.7 < ny < -0.1 and side * nx < 0.2:
-                            c = mix(c, rmp[1], 0.35)     # a soft line where the tops round over
+                        if d > 0.8 and ny < -0.15 and side * nx < 0.45:
+                            c = mix(c, rmp[1], 0.55 if d > 0.9 else 0.3)   # the tops rounding over
+                        if d < 0.45 and nx < 0.15 and ny < 0.25:
+                            c = mix(c, rmp[-1], 0.6)     # a bright highlight: more pop
+                        if d < 0.15:
+                            c = mix(c, rmp[-1], 0.4)     # the nearest point, brightest
+                        if d > 0.55 and side * nx > 0.35:
+                            c = mix(c, rmp[1], 0.35 + 0.4 * (d - 0.55))   # sides falling away: depth
+
                         if side * nx < -0.6 and d > 0.7 and ny > -0.1:
                             c = mix(c, rmp[1], 0.4)      # pressed together
                     # between them: a cleavage shadow, strongest in a low neckline
                     if sweet and on_skin:
                         e = sweet_edge(look, CX)
-                        if x == CX and y > e - 7:
-                            c = mix(c, rmp[0], 0.35 + 0.08 * (y - (e - 7)))   # deepening toward the corset
-                        elif abs(x - CX) == 1 and y > e - 4:
+                        if x == CX and y > e - 9:
+                            c = mix(c, rmp[0], 0.3 + 0.06 * (y - (e - 9)))   # deepening toward the corset
+                        elif abs(x - CX) == 1 and y > e - 5:
                             c = mix(c, rmp[1], 0.5)                          # soft sides of the cleft
                         elif abs(x - CX) in (2, 3) and y > e - 2:
                             c = mix(c, rmp[1], 0.35)                         # the curves meeting
@@ -375,8 +382,36 @@ def body(cv, look, name):
             cy0 += 1
         if sweet:
             shade_bust()                               # the corset itself is shaped by the bust
+            # crisp edges: a clean darker line around the outer and lower curve of
+            # each side, a lighter one over the tops, and one sharp cleavage line
+            rx, ry, off, byc = bust_geom(look)
+            def inside(px, py, sd):
+                return ((px + 0.5 - (CX + sd * off)) / rx) ** 2 + ((py + 0.5 - byc) / ry) ** 2 <= 1.0
+            line = {}
+            for sd in (-1, 1):
+                for y in range(sh_y, PH):
+                    for x in range(CX - 20, CX + 21):
+                        if not inside(x, y, sd) or not cv.get(x, y) in skin and cv.get(x, y)[3] == 0:
+                            continue
+                        if all(inside(x + dx, y + dy, sd) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                            continue
+                        ny = (y + 0.5 - byc) / ry
+                        nx = (x + 0.5 - (CX + sd * off)) / rx
+                        if sd * nx < -0.3 and ny > -0.4:
+                            continue                   # the inner sides meet in the cleavage line instead
+                        line[(x, y)] = 0.8 if (ny > -0.1 or sd * nx > 0.5) else 0.5
+            for (x, y), a in line.items():
+                if y < sweet_edge(look, max(CX - 12, min(CX + 12, x))) and cv.get(x, y)[3]:
+                    cv.put(x, y, mix(cv.get(x, y), skin[0], a))
+            e_ = sweet_edge(look, CX)
+            for y in range(int(byc - ry * 0.35), e_):
+                cv.put(CX, y, mix(skin[2], skin[0], 0.55 + 0.04 * (y - (byc - ry * 0.35))))
             for x in range(CX - 13, CX + 14):
-                cv.put(x, sweet_edge(look, max(CX - 12, min(CX + 12, x))), lace[3])   # the trim stays one clean line
+                e_ = sweet_edge(look, max(CX - 12, min(CX + 12, x)))
+                cv.put(x, e_, lace[3])                 # the trim stays one clean line
+                if abs(x + 0.5 - CX) < 11:
+                    for k, a in ((1, 0.45),):
+                        cv.put(x, e_ + k, mix(cv.get(x, e_ + k), (6, 4, 8, 255), a))   # shadow cast by the bust
         for y in range(cy0 + 1, PH):
             cv.put(CX - 1 + (y % 2) * 2, y, lace[4])
         if not wc_:
