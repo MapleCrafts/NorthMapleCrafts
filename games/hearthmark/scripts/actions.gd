@@ -414,6 +414,13 @@ func collect(pid: String, station: String) -> void:
 	for id in got:
 		toast("Collected %d %s." % [got[id], Data.ITEMS[id]["name"]], pid)
 
+## "9 AM", "5:30 PM": a time of day from minutes after midnight.
+static func clock_text(m: int) -> String:
+	var h: int = (m / 60) % 24
+	var ap := "AM" if h < 12 else "PM"
+	var h12: int = h % 12 if h % 12 != 0 else 12
+	return ("%d %s" % [h12, ap]) if m % 60 == 0 else ("%d:%02d %s" % [h12, m % 60, ap])
+
 static func minutes_text(m: int) -> String:
 	return "%dh %02dm" % [m / 60, m % 60] if m >= 60 else "%d min" % m
 
@@ -435,7 +442,7 @@ func place_blocker(home: String, t: Vector2i) -> String:
 		return ""
 	if not gs.owns(home):
 		return "This isn't your home."
-	if not world.INTERIOR.grow(-1).has_point(t) or t.y >= world.store_door_in.y - 1:
+	if not world.rooms.has(home) or not world.rooms[home]["rect"].grow(-1).has_point(t) or t.y >= world.rooms[home]["door_in"].y - 1:
 		return "There's no room there."
 	var in_shop: bool = home == gs.shop_home()
 	if world.blocks_at(t, in_shop) or not world.interact_at(t, in_shop).is_empty():

@@ -43,7 +43,7 @@ func play(trade: String) -> void:
 	check((game.gs.count("hoe") > 0) == (trade == "farmer"), "only the farmer starts with a hoe")
 	match trade:
 		"farmer":
-			game.teleport(Vector2i(25, 66))
+			game.teleport(Vector2i(28, 66))
 			game.player.facing = Vector2i(1, 0)
 			game.selected = slot_of("hoe")
 			game.use_tool(); game.tool_cooldown = 0
@@ -52,12 +52,12 @@ func play(trade: String) -> void:
 			game.use_tool(); game.tool_cooldown = 0
 			game.selected = slot_of("can")
 			game.use_tool(); game.tool_cooldown = 0
-			var k := GameState.key(Vector2i(26, 66))
+			var k := GameState.key(Vector2i(29, 66))
 			check(s["tilled"][k]["crop"] == "wheat" and s["tilled"][k]["w"], "seed planted and watered")
 			for d in 4:
 				s["tilled"][k]["w"] = true
 				game.run_night(false)
-			game.teleport(Vector2i(25, 66))
+			game.teleport(Vector2i(28, 66))
 			game.player.facing = Vector2i(1, 0)
 			var before: int = game.gs.count("wheat")
 			game.act()
@@ -74,7 +74,7 @@ func play(trade: String) -> void:
 			game.do("craft", {"station": "rack", "recipe": "leather"})
 			check(s["stations"]["rack"]["job"] == "leather", "tanning rack started")
 		"smith":
-			game.teleport(Vector2i(157, 62))
+			game.teleport(Vector2i(162, 64))
 			var rock := ""
 			for k in s["rocks"]:
 				rock = k
@@ -163,24 +163,25 @@ func homes_and_friends() -> void:
 	game.do("buy", {"npc": "otto", "item": "churn", "n": 1})
 	check(game.gs.count("churn") == 1, "bought a butter churn kit from Otto")
 	game.go_home("cook")
-	game.teleport(Vector2i(208, 12))
+	var lo: Vector2i = game.world.rooms["cook"]["rect"].position
+	game.teleport(lo + Vector2i(10, 8))
 	game.player.facing = Vector2i(0, -1)
 	game.selected = slot_of("churn")
 	game.use_tool(); game.tool_cooldown = 0
-	check(game.gs.placed_at("cook", Vector2i(208, 11)) == "churn", "placed the churn in the Lantern home")
-	var key := "cook|" + GameState.key(Vector2i(208, 11))
+	check(game.gs.placed_at("cook", lo + Vector2i(10, 7)) == "churn", "placed the churn in the Lantern home")
+	var key := "cook|" + GameState.key(lo + Vector2i(10, 7))
 	check(s["stations"].has(key), "the churn works as a station")
 	game.do("craft", {"station": key, "recipe": "butter"})
 	for i in 200:
 		game.gs.tick_stations()
 	game.do("collect", {"station": key})
 	check(game.gs.count("butter") == 1, "churned butter (a tier-2 good)")
-	game.teleport(Vector2i(13, 73))
+	game.teleport(Vector2i(16, 72))
 	game.player.facing = Vector2i(1, 0)
 	game.gs.add_item("chair", 1)
 	game.selected = slot_of("chair")
 	game.use_tool(); game.tool_cooldown = 0
-	check(game.gs.placed_at("out", Vector2i(14, 73)) == "", "can't place on the Ostby yard without owning it")
+	check(game.gs.placed_at("out", Vector2i(17, 72)) == "", "can't place on the Ostby yard without owning it")
 	# gifts and birthdays
 	game.gs.add_item("pumpkin", 1)
 	var before: int = s["friend"]["maren"]
@@ -341,7 +342,10 @@ func delves() -> void:
 	check(" ".join(lines).contains("Pact Stone"), "the wedding is in the morning summary")
 	s["minutes"] = 1200
 	game.refresh_people()
-	check(game.npc_tiles.get(Data.SPOUSE_SPOT, "") == "greta", "your spouse is home in the evening")
+	game.npc_layout = "?"
+	game.refresh_people()
+	var sp_room: String = game.world.room_at(game.Routines.tile_of(game.npcs["greta"].position))
+	check(sp_room == game.gs.trade_of(game.me), "your spouse is home in the evening")
 	s["minutes"] = 700
 	game.refresh_people()
 	check(game.npc_tiles.get(Data.SPOUSE_SPOT, "") == "", "and at work during store hours")

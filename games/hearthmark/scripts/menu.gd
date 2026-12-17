@@ -24,11 +24,18 @@ var anchor_x := 0.5   # the same across (the title screen moves the box left of 
 var width := 640      # box width; the title screen uses a narrower one
 var portrait := ""    # sprite name (e.g. "npc_saffi") to show beside the title; used once
 
-## The chat portrait: the villager's front-facing sprite, big, with their
-## slow breathing idle (sheet columns 4 and 5).
+## The chat portrait. Prefers the detailed portrait (art/portrait_<id>.png:
+## 4 frames of 56 x 72 - calm, blink, talking, breath follow-through - drawn 3x) and falls back to the
+## villager's front-facing sprite. The portrait breathes, blinks every few
+## seconds and talks for a moment when the box opens.
 class Portrait extends Control:
-	var t: Texture2D
+	var t: Texture2D          # the walking sheet (fallback)
+	var face: Texture2D       # the detailed portrait sheet
+	var opened := 0
 	const S := 5
+	const PS := 3
+	func _ready() -> void:
+		opened = Time.get_ticks_msec()
 	func _process(_d: float) -> void:
 		queue_redraw()
 	func _draw() -> void:
@@ -39,18 +46,38 @@ class Portrait extends Control:
 		bg.set_corner_radius_all(12)
 		bg.anti_aliasing = true
 		draw_style_box(bg, Rect2(Vector2.ZERO, size))
+		var now := Time.get_ticks_msec()
+		if face:
+			var fw := face.get_width() / 4
+			var fh := face.get_height()
+			var f := 0
+			var since := now - opened
+			if since < 1600 and int(since / 130) % 2 == 1:
+				f = 2                                  # talking as the box opens
+			elif now % 3400 < 140:
+				f = 1                                  # blink
+			var breath := 1.0 if (now / 900) % 2 == 1 else 0.0
+			# a beat after each breath the chest settles (frame 3; same as calm
+			# for most villagers, a 1px follow-through on curvy adult women)
+			if f == 0 and (now % 900) < 260:
+				f = 3
+			# clip to the card so the shoulders end at its bottom edge
+			var dst := Rect2((size.x - fw * PS) / 2, size.y - fh * PS - 4 + breath * PS, fw * PS, fh * PS - breath * PS)
+			var src := Rect2(f * fw, 0, fw, fh - breath)
+			draw_texture_rect_region(face, dst, src)
+			return
 		if t == null:
 			return
-		var fh := t.get_height() / 4
-		var fw := int(round(fh * 20.0 / 36.0))
-		var cols := t.get_width() / fw
+		var fh2 := t.get_height() / 4
+		var fw2 := int(round(fh2 * 20.0 / 36.0))
+		var cols := t.get_width() / fw2
 		var col := 0
 		if cols >= 6:
-			col = 4 + int(Time.get_ticks_msec() / 650) % 2
+			col = 4 + int(now / 650) % 2
 		# show from the head to the knees: the top 27 rows of the frame
-		var src := Rect2(col * fw, 0, fw, 27)
-		var dst := Rect2((size.x - fw * S) / 2, size.y - 27 * S - 4, fw * S, 27 * S)
-		draw_texture_rect_region(t, dst, src)
+		var src2 := Rect2(col * fw2, 0, fw2, 27)
+		var dst2 := Rect2((size.x - fw2 * S) / 2, size.y - 27 * S - 4, fw2 * S, 27 * S)
+		draw_texture_rect_region(t, dst2, src2)
 
 func _ready() -> void:
 	# Dec 17 restyle (Alex: "make all of the boxes look better and smoother"):
@@ -144,25 +171,33 @@ func open(title: String, text: String, options: Array) -> void:
 		box.remove_child(ch)
 		ch.queue_free()
 	var pt: Texture2D = Art.tex(portrait) if portrait != "" else null
+	# "npc_saffi" -> the detailed "portrait_saffi" when there is one
+	var pface: Texture2D = null
+	if portrait != "":
+		pface = Art.tex("portrait_" + (portrait.substr(4) if portrait.begins_with("npc_") else portrait))
 	portrait = ""
 	var head: Container = box
 	custom_minimum_size.x = width
 	scroll.custom_minimum_size.x = width - 20
 	var text_w := width - 50
-	if pt:
+	if pt or pface:
 		# portrait on the left, title and text on the right
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 14)
 		var p := Portrait.new()
 		p.t = pt
-		p.custom_minimum_size = Vector2(20 * Portrait.S + 16, 27 * Portrait.S + 12)
+		p.face = pface
+		if pface:
+			p.custom_minimum_size = Vector2(56 * Portrait.PS + 12, 72 * Portrait.PS + 8)
+		else:
+			p.custom_minimum_size = Vector2(20 * Portrait.S + 16, 27 * Portrait.S + 12)
 		p.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 		row.add_child(p)
 		head = VBoxContainer.new()
 		head.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(head)
 		box.add_child(row)
-		text_w = width - 180
+		text_w = width - (230 if pface else 180)
 	if title != "":
 		var h := Label.new()
 		h.text = title

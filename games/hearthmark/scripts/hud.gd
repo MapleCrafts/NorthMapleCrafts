@@ -98,7 +98,7 @@ func _draw() -> void:
 		draw_health()
 	draw_toasts()
 	if game.settings_hints:
-		var hint: Array = ["A act   X use   LB / RB item   Back pack", "Y skills   Start help   B pause"] if game.using_pad else ["E act   Space use   Q / R item   I pack", "K skills   H help   Esc pause"]
+		var hint: Array = ["A act   X use   LB / RB item   Back pack", "Y skills   R3 map   Start help   B pause"] if game.using_pad else ["E act   Space use   Q / R item   I pack", "K skills   M map   H help   Esc pause"]
 		if not packed:
 			btext(Vector2(16, size.y - 28), hint[0], 12, Color(1, 0.96, 0.88, 0.55))
 			btext(Vector2(16, size.y - 11), hint[1], 12, Color(1, 0.96, 0.88, 0.55))

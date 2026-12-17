@@ -1428,6 +1428,615 @@
   "spec": "124 x 122: the footprint (7 x 6 tiles) plus 6 px each side and 26 px on top; drawn by its bottom centre"
  },
  {
+  "file": "building_marlow_apothecary.png",
+  "group": "Buildings",
+  "what": "Dessa's apothecary on the square",
+  "size": "108 x 122",
+  "spec": "108 x 122: the footprint (6 x 6 tiles) plus 6 px each side and 26 px on top; drawn by its bottom centre"
+ },
+ {
+  "file": "building_gilt_company.png",
+  "group": "Buildings",
+  "what": "Lucan's trading office on the square",
+  "size": "92 x 122",
+  "spec": "92 x 122: the footprint (5 x 6 tiles) plus 6 px each side and 26 px on top; drawn by its bottom centre"
+ },
+ {
+  "file": "building_keepers_lodge.png",
+  "group": "Buildings",
+  "what": "Ilse Thorne's lodge by the Pact Stone",
+  "size": "92 x 106",
+  "spec": "92 x 106: the footprint (5 x 5 tiles) plus 6 px each side and 26 px on top; drawn by its bottom centre"
+ },
+ {
+  "file": "building_tolliver_cottage.png",
+  "group": "Buildings",
+  "what": "Bram's cottage, Hollyhock Lane",
+  "size": "92 x 122",
+  "spec": "92 x 122: the footprint (5 x 6 tiles) plus 6 px each side and 26 px on top; drawn by its bottom centre"
+ },
+ {
+  "file": "building_hollyhock_cottage.png",
+  "group": "Buildings",
+  "what": "Junie's cottage, Hollyhock Lane",
+  "size": "92 x 122",
+  "spec": "92 x 122: the footprint (5 x 6 tiles) plus 6 px each side and 26 px on top; drawn by its bottom centre"
+ },
+ {
+  "file": "building_rook_cottage.png",
+  "group": "Buildings",
+  "what": "Tobin and Corin's cottage, Hollyhock Lane",
+  "size": "108 x 122",
+  "spec": "108 x 122: the footprint (6 x 6 tiles) plus 6 px each side and 26 px on top; drawn by its bottom centre"
+ },
+ {
+  "file": "building_pryor_surgery.png",
+  "group": "Buildings",
+  "what": "Doc Pryor's surgery and house",
+  "size": "140 x 138",
+  "spec": "140 x 138: the footprint (8 x 7 tiles) plus 6 px each side and 26 px on top; drawn by its bottom centre"
+ },
+ {
+  "file": "building_reeve_lumber_yard.png",
+  "group": "Buildings",
+  "what": "Otto's lumber yard, Main Street",
+  "size": "140 x 122",
+  "spec": "140 x 122: the footprint (8 x 6 tiles) plus 6 px each side and 26 px on top; drawn by its bottom centre"
+ },
+ {
+  "file": "building_post_station.png",
+  "group": "Buildings",
+  "what": "Lyle's post station, East Road",
+  "size": "108 x 122",
+  "spec": "108 x 122: the footprint (6 x 6 tiles) plus 6 px each side and 26 px on top; drawn by its bottom centre"
+ },
+ {
+  "file": "building_watch_house.png",
+  "group": "Buildings",
+  "what": "Joss's watch house at the east gate",
+  "size": "92 x 106",
+  "spec": "92 x 106: the footprint (5 x 5 tiles) plus 6 px each side and 26 px on top; drawn by its bottom centre"
+ },
+ {
+  "file": "building_green_boarding_house.png",
+  "group": "Buildings",
+  "what": "The boarding house on Mill Green",
+  "size": "124 x 122",
+  "spec": "124 x 122: the footprint (7 x 6 tiles) plus 6 px each side and 26 px on top; drawn by its bottom centre"
+ },
+ {
+  "file": "building_halloway_boathouse.png",
+  "group": "Buildings",
+  "what": "Wren and Moss's boathouse by the ferry",
+  "size": "108 x 106",
+  "spec": "108 x 106: the footprint (6 x 5 tiles) plus 6 px each side and 26 px on top; drawn by its bottom centre"
+ },
+ {
+  "file": "building_ashby_cottage.png",
+  "group": "Buildings",
+  "what": "Granny Ashby's cottage in the Eastwood",
+  "size": "108 x 106",
+  "spec": "108 x 106: the footprint (6 x 5 tiles) plus 6 px each side and 26 px on top; drawn by its bottom centre"
+ },
+ {
+  "file": "sign_the_lantern.png",
+  "group": "Buildings",
+  "what": "hanging sign: The Lantern",
+  "size": "25 x 22",
+  "spec": "25 x 22, drawn 2x, hung by its top-left (the wall plate)"
+ },
+ {
+  "file": "sign_varga_tailoring.png",
+  "group": "Buildings",
+  "what": "hanging sign: Varga Tailoring",
+  "size": "25 x 22",
+  "spec": "25 x 22, drawn 2x, hung by its top-left (the wall plate)"
+ },
+ {
+  "file": "sign_strand_smithy.png",
+  "group": "Buildings",
+  "what": "hanging sign: Strand Smithy",
+  "size": "25 x 22",
+  "spec": "25 x 22, drawn 2x, hung by its top-left (the wall plate)"
+ },
+ {
+  "file": "sign_whitlock_barn.png",
+  "group": "Buildings",
+  "what": "hanging sign: Whitlock Barn",
+  "size": "25 x 22",
+  "spec": "25 x 22, drawn 2x, hung by its top-left (the wall plate)"
+ },
+ {
+  "file": "sign_ostby_house.png",
+  "group": "Buildings",
+  "what": "hanging sign: Ostby House",
+  "size": "25 x 22",
+  "spec": "25 x 22, drawn 2x, hung by its top-left (the wall plate)"
+ },
+ {
+  "file": "sign_marlow_apothecary.png",
+  "group": "Buildings",
+  "what": "hanging sign: Marlow Apothecary",
+  "size": "25 x 22",
+  "spec": "25 x 22, drawn 2x, hung by its top-left (the wall plate)"
+ },
+ {
+  "file": "sign_gilt__company.png",
+  "group": "Buildings",
+  "what": "hanging sign: Gilt & Company",
+  "size": "25 x 22",
+  "spec": "25 x 22, drawn 2x, hung by its top-left (the wall plate)"
+ },
+ {
+  "file": "sign_keepers_lodge.png",
+  "group": "Buildings",
+  "what": "hanging sign: Keeper's Lodge",
+  "size": "25 x 22",
+  "spec": "25 x 22, drawn 2x, hung by its top-left (the wall plate)"
+ },
+ {
+  "file": "sign_pryor_surgery.png",
+  "group": "Buildings",
+  "what": "hanging sign: Pryor Surgery",
+  "size": "25 x 22",
+  "spec": "25 x 22, drawn 2x, hung by its top-left (the wall plate)"
+ },
+ {
+  "file": "sign_schoolhouse.png",
+  "group": "Buildings",
+  "what": "hanging sign: Schoolhouse",
+  "size": "25 x 22",
+  "spec": "25 x 22, drawn 2x, hung by its top-left (the wall plate)"
+ },
+ {
+  "file": "sign_reeves_house.png",
+  "group": "Buildings",
+  "what": "hanging sign: Reeve's House",
+  "size": "25 x 22",
+  "spec": "25 x 22, drawn 2x, hung by its top-left (the wall plate)"
+ },
+ {
+  "file": "sign_reeve_lumber_yard.png",
+  "group": "Buildings",
+  "what": "hanging sign: Reeve Lumber Yard",
+  "size": "25 x 22",
+  "spec": "25 x 22, drawn 2x, hung by its top-left (the wall plate)"
+ },
+ {
+  "file": "sign_post_station.png",
+  "group": "Buildings",
+  "what": "hanging sign: Post Station",
+  "size": "25 x 22",
+  "spec": "25 x 22, drawn 2x, hung by its top-left (the wall plate)"
+ },
+ {
+  "file": "sign_watch_house.png",
+  "group": "Buildings",
+  "what": "hanging sign: Watch House",
+  "size": "25 x 22",
+  "spec": "25 x 22, drawn 2x, hung by its top-left (the wall plate)"
+ },
+ {
+  "file": "sign_green_boarding_house.png",
+  "group": "Buildings",
+  "what": "hanging sign: Green Boarding House",
+  "size": "25 x 22",
+  "spec": "25 x 22, drawn 2x, hung by its top-left (the wall plate)"
+ },
+ {
+  "file": "sign_halloway_boathouse.png",
+  "group": "Buildings",
+  "what": "hanging sign: Halloway Boathouse",
+  "size": "25 x 22",
+  "spec": "25 x 22, drawn 2x, hung by its top-left (the wall plate)"
+ },
+ {
+  "file": "sign_ashby_cottage.png",
+  "group": "Buildings",
+  "what": "hanging sign: Ashby Cottage",
+  "size": "25 x 22",
+  "spec": "25 x 22, drawn 2x, hung by its top-left (the wall plate)"
+ },
+ {
+  "file": "sign_tolliver_cottage.png",
+  "group": "Buildings",
+  "what": "hanging sign: Tolliver Cottage",
+  "size": "25 x 22",
+  "spec": "25 x 22, drawn 2x, hung by its top-left (the wall plate)"
+ },
+ {
+  "file": "sign_hollyhock_cottage.png",
+  "group": "Buildings",
+  "what": "hanging sign: Hollyhock Cottage",
+  "size": "25 x 22",
+  "spec": "25 x 22, drawn 2x, hung by its top-left (the wall plate)"
+ },
+ {
+  "file": "sign_rook_cottage.png",
+  "group": "Buildings",
+  "what": "hanging sign: Rook Cottage",
+  "size": "25 x 22",
+  "spec": "25 x 22, drawn 2x, hung by its top-left (the wall plate)"
+ },
+ {
+  "file": "floor_flags.png",
+  "group": "Interiors",
+  "what": "flagstone floor (smithy, kitchen)",
+  "size": "64 x 16",
+  "spec": "64 x 16: four 16 x 16 variants"
+ },
+ {
+  "file": "floor_kitchen.png",
+  "group": "Interiors",
+  "what": "terracotta kitchen tiles",
+  "size": "64 x 16",
+  "spec": "64 x 16: four 16 x 16 variants"
+ },
+ {
+  "file": "floor_oak.png",
+  "group": "Interiors",
+  "what": "dark oak floorboards (homes, office)",
+  "size": "64 x 16",
+  "spec": "64 x 16: four 16 x 16 variants"
+ },
+ {
+  "file": "floor_straw.png",
+  "group": "Interiors",
+  "what": "barn floor: packed earth and straw",
+  "size": "64 x 16",
+  "spec": "64 x 16: four 16 x 16 variants"
+ },
+ {
+  "file": "furniture_window.png",
+  "group": "Interiors",
+  "what": "window in a room's back wall",
+  "size": "16 x 18",
+  "spec": "16 x 18, bottom aligned on its tile"
+ },
+ {
+  "file": "furniture_crate.png",
+  "group": "Interiors",
+  "what": "wooden crate",
+  "size": "16 x 16",
+  "spec": "16 x 16, bottom aligned on its tile"
+ },
+ {
+  "file": "furniture_barrel.png",
+  "group": "Interiors",
+  "what": "barrel",
+  "size": "16 x 20",
+  "spec": "16 x 20, bottom aligned on its tile"
+ },
+ {
+  "file": "furniture_sacks.png",
+  "group": "Interiors",
+  "what": "grain and flour sacks",
+  "size": "16 x 16",
+  "spec": "16 x 16, bottom aligned on its tile"
+ },
+ {
+  "file": "furniture_toolrack.png",
+  "group": "Interiors",
+  "what": "smith's tool rack on the wall",
+  "size": "16 x 18",
+  "spec": "16 x 18, bottom aligned on its tile"
+ },
+ {
+  "file": "furniture_coalbin.png",
+  "group": "Interiors",
+  "what": "coal bin",
+  "size": "16 x 16",
+  "spec": "16 x 16, bottom aligned on its tile"
+ },
+ {
+  "file": "furniture_tub.png",
+  "group": "Interiors",
+  "what": "quench tub",
+  "size": "16 x 14",
+  "spec": "16 x 14, bottom aligned on its tile"
+ },
+ {
+  "file": "furniture_workbench.png",
+  "group": "Interiors",
+  "what": "carpenter's workbench",
+  "size": "16 x 20",
+  "spec": "16 x 20, bottom aligned on its tile"
+ },
+ {
+  "file": "furniture_haybale.png",
+  "group": "Interiors",
+  "what": "hay bale",
+  "size": "16 x 16",
+  "spec": "16 x 16, bottom aligned on its tile"
+ },
+ {
+  "file": "furniture_clothbolts.png",
+  "group": "Interiors",
+  "what": "rack of cloth bolts",
+  "size": "16 x 28",
+  "spec": "16 x 28, bottom aligned on its tile"
+ },
+ {
+  "file": "furniture_dressform.png",
+  "group": "Interiors",
+  "what": "tailor's dummy",
+  "size": "16 x 30",
+  "spec": "16 x 30, bottom aligned on its tile"
+ },
+ {
+  "file": "furniture_dresser.png",
+  "group": "Interiors",
+  "what": "chest of drawers",
+  "size": "16 x 22",
+  "spec": "16 x 22, bottom aligned on its tile"
+ },
+ {
+  "file": "furniture_wardrobe.png",
+  "group": "Interiors",
+  "what": "wardrobe",
+  "size": "16 x 32",
+  "spec": "16 x 32, bottom aligned on its tile"
+ },
+ {
+  "file": "furniture_jars.png",
+  "group": "Interiors",
+  "what": "shelves of jars",
+  "size": "16 x 30",
+  "spec": "16 x 30, bottom aligned on its tile"
+ },
+ {
+  "file": "furniture_hearth.png",
+  "group": "Interiors",
+  "what": "stone fireplace with kettle",
+  "size": "16 x 26",
+  "spec": "16 x 26, bottom aligned on its tile"
+ },
+ {
+  "file": "furniture_sink.png",
+  "group": "Interiors",
+  "what": "stone sink with pump",
+  "size": "16 x 20",
+  "spec": "16 x 20, bottom aligned on its tile"
+ },
+ {
+  "file": "furniture_potrack.png",
+  "group": "Interiors",
+  "what": "copper pots on the wall",
+  "size": "16 x 16",
+  "spec": "16 x 16, bottom aligned on its tile"
+ },
+ {
+  "file": "furniture_bread.png",
+  "group": "Interiors",
+  "what": "rack of loaves",
+  "size": "16 x 26",
+  "spec": "16 x 26, bottom aligned on its tile"
+ },
+ {
+  "file": "furniture_anvilstand.png",
+  "group": "Interiors",
+  "what": "small anvil on a stump",
+  "size": "16 x 16",
+  "spec": "16 x 16, bottom aligned on its tile"
+ },
+ {
+  "file": "portrait_player_tailor.png",
+  "group": "Interface",
+  "what": "chat portrait: You, as the Tailor",
+  "size": "224 x 72",
+  "spec": "4 frames of 56 x 72 (calm, blink, talking, breath follow-through), drawn 3x"
+ },
+ {
+  "file": "portrait_player_cook.png",
+  "group": "Interface",
+  "what": "chat portrait: You, as the Cook",
+  "size": "224 x 72",
+  "spec": "4 frames of 56 x 72 (calm, blink, talking, breath follow-through), drawn 3x"
+ },
+ {
+  "file": "portrait_player_smith.png",
+  "group": "Interface",
+  "what": "chat portrait: You, as the Smith",
+  "size": "224 x 72",
+  "spec": "4 frames of 56 x 72 (calm, blink, talking, breath follow-through), drawn 3x"
+ },
+ {
+  "file": "portrait_player_rancher.png",
+  "group": "Interface",
+  "what": "chat portrait: You, as the Rancher",
+  "size": "224 x 72",
+  "spec": "4 frames of 56 x 72 (calm, blink, talking, breath follow-through), drawn 3x"
+ },
+ {
+  "file": "portrait_player_farmer.png",
+  "group": "Interface",
+  "what": "chat portrait: You, as the Farmer",
+  "size": "224 x 72",
+  "spec": "4 frames of 56 x 72 (calm, blink, talking, breath follow-through), drawn 3x"
+ },
+ {
+  "file": "portrait_maren.png",
+  "group": "Interface",
+  "what": "chat portrait: Maren Ostby, farmer",
+  "size": "224 x 72",
+  "spec": "4 frames of 56 x 72 (calm, blink, talking, breath follow-through), drawn 3x"
+ },
+ {
+  "file": "portrait_cal.png",
+  "group": "Interface",
+  "what": "chat portrait: Cal Whitlock, rancher",
+  "size": "224 x 72",
+  "spec": "4 frames of 56 x 72 (calm, blink, talking, breath follow-through), drawn 3x"
+ },
+ {
+  "file": "portrait_ines.png",
+  "group": "Interface",
+  "what": "chat portrait: Ines Varga, tailor",
+  "size": "224 x 72",
+  "spec": "4 frames of 56 x 72 (calm, blink, talking, breath follow-through), drawn 3x"
+ },
+ {
+  "file": "portrait_hob.png",
+  "group": "Interface",
+  "what": "chat portrait: Hob Pennant, cook",
+  "size": "224 x 72",
+  "spec": "4 frames of 56 x 72 (calm, blink, talking, breath follow-through), drawn 3x"
+ },
+ {
+  "file": "portrait_greta.png",
+  "group": "Interface",
+  "what": "chat portrait: Greta Strand, smith",
+  "size": "224 x 72",
+  "spec": "4 frames of 56 x 72 (calm, blink, talking, breath follow-through), drawn 3x"
+ },
+ {
+  "file": "portrait_saffi.png",
+  "group": "Interface",
+  "what": "chat portrait: Saffi Dune, caravan trader",
+  "size": "224 x 72",
+  "spec": "4 frames of 56 x 72 (calm, blink, talking, breath follow-through), drawn 3x"
+ },
+ {
+  "file": "portrait_nell.png",
+  "group": "Interface",
+  "what": "chat portrait: Nell Quill, town record-keeper",
+  "size": "224 x 72",
+  "spec": "4 frames of 56 x 72 (calm, blink, talking, breath follow-through), drawn 3x"
+ },
+ {
+  "file": "portrait_otto.png",
+  "group": "Interface",
+  "what": "chat portrait: Otto Reeve, carpenter and reeve",
+  "size": "224 x 72",
+  "spec": "4 frames of 56 x 72 (calm, blink, talking, breath follow-through), drawn 3x"
+ },
+ {
+  "file": "portrait_pip.png",
+  "group": "Interface",
+  "what": "chat portrait: Pip Ostby, Maren's grown son",
+  "size": "224 x 72",
+  "spec": "4 frames of 56 x 72 (calm, blink, talking, breath follow-through), drawn 3x"
+ },
+ {
+  "file": "portrait_junie.png",
+  "group": "Interface",
+  "what": "chat portrait: Junie Whitlock, Cal's daughter",
+  "size": "224 x 72",
+  "spec": "4 frames of 56 x 72 (calm, blink, talking, breath follow-through), drawn 3x"
+ },
+ {
+  "file": "portrait_teo.png",
+  "group": "Interface",
+  "what": "chat portrait: Teo Lark, Ines's apprentice",
+  "size": "224 x 72",
+  "spec": "4 frames of 56 x 72 (calm, blink, talking, breath follow-through), drawn 3x"
+ },
+ {
+  "file": "portrait_sela.png",
+  "group": "Interface",
+  "what": "chat portrait: Sela Pennant, Hob's wife",
+  "size": "224 x 72",
+  "spec": "4 frames of 56 x 72 (calm, blink, talking, breath follow-through), drawn 3x"
+ },
+ {
+  "file": "portrait_ansel.png",
+  "group": "Interface",
+  "what": "chat portrait: Ansel Strand, Greta's brother",
+  "size": "224 x 72",
+  "spec": "4 frames of 56 x 72 (calm, blink, talking, breath follow-through), drawn 3x"
+ },
+ {
+  "file": "portrait_tamsin.png",
+  "group": "Interface",
+  "what": "chat portrait: Tamsin Reeve, Otto's granddaughter",
+  "size": "224 x 72",
+  "spec": "4 frames of 56 x 72 (calm, blink, talking, breath follow-through), drawn 3x"
+ },
+ {
+  "file": "portrait_lucan.png",
+  "group": "Interface",
+  "what": "chat portrait: Lucan Gilt, rival company agent",
+  "size": "224 x 72",
+  "spec": "4 frames of 56 x 72 (calm, blink, talking, breath follow-through), drawn 3x"
+ },
+ {
+  "file": "portrait_tobin.png",
+  "group": "Interface",
+  "what": "chat portrait: Old Tobin Rook, retired delver",
+  "size": "224 x 72",
+  "spec": "4 frames of 56 x 72 (calm, blink, talking, breath follow-through), drawn 3x"
+ },
+ {
+  "file": "portrait_corin.png",
+  "group": "Interface",
+  "what": "chat portrait: Corin Rook, street mapper",
+  "size": "224 x 72",
+  "spec": "4 frames of 56 x 72 (calm, blink, talking, breath follow-through), drawn 3x"
+ },
+ {
+  "file": "portrait_wren.png",
+  "group": "Interface",
+  "what": "chat portrait: Wren Halloway, ferry keeper",
+  "size": "224 x 72",
+  "spec": "4 frames of 56 x 72 (calm, blink, talking, breath follow-through), drawn 3x"
+ },
+ {
+  "file": "portrait_moss.png",
+  "group": "Interface",
+  "what": "chat portrait: Moss Halloway, Wren's brother",
+  "size": "224 x 72",
+  "spec": "4 frames of 56 x 72 (calm, blink, talking, breath follow-through), drawn 3x"
+ },
+ {
+  "file": "portrait_ashby.png",
+  "group": "Interface",
+  "what": "chat portrait: Granny Ashby, herbalist",
+  "size": "224 x 72",
+  "spec": "4 frames of 56 x 72 (calm, blink, talking, breath follow-through), drawn 3x"
+ },
+ {
+  "file": "portrait_dessa.png",
+  "group": "Interface",
+  "what": "chat portrait: Dessa Marlow, apothecary",
+  "size": "224 x 72",
+  "spec": "4 frames of 56 x 72 (calm, blink, talking, breath follow-through), drawn 3x"
+ },
+ {
+  "file": "portrait_pryor.png",
+  "group": "Interface",
+  "what": "chat portrait: Doc Amos Pryor, doctor",
+  "size": "224 x 72",
+  "spec": "4 frames of 56 x 72 (calm, blink, talking, breath follow-through), drawn 3x"
+ },
+ {
+  "file": "portrait_bram.png",
+  "group": "Interface",
+  "what": "chat portrait: Bram Tolliver, fiddler and lamplighter",
+  "size": "224 x 72",
+  "spec": "4 frames of 56 x 72 (calm, blink, talking, breath follow-through), drawn 3x"
+ },
+ {
+  "file": "portrait_thorne.png",
+  "group": "Interface",
+  "what": "chat portrait: Keeper Ilse Thorne, shrine keeper",
+  "size": "224 x 72",
+  "spec": "4 frames of 56 x 72 (calm, blink, talking, breath follow-through), drawn 3x"
+ },
+ {
+  "file": "portrait_lyle.png",
+  "group": "Interface",
+  "what": "chat portrait: Lyle Brandt, postmaster",
+  "size": "224 x 72",
+  "spec": "4 frames of 56 x 72 (calm, blink, talking, breath follow-through), drawn 3x"
+ },
+ {
+  "file": "portrait_joss.png",
+  "group": "Interface",
+  "what": "chat portrait: Joss Harrow, night watchman",
+  "size": "224 x 72",
+  "spec": "4 frames of 56 x 72 (calm, blink, talking, breath follow-through), drawn 3x"
+ },
+ {
   "file": "ui_panel.png",
   "group": "Interface",
   "what": "panel / dialog box frame",

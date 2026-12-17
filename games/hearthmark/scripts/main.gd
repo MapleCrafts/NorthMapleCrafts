@@ -19,8 +19,10 @@ const GameState = preload("res://scripts/game_state.gd")
 const WorldScript = preload("res://scripts/world.gd")
 const Actors = preload("res://scripts/actors.gd")
 const Routines = preload("res://scripts/routines.gd")
+const Town = preload("res://scripts/town.gd")
 const OverlayScript = preload("res://scripts/overlay.gd")
 const PackScript = preload("res://scripts/inventory.gd")
+const MapScript = preload("res://scripts/mapview.gd")
 const HudScript = preload("res://scripts/hud.gd")
 const MenuScript = preload("res://scripts/menu.gd")
 const Screens = preload("res://scripts/screens.gd")
@@ -54,6 +56,7 @@ var world
 var overlay
 var hud
 var pack   # inventory.gd: the pack screen (I / Tab)
+var mapview   # mapview.gd: the map screen (M)
 var menu
 var net
 var delve            # the Old Town floors (runs on this machine only)
@@ -164,6 +167,12 @@ func _ready() -> void:
 	pack.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	pack.visible = false
 	ui.add_child(pack)
+	mapview = MapScript.new()
+	mapview.game = self
+	mapview.set_anchors_preset(Control.PRESET_FULL_RECT)
+	mapview.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mapview.visible = false
+	ui.add_child(mapview)
 	menu = MenuScript.new()
 	menu.sfx = sfx
 	ui.add_child(menu)
@@ -220,14 +229,14 @@ func setup_input() -> void:
 		"move_up": [KEY_W, KEY_UP], "move_down": [KEY_S, KEY_DOWN],
 		"act": [KEY_E], "tool": [KEY_SPACE, KEY_C], "prev": [KEY_Q], "next": [KEY_R],
 		"skills": [KEY_K], "help": [KEY_H, KEY_F1], "back": [KEY_ESCAPE],
-		"pack": [KEY_I, KEY_TAB],
+		"pack": [KEY_I, KEY_TAB], "map": [KEY_M],
 	}
 	var pad := {
 		"move_left": JOY_BUTTON_DPAD_LEFT, "move_right": JOY_BUTTON_DPAD_RIGHT,
 		"move_up": JOY_BUTTON_DPAD_UP, "move_down": JOY_BUTTON_DPAD_DOWN,
 		"act": JOY_BUTTON_A, "tool": JOY_BUTTON_X, "prev": JOY_BUTTON_LEFT_SHOULDER,
 		"next": JOY_BUTTON_RIGHT_SHOULDER, "skills": JOY_BUTTON_Y, "help": JOY_BUTTON_START,
-		"back": JOY_BUTTON_B, "pack": JOY_BUTTON_BACK,
+		"back": JOY_BUTTON_B, "pack": JOY_BUTTON_BACK, "map": JOY_BUTTON_RIGHT_STICK,
 	}
 	for action in keys:
 		if not InputMap.has_action(action):
@@ -257,7 +266,7 @@ func setup_input() -> void:
 
 ## True while a menu or the pack is open: you stand still, and solo play pauses.
 func ui_busy() -> bool:
-	return menu.is_open() or (pack != null and pack.visible)
+	return menu.is_open() or (pack != null and pack.visible) or (mapview != null and mapview.visible)
 
 func is_client() -> bool:
 	return net.is_client()
@@ -282,6 +291,7 @@ func continue_game() -> void:
 
 func start_session() -> void:
 	in_title = false
+	world.set_shop_room(gs.shop_home())
 	npc_layout = "?"
 	refresh_people()
 	go_home(gs.trade_of(me))
@@ -452,10 +462,10 @@ func wake_up(lines: Array) -> void:
 	refresh_people()
 	screens.day_end(lines)
 
-## Where I wake up: beside the bed, one space per player.
+## Where I wake up: beside the bed in my own home, one space per player.
 func bed_spot() -> Vector2i:
 	var i: int = maxi(0, gs.s["players"].keys().find(me))
-	return world.bed_tile + Vector2i(-1 - i, 1)
+	return world.bed_in(current_home) + Vector2i(-i, 0)
 
 # ============================================================ villagers, animals, partners
 
@@ -467,7 +477,7 @@ func look_for(trade: String) -> Dictionary:
 	return l
 
 func refresh_people() -> void:
-	var layout: String = ",".join(gs.s["owned"]) + str(tent_village()) + str(gs.festival_today().is_empty()) + gs.s.get("spouse", "") + str(spouse_home())
+	var layout: String = ",".join(gs.s["owned"]) + str(tent_village()) + str(gs.festival_today().is_empty()) + gs.s.get("spouse", "")
 	if layout != npc_layout:
 		npc_layout = layout
 		spawn_npcs()
@@ -510,31 +520,49 @@ func spawn_npcs() -> void:
 	var festival: bool = not gs.festival_today().is_empty()
 	for id in Data.NPCS:
 		var d: Dictionary = Data.NPCS[id]
-		var tile: Vector2i = d["tile"]
 		var p := Actors.Person.new()
 		p.look = {"body": d["body"], "hat": d["hat"], "hair": d["hair"], "sprite": "npc_" + id}
 		p.title = d["name"].split(" ")[0]
-		match gs.villager_status(id):
-			"moved":
-				tile = Data.MOVED[id]["tile"]
-			"homeless":
-				p.look["body"] = d["body"].darkened(0.4)
-				p.look["tint"] = Color(0.72, 0.68, 0.66)   # worn and dusty
-				tile = Data.TENT_VILLAGE[tent_i]
-				tent_i += 1
-		if id == gs.s.get("spouse", "") and spouse_home():
-			tile = Data.SPOUSE_SPOT
-		elif festival and gs.villager_status(id) != "homeless" and fest_i < Data.FESTIVAL_SPOTS.size():
-			tile = Data.FESTIVAL_SPOTS[fest_i]   # everyone's at the festival in the square
-			fest_i += 1
-		p.position = Vector2(tile) * T + Vector2(16, 26)
 		sorted.add_child(p)
 		npcs[id] = p
-		npc_tiles[tile] = id
-		npc_home[id] = tile
-		# homeless, festival-goers and a spouse at home stay put; everyone else has a routine
-		if not festival and gs.villager_status(id) != "homeless" and not (id == gs.s.get("spouse", "") and spouse_home()):
-			walkers[id] = true
+		var status: String = gs.villager_status(id)
+		npc_home[id] = home_room_of(id)
+		if status == "homeless":
+			p.look["body"] = d["body"].darkened(0.4)
+			p.look["tint"] = Color(0.72, 0.68, 0.66)   # worn and dusty
+			p.position = Routines.centre(Data.TENT_VILLAGE[tent_i])
+			tent_i += 1
+		elif festival and fest_i < Data.FESTIVAL_SPOTS.size():
+			p.position = Routines.centre(Data.FESTIVAL_SPOTS[fest_i])   # everyone's at the festival in the square
+			fest_i += 1
+		else:
+			walkers[id] = true   # follows their own day (routines.gd)
+			Routines.place_at(p, walk_grid, villager_goal(id))
+		npc_tiles[Routines.tile_of(p.position)] = id
+
+## The room `id` sleeps in: their own home, the boarding house once bought
+## out, or your home once you're married.
+func home_room_of(id: String) -> String:
+	if id == gs.s.get("spouse", ""):
+		return gs.trade_of(gs.s["host"])
+	if gs.villager_status(id) == "moved":
+		return "boarding"
+	return Town.HOME_OF.get(id, "")
+
+## Where villager `id` wants to be right now (routines.gd explains goals).
+func villager_goal(id: String) -> Dictionary:
+	var m: int = int(gs.s["minutes"])
+	var weekday: int = (int(gs.s["day"]) - 1 + int(gs.s["season"]) * Data.SEASON_DAYS) % 7
+	var idle: bool = gs.villager_status(id) != "working"
+	var e: Array = Routines.entry_now(id, m, weekday, bool(gs.s["rain"]), idle)
+	var work: String = "" if idle else Routines.WORK.get(id, "")
+	if id == gs.s.get("spouse", "") and (m < Data.SHOP_OPEN or m >= Data.SHOP_CLOSE) and e[1] != "bed":
+		e[1] = "home"   # married: evenings at home with you
+	var g: Dictionary = Routines.resolve(world, id, e[1], npc_home[id], work, m, e[0])
+	g["busy"] = str(e[1]).begins_with("work")
+	if id == gs.s.get("spouse", "") and g["hide"]:
+		g["hide"] = false   # your spouse sleeps beside you: you see them at home
+	return g
 
 func move_remote(pname: String, p: Vector2, facing: Vector2i, moving: bool, home: String = "") -> void:
 	if pname == me or in_title:
@@ -574,10 +602,10 @@ func tick_shop() -> void:
 	customers.append(c)
 
 func someone_in_store() -> bool:
-	if indoors():
+	if in_shop():
 		return true
 	for r in remotes.values():
-		if world.INTERIOR.has_point(Vector2i(r.position / T)):
+		if world.room_at(Vector2i(r.position / T)) == world.shop_room:
 			return true
 	return false
 
@@ -671,12 +699,7 @@ func _process(delta: float) -> void:
 		player.moving = false
 	else:
 		move_player(delta)
-	var see_shop: bool = current_home == "" or in_shop()
-	for c in customers + crowd_nodes:
-		c.visible = see_shop
 	for id in npcs:
-		if world.INTERIOR.has_point(Vector2i(npcs[id].position / T)):
-			npcs[id].visible = in_shop()   # a spouse at home shows only in the shop's home
 		npcs[id].bubble = not gs.s["talked"].has(id)
 		npcs[id].wants = gs.request_for(id) >= 0
 	move_villagers(delta)
@@ -715,29 +738,36 @@ func move_villagers(delta: float) -> void:
 		return
 	var stop: bool = ui_busy()
 	Routines.taken.clear()
-	Routines.taken[player_tile()] = player
+	for t in body_tiles(player.position):   # every tile your feet touch, so nobody walks into you
+		Routines.taken[t] = player
 	for id in npcs:
-		Routines.taken[Routines.tile_of(npcs[id].position)] = npcs[id]
+		if npcs[id].visible:
+			Routines.taken[Routines.tile_of(npcs[id].position)] = npcs[id]
 	npc_tiles.clear()
-	var day := int(gs.s["day"]) + int(gs.s["season"]) * 28
 	for id in npcs:
 		var n: Actors.Person = npcs[id]
 		if walkers.has(id) and not stop:
-			var d: Dictionary = Data.NPCS[id]
-			var trade: String = d["trade"] if gs.villager_status(id) == "working" else ""
-			var goal: Vector2i = Routines.goal_place(id, npc_home[id], trade, int(gs.s["minutes"]), day)
+			var goal := villager_goal(id)
+			n.set_meta("busy", goal["busy"])
 			Routines.taken.erase(Routines.tile_of(n.position))
-			Routines.step(n, walk_grid, goal, delta)
-			Routines.taken[Routines.tile_of(n.position)] = n
+			Routines.step(n, world, walk_grid, goal, delta)
+			if n.visible:
+				Routines.taken[Routines.tile_of(n.position)] = n
 		elif stop:
 			n.moving = false
-		npc_tiles[Routines.tile_of(n.position)] = id
+		if n.visible:
+			npc_tiles[Routines.tile_of(n.position)] = id
 	# standing villagers turn to you when you're close, or chat with a neighbour
 	var ids := npcs.keys()
 	for i in ids.size():
 		var n: Actors.Person = npcs[ids[i]]
 		n.chatting = false
 		if n.moving or not n.visible:
+			continue
+		if n.position.distance_to(player.position) < 60 and world.interact.get(Routines.tile_of(n.position) + n.facing, {}).get("type", "") != "counter":
+			n.facing = face_dir(player.position - n.position)
+			continue
+		if n.get_meta("busy", false):   # at work: eyes on the job
 			continue
 		if n.position.distance_to(player.position) < 60:
 			n.facing = face_dir(player.position - n.position)
@@ -780,13 +810,12 @@ func move_player(delta: float) -> void:
 		if step_timer <= 0:
 			step_timer = 0.3
 			sfx.play(step_sound(), 0.8, 0.12)
-	# walking out of the shop puts you back at the door you came in by
-	if player_tile() == world.store_door_in:
+	# walking out of a room puts you back outside its front door
+	var rm: String = world.room_at(player_tile())
+	if rm != "" and player_tile() == world.rooms[rm]["door_in"]:
 		sfx.play("door")
 		current_home = ""
-		world.show_shop = true
-		world.queue_redraw()
-		teleport(exit_door + Vector2i(0, 1))
+		teleport(world.rooms[rm]["door"] + Vector2i(0, 1))
 		player.facing = Vector2i(0, 1)
 
 ## Behind the title screen: a slow drift across town in the late afternoon.
@@ -987,7 +1016,7 @@ func place_home() -> String:
 	return current_home if current_home != "" else "out"
 
 func indoors() -> bool:
-	return world.INTERIOR.has_point(player_tile())
+	return world.room_at(player_tile()) != ""
 
 func in_delve() -> bool:
 	return current_home == "delve"
@@ -1011,22 +1040,40 @@ func update_camera_limits() -> void:
 		cam.limit_top = dr.position.y * T - 120
 		cam.limit_bottom = dr.end.y * T + 120
 	elif indoors():
-		var r: Rect2i = world.INTERIOR
+		# frame the room you're in (rooms sit far enough apart that you never see the next one)
+		var r: Rect2i = world.rooms[world.room_at(player_tile())]["rect"]
 		var c := (Vector2(r.position) + Vector2(r.size) / 2.0) * T
-		cam.limit_left = maxi(int(c.x - 400), world.OUT_W * T)   # never show the town's edge
-		cam.limit_right = cam.limit_left + 800
-		cam.limit_top = int(c.y - 200)
-		cam.limit_bottom = int(c.y + 300)
+		var hw := maxf(400.0, r.size.x * 16.0 + 48.0)
+		var hh := maxf(225.0, r.size.y * 16.0 + 48.0)
+		cam.limit_left = int(c.x - hw)
+		cam.limit_right = int(c.x + hw)
+		cam.limit_top = int(c.y - hh)
+		cam.limit_bottom = int(c.y + hh + 40)
 	else:
 		cam.limit_left = 0
 		cam.limit_top = 0
 		cam.limit_right = world.OUT_W * T
 		cam.limit_bottom = world.H * T
 
-func blocked(pos: Vector2) -> bool:
-	for off in [Vector2(-9, -6), Vector2(9, -6), Vector2(-9, 3), Vector2(9, 3)]:
+## The tiles the player's feet touch at `pos` (the four corners of the foot box).
+func body_tiles(pos: Vector2) -> Array:
+	var out := []
+	for off in BODY_CORNERS:
 		var p: Vector2 = pos + off
 		var t := Vector2i(floor(p.x / T), floor(p.y / T))
+		if not t in out:
+			out.append(t)
+	return out
+const BODY_CORNERS := [Vector2(-9, -6), Vector2(9, -6), Vector2(-9, 3), Vector2(9, 3)]
+
+func blocked(pos: Vector2) -> bool:
+	# A villager who is already overlapping you never pins you in place: you
+	# can always walk out of them (Alex got stuck in Dessa, Dec 17).
+	var under: Array = body_tiles(player.position)
+	for off in BODY_CORNERS:
+		var p: Vector2 = pos + off
+		var t := Vector2i(floor(p.x / T), floor(p.y / T))
+		var npc_here: bool = npc_tiles.has(t) and not t in under
 		if in_delve():
 			if delve.blocks(t):
 				return true
@@ -1034,9 +1081,9 @@ func blocked(pos: Vector2) -> bool:
 		if gs.placed_at(place_home(), t) != "":
 			return true
 		if indoors():
-			if world.blocks_at(t, in_shop()) or (in_shop() and npc_tiles.has(t)):
+			if world.is_solid(t) or npc_here:
 				return true
-		elif world.is_solid(t) or npc_tiles.has(t) or gs.s["rocks"].has(GameState.key(t)):
+		elif world.is_solid(t) or npc_here or gs.s["rocks"].has(GameState.key(t)):
 			return true
 	return false
 
@@ -1065,8 +1112,11 @@ func focus() -> Dictionary:
 		if t == delve.lantern and not gs.s["lanterns"].has(delve.floor_n):
 			return {"kind": "delve", "what": "lantern"}
 		return {}
-	if npc_tiles.has(t) and (not indoors() or in_shop()):
+	if npc_tiles.has(t):
 		return {"kind": "npc", "id": npc_tiles[t]}
+	# a counter or desk: deal with whoever is working on the far side of it
+	if world.interact.get(t, {}).get("type", "") == "counter" and npc_tiles.has(t + player.facing):
+		return {"kind": "npc", "id": npc_tiles[t + player.facing]}
 	var ai := animal_in_front()
 	if ai >= 0:
 		return {"kind": "animal", "index": ai}
@@ -1145,10 +1195,12 @@ func thing_prompt(d: Dictionary) -> String:
 		"pact_stone": return "Look at the Pact Stone"
 		"note": return "Read the note"
 		"old_well": return "Look at the old well"
-		"door": return "Knock"
-		"property":
-			var prop: Dictionary = Data.PROPERTIES[d["trade"]]
-			return ("Enter your shop (%s)" % prop["name"]) if gs.owns(d["trade"]) else ("Knock at " + prop["name"])
+		"enter":
+			var b: Dictionary = Town.by_id(d["room"])
+			if gs.owns(d["room"]):
+				return "Go into " + b["name"] + (" (your shop)" if d["room"] == gs.shop_home() else " (yours)")
+			return ("Go into " + b["name"]) if Town.is_open(d["room"], int(gs.s["minutes"])) else (b["name"] + " is shut for now")
+		"bed": return "Sleep" if d.get("room", "") == "" or gs.owns(d["room"]) else "Someone's bed"
 		"sign": return "Read the sign"
 	return "Look"
 
@@ -1201,6 +1253,10 @@ func buttons(text: String) -> String:
 func _unhandled_input(event: InputEvent) -> void:
 	if in_title:
 		return
+	if mapview.visible and not menu.is_open():
+		mapview.handle(event)
+		get_viewport().set_input_as_handled()
+		return
 	if pack.visible and not menu.is_open():
 		pack.handle(event)
 		get_viewport().set_input_as_handled()
@@ -1223,6 +1279,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		selected = (selected + 1) % Data.HOTBAR
 	elif event.is_action_pressed("pack"):
 		pack.open()
+		sfx.play("menu_ok")
+	elif event.is_action_pressed("map"):
+		mapview.open()
 		sfx.play("menu_ok")
 	elif event.is_action_pressed("skills"):
 		screens.skills()
@@ -1293,7 +1352,11 @@ func act() -> void:
 func use_thing(d: Dictionary) -> void:
 	match d["type"]:
 		"shelf": screens.shelf(int(d["index"]))
-		"bed": screens.bed()
+		"bed":
+			if d.get("room", "") != "" and not gs.owns(d["room"]):
+				toast("That's not your bed.")
+			else:
+				screens.bed()
 		"station":
 			if gs.s["stations"][d["station"]]["done"].size() > 0:
 				sfx.play("craft_done")
@@ -1303,27 +1366,29 @@ func use_thing(d: Dictionary) -> void:
 				screens.station(d["station"])
 		"trough": do("feed")
 		"board": screens.board()
-		"property": enter_property(d["trade"])
+		"enter": enter_room(d["room"])
+		"counter": toast("Nobody's behind the counter right now.")
 		_: screens.lore(d)
 
-## Every property you own opens into your shop. Someone else's is just a knock.
-func enter_property(trade: String) -> void:
-	var prop: Dictionary = Data.PROPERTIES[trade]
-	if not gs.owns(trade):
-		toast("%s is %s's. Get to know them, and maybe one day they'll sell." % [prop["name"], Data.NPCS[prop["owner"]]["name"].split(" ")[0]])
+## Walks you through a building's front door into its room. Your own
+## properties are always open to you; everyone else keeps their hours.
+func enter_room(id: String) -> void:
+	var b: Dictionary = Town.by_id(id)
+	if not gs.owns(id) and not Town.is_open(id, int(gs.s["minutes"])):
+		var o: Array = b["open"]
+		toast("%s is shut. Open %s to %s." % [b["name"], Actions.clock_text(int(o[0])), Actions.clock_text(int(o[1]))])
 		return
 	sfx.play("door")
-	go_home(trade)
-	teleport(world.store_door_in + Vector2i(0, -1))
+	go_home(id)
+	teleport(world.rooms[id]["door_in"] + Vector2i(0, -1))
 	player.facing = Vector2i(0, -1)
 
-## Sets which home I'm in (the room is shared; its contents depend on the home).
-func go_home(trade: String) -> void:
+## Puts me in room `id` (a trade property, or any other building's room).
+func go_home(id: String) -> void:
 	if in_delve():
 		delve.leave()
-	current_home = trade
-	exit_door = Data.PROPERTIES[trade]["door"]
-	world.show_shop = trade == gs.shop_home()
+	current_home = id
+	exit_door = world.rooms[id]["door"] if world.rooms.has(id) else exit_door
 	world.queue_redraw()
 
 ## X / Space: use the selected hotbar item on the tile in front of you.
@@ -1390,7 +1455,6 @@ func land_tool(id: String, tile: Vector2i, slot: int) -> void:
 ## Climb down the old well to floor `n`.
 func enter_delve(n: int) -> void:
 	current_home = "delve"
-	world.show_shop = false
 	delve.hp = DelveScript.MAX_HP
 	delve.enter(n)
 	do("delve_floor", {"floor": n})

@@ -286,7 +286,8 @@ def grit_flames():
     return grid(rows)
 
 def all_ui():
-    return {
+    import portraits
+    return {**portraits.all_portraits(), **{
         "ui_panel": (x2(frame(24, 24)), "panel / dialog box frame", "48 x 48, 9-slice with 12 px margins"),
         "ui_panel_light": (x2(frame(24, 24, hexc("e8d8b8"), hexc("dccaa6"), True, 250)), "parchment panel", "48 x 48, 9-slice with 12 px margins"),
         "ui_slot": (x2(slot()), "hotbar / inventory slot", "48 x 48"),
@@ -301,4 +302,4 @@ def all_ui():
         "ui_button_hover": (x2(button("hover")), "button (focused)", "48 x 24, 9-slice with 6 px margins"),
         "ui_button_pressed": (x2(button("pressed")), "button (pressed)", "48 x 24, 9-slice with 6 px margins"),
         "ui_button_disabled": (x2(button("disabled")), "button (greyed out)", "48 x 24, 9-slice with 6 px margins"),
-    }
+    }}

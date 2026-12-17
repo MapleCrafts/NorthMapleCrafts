@@ -592,11 +592,11 @@ const NPCS := {
 # (your shop's front door is there). To take on another trade you buy out that
 # villager: it costs coins AND their friendship. A struggling business sells cheaper.
 const PROPERTIES := {
-	"tailor": {"name": "Varga Tailoring", "door": Vector2i(111, 50), "owner": "ines", "land": Rect2i(116, 46, 5, 5)},
-	"cook": {"name": "The Lantern", "door": Vector2i(61, 46), "owner": "hob", "land": Rect2i(67, 40, 7, 8)},
-	"smith": {"name": "Strand Smithy", "door": Vector2i(153, 46), "owner": "greta", "land": Rect2i(148, 48, 12, 3)},
-	"rancher": {"name": "Whitlock Ranch", "door": Vector2i(35, 39), "owner": "cal", "land": Rect2i(28, 41, 14, 6)},
-	"farmer": {"name": "Ostby Farm", "door": Vector2i(17, 70), "owner": "maren", "land": Rect2i(12, 72, 10, 6)},
+	"tailor": {"name": "Varga Tailoring", "door": Vector2i(111, 50), "owner": "ines", "land": Rect2i(116, 45, 3, 5)},
+	"cook": {"name": "The Lantern", "door": Vector2i(61, 46), "owner": "hob", "land": Rect2i(67, 39, 5, 7)},
+	"smith": {"name": "Strand Smithy", "door": Vector2i(153, 46), "owner": "greta", "land": Rect2i(148, 48, 10, 3)},
+	"rancher": {"name": "Whitlock Ranch", "door": Vector2i(33, 43), "owner": "cal", "land": Rect2i(24, 45, 8, 6)},
+	"farmer": {"name": "Ostby Farm", "door": Vector2i(20, 68), "owner": "maren", "land": Rect2i(15, 71, 10, 5)},
 }
 const BUYOUT_BASE := 2500      # coins, before the business-health discount
 const BUYOUT_HEARTS := 3       # friendship hearts the owner must have with you
@@ -703,7 +703,7 @@ const SPOUSE_LINES := [
 	"If you're heading out, take something to eat. I mean it.",
 	"Your great-aunt would have liked me. I'm almost sure of it.",
 ]
-const SPOUSE_SPOT := Vector2i(214, 11)   # where your spouse stands in the shop's home
+const SPOUSE_SPOT := Vector2i(-1, -1)   # unused: your spouse now keeps your shop room (routines.gd)
 
 ## "First steps": a short checklist on screen for a new store. It hides once done.
 const GOALS := [

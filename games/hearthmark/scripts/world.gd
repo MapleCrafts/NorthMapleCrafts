@@ -1,14 +1,15 @@
 extends Node2D
 ## ---------------------------------------------------------------------------
-## World: the map of Kettle Crossing and the store interior.
+## World: the map of Kettle Crossing and the rooms inside its buildings.
 ##
 ## The map is a grid of 32 px tiles. `ground` says what each tile looks like,
 ## `solid` says whether you can walk on it, and `interact` maps a tile to the
 ## thing you can use there (a shelf, a door, a sign...).
 ##
 ## The outdoor valley is x 0-199 (Dec 17 redesign: a valley ringed by ridges,
-## see the plan doc). The store interior sits off to the right of
-## the map (x 204-219) and the player is moved there through the front door.
+## see the plan doc). The old delve streets sit at x 200-221. Every building
+## has its own room (town.gd lists them, rooms.gd furnishes them), laid out
+## from x 226 to the right; walking through a door moves you to its room.
 ##
 ## Closed roads at the map edges are where future areas will join on.
 ## ---------------------------------------------------------------------------
@@ -16,15 +17,18 @@ extends Node2D
 const Art = preload("res://scripts/art.gd")
 const Data = preload("res://scripts/data.gd")
 const Actors = preload("res://scripts/actors.gd")
+const Town = preload("res://scripts/town.gd")
+const GameState = preload("res://scripts/game_state.gd")
+const Rooms = preload("res://scripts/rooms.gd")
 
 enum G { GRASS, PATH, COBBLE, WATER, BRIDGE, YARD, FIELD, FLOOR, WALL, VOID, PEN, QUARRY, CLIFF }
 
 const T := 32
-const W := 222
+const W := 376
 const H := 140
 const OUT_W := 200
-const INTERIOR := Rect2i(204, 8, 16, 13)    # the store, walls included
-const PEN := Rect2(43.6, 25.0, 11.8, 12.0)    # where your animals wander in Whitlock pasture (tiles)
+const ROOMS_X := 226   # rooms (one per building, see town.gd) are laid out from here to the right
+const PEN := Rect2(41.6, 23.0, 11.8, 10.6)    # where your animals wander in Whitlock pasture (tiles)
 
 var ground := PackedByteArray()
 var solid := PackedByteArray()
@@ -34,12 +38,16 @@ var fences := []      # Vector2i
 var props := []       # {type, tile}
 var interact := {}    # Vector2i -> {type: String, ...}
 var zones := []       # {rect: Rect2i, name}
-const WILD_COWS := [Vector2(45.5, 27.5), Vector2(49.5, 30.5), Vector2(47.5, 35.5), Vector2(52, 26.5)]  # Cal's herd, until you own the ranch
-const TROUGH_TILE := Vector2i(52, 25)
+const WILD_COWS := [Vector2(43.5, 25.5), Vector2(47.5, 28.5), Vector2(45.5, 31.5), Vector2(50, 25.5)]  # Cal's herd, until you own the ranch
+const TROUGH_TILE := Vector2i(51, 23)
 
-var store_door_in := Vector2i(211, 20)
-var shelf_tiles := [Vector2i(206, 17), Vector2i(208, 17), Vector2i(210, 17), Vector2i(213, 17), Vector2i(215, 17), Vector2i(217, 17)]
-var bed_tile := Vector2i(217, 10)
+var rooms := {}            # room id -> {rect, door_in, door (outdoors), name, kind, bed, work: {who: tile}, seats: [...]}
+var floor_art := {}        # room floor tile -> floor art name (rooms.gd lays these; plain boards elsewhere)
+var shop_room := ""        # the room your shop's shelves are in (set_shop_room)
+var store_door_in := Vector2i(-1, -1)   # the way in and out of your shop's room
+var shelf_tiles := []
+var bed_tile := Vector2i(-1, -1)
+var standing_layer: Node2D = null
 
 # ------------------------------------------------------------------ queries
 
@@ -72,6 +80,9 @@ func is_tillable(t: Vector2i) -> bool:
 	return get_g(t) == G.FIELD and not is_solid(t)
 
 func zone_name(t: Vector2i) -> String:
+	var rm := room_at(t)
+	if rm != "":
+		return rooms[rm]["name"]
 	for z in zones:
 		if z["rect"].has_point(t):
 			return z["name"]
@@ -108,15 +119,14 @@ func build() -> void:
 		{"rect": Rect2i(50, 82, 40, 10), "name": "Riverside"},
 		{"rect": TENTS.grow(3), "name": "Woodsend camp"},
 		{"rect": Rect2i(40, 94, 130, 46), "name": "Eastwood"},
-		{"rect": INTERIOR, "name": "Your shop"},
 	]
 
 	# --- The valley's shape. Everything outside the outline is ridge and cliff.
-	var outline := smooth_loop([Vector2(15, 59), Vector2(20, 41), Vector2(31, 21), Vector2(45, 15), Vector2(59, 19), Vector2(70, 31),
-		Vector2(78, 25), Vector2(88, 15), Vector2(103, 6), Vector2(123, 5), Vector2(135, 11), Vector2(140, 21), Vector2(151, 19),
-		Vector2(160, 30), Vector2(170, 41), Vector2(183, 48), Vector2(200, 50), Vector2(200, 62), Vector2(184, 65), Vector2(169, 70),
-		Vector2(156, 78), Vector2(154, 92), Vector2(162, 108), Vector2(155, 124), Vector2(132, 132), Vector2(106, 131), Vector2(85, 122),
-		Vector2(75, 110), Vector2(65, 105), Vector2(48, 110), Vector2(28, 110), Vector2(11, 100), Vector2(5, 82), Vector2(10, 70)])
+	var outline := smooth_loop([Vector2(16, 58), Vector2(20, 41), Vector2(31, 19), Vector2(45, 13), Vector2(59, 16), Vector2(64, 21),
+		Vector2(72, 11), Vector2(88, 7), Vector2(103, 4), Vector2(123, 4), Vector2(135, 10), Vector2(140, 21), Vector2(151, 19),
+		Vector2(160, 30), Vector2(170, 39), Vector2(183, 41), Vector2(200, 44), Vector2(200, 62), Vector2(188, 70), Vector2(178, 78),
+		Vector2(162, 84), Vector2(156, 94), Vector2(162, 108), Vector2(155, 124), Vector2(132, 132), Vector2(106, 131), Vector2(85, 122),
+		Vector2(75, 110), Vector2(65, 105), Vector2(48, 110), Vector2(28, 110), Vector2(11, 100), Vector2(5, 82), Vector2(10, 68)])
 	for y in H:
 		for x in OUT_W:
 			if not Geometry2D.is_point_in_polygon(Vector2(x + 0.5, y + 0.5), outline):
@@ -131,26 +141,43 @@ func build() -> void:
 	paint_line([Vector2(85, 70), Vector2(91, 70)], 2.2, G.WATER)
 	paint_line([Vector2(118, 84), Vector2(112, 82), Vector2(106, 83), Vector2(103, 86)], 0.9, G.WATER)
 
+	# --- The Old Quarry: a big pit cut back into the cliff east of the river
+	for y in range(QUARRY_RECT.position.y, QUARRY_RECT.end.y):
+		for x in range(QUARRY_RECT.position.x, QUARRY_RECT.end.x):
+			if GameState.in_pit(Vector2i(x, y)):
+				set_g(Vector2i(x, y), G.QUARRY)
+				set_solid(Vector2i(x, y), false)
+
 	# --- Lawns and yards
 	paint_line([Vector2(80, 68), Vector2(96, 72)], 7.0, G.YARD, [G.GRASS])          # Mill Green
-	paint_line([Vector2(100, 9), Vector2(126, 11)], 4.0, G.YARD, [G.GRASS])         # Chapel Meadow
+	paint_line([Vector2(100, 9), Vector2(126, 9)], 3.5, G.YARD, [G.GRASS])          # Chapel Meadow
 
-	# --- Roads. Cobbles in town, packed dirt out to the farms, gravel up the ridge.
-	fill(Rect2i(72, 46, 26, 14), G.COBBLE)                                             # Crossing Square
-	paint_line([Vector2(98, 53), Vector2(150, 53)], 1.3, G.COBBLE)                      # Main Street to the stone bridge
-	paint_line([Vector2(148, 53), Vector2(170, 53), Vector2(186, 55), Vector2(199, 56)], 1.2, G.PATH)   # the East Road
-	paint_line([Vector2(72, 55), Vector2(56, 58), Vector2(42, 60), Vector2(28, 61), Vector2(17, 62), Vector2(7, 78), Vector2(0, 81)], 1.0, G.PATH)  # Orchard Road, on to the Greywood
-	paint_line([Vector2(44, 39), Vector2(44, 50), Vector2(43, 60)], 0.8, G.PATH)       # ranch lane
-	paint_line([Vector2(57, 33), Vector2(60, 24), Vector2(63, 17), Vector2(66, 4), Vector2(67, -2)], 1.0, G.PATH, [G.GRASS, G.CLIFF])  # the Ridge Road to Frostcap
-	paint_line([Vector2(56, 34), Vector2(44, 40)], 0.8, G.PATH)
-	paint_line([Vector2(80, 46), Vector2(78, 37), Vector2(84, 31), Vector2(96, 28), Vector2(108, 31), Vector2(112, 40), Vector2(106, 47), Vector2(98, 50)], 0.9, G.PATH)  # Hollyhock Lane
-	paint_line([Vector2(66, 48), Vector2(72, 49)], 0.9, G.PATH)                       # Lantern to the square
-	paint_line([Vector2(85, 60), Vector2(88, 64), Vector2(86, 76), Vector2(80, 86)], 0.8, G.PATH)   # down past Mill Green to Riverside
-	paint_line([Vector2(92, 72), Vector2(104, 80)], 0.7, G.PATH)                      # to the old mill
-	paint_line([Vector2(160, 54), Vector2(162, 58)], 0.8, G.PATH)                     # spur to the quarry
-	paint_line([Vector2(76, 96), Vector2(92, 104), Vector2(106, 108), Vector2(116, 120), Vector2(118, 140)], 0.9, G.PATH, [G.GRASS, G.CLIFF])  # Eastwood track to the coast road
-	fill(QUARRY_RECT, G.QUARRY)
-	# the stone bridge (the only crossing on foot) and the ferry jetties
+	# --- Roads. Laid out as a network first; buildings sit beside them, never on
+	# them, and every door gets its own short walk to the nearest road (below).
+	fill(Rect2i(72, 46, 26, 14), G.COBBLE)                                                   # Crossing Square
+	paint_line([Vector2(98, 53), Vector2(150, 53)], 1.3, G.COBBLE)                           # Main Street to the stone bridge
+	paint_line([Vector2(85, 45), Vector2(85, 30), Vector2(85, 9)], 1.0, G.COBBLE)             # Chapel Road, north from the square
+	paint_line([Vector2(60, 35), Vector2(85, 35), Vector2(108, 35)], 0.9, G.PATH)             # Hollyhock Lane
+	paint_line([Vector2(108, 35), Vector2(105, 42), Vector2(104, 52)], 0.9, G.PATH)           # ... down to Main Street
+	paint_line([Vector2(74, 22), Vector2(85, 22), Vector2(110, 22), Vector2(110, 30), Vector2(108, 35)], 0.9, G.PATH)   # School Lane
+	paint_line([Vector2(60, 35), Vector2(60, 26), Vector2(63, 18), Vector2(66, 6), Vector2(67, -2)], 1.0, G.PATH, [G.GRASS, G.CLIFF])  # the Ridge Road to Frostcap
+	paint_line([Vector2(72, 54), Vector2(62, 55), Vector2(48, 56), Vector2(34, 57), Vector2(24, 58), Vector2(16, 61),
+		Vector2(12, 68), Vector2(8, 76), Vector2(3, 81), Vector2(-1, 82)], 1.0, G.PATH, [G.GRASS, G.CLIFF])   # Orchard Road, on to the Greywood
+	paint_line([Vector2(66, 48), Vector2(72, 48)], 0.9, G.PATH)                               # Lantern yard to the square
+	paint_line([Vector2(62, 48), Vector2(62, 55)], 0.8, G.PATH)                               # ... and down to the Orchard Road
+	paint_line([Vector2(33, 45), Vector2(33, 57)], 0.8, G.PATH)                               # ranch lane
+	paint_line([Vector2(47, 35), Vector2(47, 40), Vector2(40, 45), Vector2(34, 46)], 0.7, G.PATH)   # pasture gate to the barn
+	paint_line([Vector2(25, 59), Vector2(26, 69)], 0.7, G.PATH)                               # Ostby farmyard: road to porch...
+	paint_line([Vector2(20, 69), Vector2(27, 70)], 0.6, G.PATH)                               # ... and porch to the field gate
+	paint_line([Vector2(85, 60), Vector2(88, 64), Vector2(86, 76), Vector2(80, 86), Vector2(68, 87)], 0.8, G.PATH)   # past Mill Green to Riverside
+	paint_line([Vector2(92, 72), Vector2(98, 69), Vector2(104, 72), Vector2(104, 80)], 0.7, G.PATH)   # by the boarding house to the old mill
+	paint_line([Vector2(148, 53), Vector2(170, 53), Vector2(186, 54), Vector2(199, 55)], 1.2, G.PATH)   # the East Road
+	paint_line([Vector2(160, 54), Vector2(160, 58)], 0.8, G.PATH)                             # down into the quarry
+	paint_line([Vector2(149, 55), Vector2(149, 62), Vector2(147, 76), Vector2(141, 88), Vector2(130, 98), Vector2(118, 106),
+		Vector2(116, 120), Vector2(118, 140)], 0.9, G.PATH, [G.GRASS, G.CLIFF])                 # river path down to the Eastwood and the coast road
+	paint_line([Vector2(117, 112), Vector2(127, 115)], 0.7, G.PATH)                           # Granny Ashby's track
+	paint_line([Vector2(118, 106), Vector2(110, 104)], 0.6, G.PATH)                           # the camp clearing
+	# the stone bridge (the only crossing on foot)
 	for y in range(52, 55):
 		for x in range(136, 152):
 			if get_g(Vector2i(x, y)) == G.WATER:
@@ -161,85 +188,63 @@ func build() -> void:
 			var t := Vector2i(x, y)
 			if get_g(t) == G.WATER or get_g(t) == G.CLIFF:
 				set_solid(t)
-			elif get_g(t) == G.PATH:
+			elif get_g(t) in [G.PATH, G.COBBLE, G.QUARRY]:
 				set_solid(t, false)
 
-	# --- Each trade's workplace sits on its own property. You can only use a
-	# workplace once you own that property (your own trade, or a buy-out).
-	add_prop("forge", Vector2i(155, 49), true, {"type": "station", "station": "forge"})
-	add_prop("anvil", Vector2i(157, 49), true, {"type": "station", "station": "forge"})
-	add_prop("bench", Vector2i(117, 50), true, {"type": "station", "station": "bench"})
-	add_prop("stove", Vector2i(68, 46), true, {"type": "station", "station": "stove"})
-	add_prop("stove", Vector2i(69, 46), true, {"type": "station", "station": "stove"})
+	# --- Buildings (scripts/town.gd lists them, with their rooms)
+	for b in Town.BUILDINGS:
+		add_building(b["rect"], b["wall"], b["roof"], b["door"], b["name"])
+	for b in buildings:   # every door gets its own walk to the nearest road
+		door_walk(b["door"] + Vector2i(0, 1))
 
-	add_prop("sign", Vector2i(100, 38), true, {"type": "sign", "text": "Town plots. Empty for now: this is where new town buildings will go (town building comes in a later build)."})
-
-	# --- Buildings
-	add_building(Rect2i(30, 32, 10, 8), Color(0.62, 0.26, 0.2), Color(0.38, 0.32, 0.3), Vector2i(35, 39), "Whitlock Barn")
-	add_building(Rect2i(14, 64, 7, 7), Color(0.74, 0.64, 0.48), Color(0.42, 0.36, 0.26), Vector2i(17, 70), "Ostby House")
-	add_building(Rect2i(150, 40, 8, 7), Color(0.45, 0.44, 0.46), Color(0.28, 0.28, 0.32), Vector2i(153, 46), "Strand Smithy")
-	add_building(Rect2i(108, 44, 8, 7), Color(0.74, 0.58, 0.62), Color(0.48, 0.26, 0.42), Vector2i(111, 50), "Varga Tailoring")
-	add_building(Rect2i(56, 39, 11, 8), Color(0.68, 0.52, 0.32), Color(0.52, 0.3, 0.16), Vector2i(61, 46), "The Lantern")
-	add_building(Rect2i(80, 22, 7, 6), Color(0.78, 0.74, 0.66), Color(0.3, 0.36, 0.48), Vector2i(83, 27), "Schoolhouse")
-	add_building(Rect2i(100, 23, 7, 6), Color(0.7, 0.64, 0.52), Color(0.42, 0.32, 0.26), Vector2i(103, 28), "Reeve's House")
-	for b in buildings:   # a short path from every door to the nearest road
-		var d: Vector2i = b["door"] + Vector2i(0, 1)
-		for i in 8:
-			if get_g(d) in [G.PATH, G.COBBLE]:
-				break
-			set_g(d, G.PATH)
-			set_solid(d, false)
-			d.y += 1
-
-	# --- Whitlock pasture
-	for x in range(42, 57):
-		add_fence(Vector2i(x, 24))
-		add_fence(Vector2i(x, 38))
-	for y in range(25, 38):
-		add_fence(Vector2i(42, y))
-		add_fence(Vector2i(56, y))
-	fill(Rect2i(43, 25, 13, 13), G.PEN)
-	for x in [44, 45]:   # gate onto the ranch lane
-		solid[idx(Vector2i(x, 38))] = 0
-		fences.erase(Vector2i(x, 38))
+	# --- Whitlock pasture, up behind the barn
+	for x in range(40, 55):
+		add_fence(Vector2i(x, 22))
+		add_fence(Vector2i(x, 34))
+	for y in range(23, 34):
+		add_fence(Vector2i(40, y))
+		add_fence(Vector2i(54, y))
+	fill(Rect2i(41, 23, 13, 11), G.PEN)
+	for x in [46, 47]:   # gate down to the barn
+		solid[idx(Vector2i(x, 34))] = 0
+		fences.erase(Vector2i(x, 34))
 	add_prop("trough", TROUGH_TILE, true, {"type": "trough"})
 	add_prop("trough", TROUGH_TILE + Vector2i(1, 0), true, {"type": "trough"})
-	add_prop("rack", Vector2i(48, 36), true, {"type": "station", "station": "rack"})
 
-	# --- Ostby fields (Maren's crops), away from town on the Orchard Road
-	fill(Rect2i(24, 64, 14, 12), G.FIELD)
-	for x in range(23, 39):
+	# --- Ostby fields (Maren's crops), out past the farmhouse on the Orchard Road
+	fill(Rect2i(28, 64, 14, 12), G.FIELD)
+	for x in range(27, 43):
 		add_fence(Vector2i(x, 63))
 		add_fence(Vector2i(x, 76))
 	for y in range(64, 76):
-		if y != 70:   # gate from the Ostby house path
-			add_fence(Vector2i(23, y))
-		add_fence(Vector2i(38, y))
-	paint_line([Vector2(18, 71), Vector2(23, 70)], 0.6, G.PATH)
+		if y != 70:   # gate from the farmyard
+			add_fence(Vector2i(27, y))
+		add_fence(Vector2i(42, y))
 
 	# --- Town props
 	add_prop("pact_stone", Vector2i(85, 52), true, {"type": "pact_stone"})
 	add_prop("board", Vector2i(76, 47), true, {"type": "board"})
 	add_prop("well", Vector2i(166, 48), true, {"type": "old_well"})
-	add_prop("wagon", Vector2i(182, 51), true, {})
-	add_prop("wagon2", Vector2i(183, 51), true, {})
-	for l in [Vector2i(73, 47), Vector2i(96, 47), Vector2i(73, 58), Vector2i(96, 58), Vector2i(110, 51), Vector2i(128, 51), Vector2i(134, 55), Vector2i(156, 52)]:
+	add_prop("wagon", Vector2i(180, 58), true, {})
+	add_prop("wagon2", Vector2i(181, 58), true, {})
+	for l in LAMPS:
 		add_prop("lamp", l, true, {})
+	add_prop("sign", Vector2i(100, 38), true, {"type": "sign", "text": "Town plots. Empty for now: this is where new town buildings will go (town building comes in a later build)."})
 	add_prop("sign", Vector2i(102, 82), true, {"type": "sign", "text": "The old mill. Burned out long ago; Mill Green is named after it. The river still runs past its race. One day the wheel could turn again."})
-	add_prop("sign", Vector2i(74, 87), true, {"type": "sign", "text": "Ferry landing. Wren takes you across to the Eastwood (the ferry comes in a later build)."})
-	add_prop("sign", Vector2i(160, 57), true, {"type": "sign", "text": "The Old Quarry. Iron ore and coal, free to anyone with a pickaxe. New rocks surface every night."})
+	add_prop("sign", Vector2i(72, 86), true, {"type": "sign", "text": "Ferry landing. Wren takes you across to the Eastwood (the ferry comes in a later build)."})
+	add_prop("sign", Vector2i(162, 57), true, {"type": "sign", "text": "The Old Quarry. Iron ore and coal, free to anyone with a pickaxe. New rocks surface every night."})
 	# the ruin of the old mill: broken walls round its floor
 	fill(Rect2i(103, 78, 6, 4), G.QUARRY)
 	for x in range(102, 110):
-		if x != 105:
+		if x != 104 and x != 105:
 			add_fence(Vector2i(x, 77))
 	for y in range(78, 82):
 		add_fence(Vector2i(102, y))
 	# closed roads at the passes, where the region's other areas will join on
 	add_prop("barricade", Vector2i(66, 2), true, {"type": "sign", "text": "The Ridge Road, up to Frostcap. Snowed shut for now (future area)."})
-	add_prop("barricade", Vector2i(1, 81), true, {"type": "sign", "text": "The Orchard Road runs on into the Greywood, the hunting forest. Closed for now (future area)."})
+	add_prop("barricade", Vector2i(1, 82), true, {"type": "sign", "text": "The Orchard Road runs on into the Greywood, the hunting forest. Closed for now (future area)."})
 	add_prop("barricade", Vector2i(118, 138), true, {"type": "sign", "text": "The coast road, down to Saltmere and the sea. Washed out for now (future area)."})
-	add_prop("barricade", Vector2i(198, 56), true, {"type": "sign", "text": "The East Road: the rail halt, the airfield, Mirror Lake and the Silverrun. Closed for now (future area)."})
+	add_prop("barricade", Vector2i(198, 55), true, {"type": "sign", "text": "The East Road: the rail halt, the airfield, Mirror Lake and the Silverrun. Closed for now (future area)."})
 
 	# --- Trees: a wooded rim along the ridges, the Eastwood, and copses here and there
 	var rng := RandomNumberGenerator.new()
@@ -256,39 +261,123 @@ func build() -> void:
 			if near_cliff and rng.randf() < 0.55:
 				add_tree(t)
 	scatter(Rect2i(40, 96, 120, 40), 0.3, rng)      # the Eastwood, across the river
-	scatter(Rect2i(120, 60, 22, 22), 0.12, rng)     # riverbank copse
+	scatter(Rect2i(118, 58, 20, 24), 0.12, rng)     # riverbank copse
 	scatter(Rect2i(8, 78, 30, 20), 0.18, rng)       # orchard and hedges past the fields
-	scatter(Rect2i(126, 14, 16, 26), 0.14, rng)     # north woods by the river
-	scatter(Rect2i(160, 60, 22, 8), 0.15, rng)
-	# keep clearings: the tent village, the meadow, the green
+	scatter(Rect2i(124, 14, 16, 26), 0.14, rng)     # north woods by the river
+	# keep clear: the camp, the meadow, the green, and room round every building and road
 	for t in trees.duplicate():
-		if TENTS.has_point(t) or Rect2i(98, 6, 30, 8).has_point(t) or Rect2i(78, 62, 20, 14).has_point(t):
+		if TENTS.has_point(t) or Rect2i(98, 4, 30, 10).has_point(t) or Rect2i(78, 62, 20, 14).has_point(t) or not clear_of_trees(t):
 			trees.erase(t)
 			set_solid(t, false)
 
-	# Store interior
-	fill(INTERIOR, G.WALL)
-	fill(INTERIOR.grow(-1), G.FLOOR)
-	for y in range(INTERIOR.position.y, INTERIOR.end.y):
-		for x in range(INTERIOR.position.x, INTERIOR.end.x):
-			var t := Vector2i(x, y)
-			set_solid(t, get_g(t) == G.WALL)
-	set_g(store_door_in, G.FLOOR)
-	set_solid(store_door_in, false)
-	# Every home shares this room. The counter, shelves, register and desk only
-	# exist in your shop (your starting property); other homes start empty
-	# apart from the bed, ready for your own furniture and stations.
-	for x in range(206, 210):
-		add_shop_prop("counter", Vector2i(x, 14), true, {})
+	build_rooms()
+
+## Paints the shortest walk from tile `from` (in front of a door) to the
+## nearest road, over open ground, going straight down first where it can.
+func door_walk(from: Vector2i) -> void:
+	var roads := [G.PATH, G.COBBLE, G.BRIDGE]
+	if get_g(from) in roads:
+		return
+	var came := {from: from}
+	var queue := [from]
+	var found := Vector2i(-1, -1)
+	while queue.size() > 0 and came.size() < 4000:
+		var t: Vector2i = queue.pop_front()
+		if get_g(t) in roads:
+			found = t
+			break
+		for d in [Vector2i(0, 1), Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1)]:
+			var n: Vector2i = t + d
+			if n.x < OUT_W and in_bounds(n) and not came.has(n) and not is_solid(n) and get_g(n) != G.FIELD:
+				came[n] = t
+				queue.append(n)
+	if found.x < 0:
+		push_warning("no road near the door at %s" % from)
+		return
+	var t: Vector2i = came[found]
+	while true:
+		set_g(t, G.PATH)
+		if t == from:
+			break
+		t = came[t]
+
+## No tree within two tiles of a building (or its roof), or on a road's edge.
+func clear_of_trees(t: Vector2i) -> bool:
+	for b in buildings:
+		if b["rect"].grow(2).has_point(t):
+			return false
+	for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+		if get_g(t + d) in [G.PATH, G.COBBLE, G.BRIDGE]:
+			return false
+	return true
+
+const LAMPS := [Vector2i(71, 45), Vector2i(99, 46), Vector2i(71, 60), Vector2i(98, 60), Vector2i(83, 37), Vector2i(87, 24),
+	Vector2i(106, 51), Vector2i(129, 51), Vector2i(134, 55), Vector2i(156, 51), Vector2i(172, 51), Vector2i(67, 50)]
+
+# ------------------------------------------------------------------ rooms
+
+## Lays out one room per building off the map to the right (see town.gd),
+## with walls, a floor, a way out and furniture that fits who uses it.
+func build_rooms() -> void:
+	rooms.clear()
+	floor_art.clear()
+	var i := 0
+	for b in Town.BUILDINGS:
+		var size: Vector2i = b["room"]
+		var slot := Vector2i(ROOMS_X + (i % 5) * 30, 2 + (i / 5) * 20)
+		var r := Rect2i(slot + (Vector2i(28, 18) - size) / 2, size)
+		var door_in := Vector2i(r.position.x + size.x / 2, r.end.y - 1)
+		rooms[b["id"]] = {"rect": r, "door_in": door_in, "door": b["door"], "name": b["name"], "kind": b["kind"]}
+		fill(r, G.WALL)
+		fill(r.grow(-1), G.FLOOR)
+		for y in range(r.position.y, r.end.y):
+			for x in range(r.position.x, r.end.x):
+				set_solid(Vector2i(x, y), get_g(Vector2i(x, y)) == G.WALL)
+		set_g(door_in, G.FLOOR)
+		set_solid(door_in, false)
+		Rooms.furnish(self, b["id"], r, door_in)
+		i += 1
+
+## The room a tile is in, or "" outdoors.
+func room_at(t: Vector2i) -> String:
+	if t.x < ROOMS_X:
+		return ""
+	for id in rooms:
+		if rooms[id]["rect"].has_point(t):
+			return id
+	return ""
+
+## Puts the shop's shelves, counter and register in room `id` (your first
+## property). Called once a game is loaded, since it depends on your trade.
+func set_shop_room(id: String) -> void:
+	for t in shop_only:
+		set_solid(t, false)
+		interact.erase(t)
+	props = props.filter(func(p): return not shop_only.has(p["tile"]))
+	shop_only.clear()
+	shop_room = id
+	if not rooms.has(id):
+		return
+	var o: Vector2i = rooms[id]["rect"].position
+	shelf_tiles = []
+	for dx in [3, 5, 7, 14, 16, 18]:
+		shelf_tiles.append(o + Vector2i(dx, 10))
 	for i in shelf_tiles.size():
 		add_shop_prop("shelf", shelf_tiles[i], true, {"type": "shelf", "index": i})
-	add_prop("bed", bed_tile, true, {"type": "bed"})
-	add_prop("bed_foot", bed_tile + Vector2i(0, 1), true, {"type": "bed"})
-	add_shop_prop("desk", Vector2i(209, 9), true, {"type": "note"})
-	add_shop_prop("rug", Vector2i(211, 12), false, {})
-	add_shop_prop("register", Vector2i(207, 13), false, {})
+	for dx in range(3, 7):
+		add_shop_prop("counter", o + Vector2i(dx, 7), true, {})
+	add_shop_prop("register", o + Vector2i(4, 6), false, {})
+	add_shop_prop("desk", o + Vector2i(13, 2), true, {"type": "note"})
+	store_door_in = rooms[id]["door_in"]
+	queue_redraw()
+	if standing_layer:
+		refresh_props()
 
-const QUARRY_RECT := Rect2i(158, 58, 13, 8)
+## Where you sleep in room `id`: the tile beside its bed.
+func bed_in(id: String) -> Vector2i:
+	return rooms[id].get("bed", rooms[id]["door_in"] + Vector2i(0, -2)) if rooms.has(id) else bed_tile
+
+const QUARRY_RECT := Rect2i(150, 59, 26, 17)   # the pit; rocks come up anywhere on its quarry ground
 const TENTS := Rect2i(98, 104, 16, 10)   # clearing for the co-op tent village
 
 ## A closed outline through the points, smoothed into curves (tile units).
@@ -338,23 +427,19 @@ func add_fence(t: Vector2i) -> void:
 
 var shop_only := {}   # Vector2i -> true for props that exist only in the shop
 var season := 0       # main.gd sets this; grass and trees change with it
-var show_shop := true # main.gd sets this to whether you're standing in your shop
+var show_shop := true # unused since every building got its own room (Dec 17)
 
 func add_shop_prop(type: String, t: Vector2i, blocks: bool, data: Dictionary) -> void:
 	shop_only[t] = true
 	add_prop(type, t, blocks, data)
 
-## Like is_solid, but shop furniture isn't there when you're in another home.
-func blocks_at(t: Vector2i, in_shop: bool) -> bool:
-	if not in_shop and shop_only.has(t):
-		return false
+## Each building has its own room now, so these are plain lookups (kept so
+## older callers read the same).
+func blocks_at(t: Vector2i, _in_shop := true) -> bool:
 	return is_solid(t)
 
-## The interaction at t, if it exists in the home you're standing in.
-func interact_at(t: Vector2i, in_shop: bool) -> Dictionary:
-	if not interact.has(t) or (not in_shop and shop_only.has(t)):
-		return {}
-	return interact[t]
+func interact_at(t: Vector2i, _in_shop := true) -> Dictionary:
+	return interact.get(t, {})
 
 func add_prop(type: String, t: Vector2i, blocks: bool, data: Dictionary) -> void:
 	props.append({"type": type, "tile": t})
@@ -368,10 +453,7 @@ func add_building(r: Rect2i, wall: Color, roof: Color, door: Vector2i, bname: St
 	for y in range(r.position.y, r.end.y):
 		for x in range(r.position.x, r.end.x):
 			set_solid(Vector2i(x, y))
-	interact[door] = {"type": "door", "name": bname}
-	for trade in Data.PROPERTIES:
-		if Data.PROPERTIES[trade]["door"] == door:
-			interact[door] = {"type": "property", "trade": trade}
+	interact[door] = {"type": "enter", "room": Town.by_door(door).get("id", "")}
 
 ## Places trees at random in a rectangle, only on open grass.
 func scatter(r: Rect2i, density: float, rng: RandomNumberGenerator) -> void:
@@ -423,15 +505,13 @@ func _draw() -> void:
 			draw_tile(ground[y * W + x], x, y)
 	for f in fences:
 		draw_fence(Vector2(f) * T, (fences.has(f + Vector2i(0, 1)) or fences.has(f - Vector2i(0, 1))) and not fences.has(f + Vector2i(1, 0)) and not fences.has(f - Vector2i(1, 0)))
-	var dm := Vector2(store_door_in) * T
-	draw_rect(Rect2(dm.x + 2, dm.y + 4, 28, 24), Color(0.55, 0.25, 0.2))
-	label(self, font, dm + Vector2(16, 46), "Exit", 13)
+	for id in rooms:   # a doormat at every room's way out
+		var dm := Vector2(rooms[id]["door_in"]) * T
+		draw_rect(Rect2(dm.x + 2, dm.y + 4, 28, 24), Color(0.55, 0.25, 0.2))
+		draw_rect(Rect2(dm.x + 5, dm.y + 7, 22, 18), Color(0.66, 0.34, 0.26))
 	for p in props:
-		if p["type"] in FLAT_PROPS and (show_shop or not shop_only.has(p["tile"])):
+		if p["type"] in FLAT_PROPS:
 			draw_prop(self, p["type"], Vector2(p["tile"]) * T, font)
-	for n in standing:
-		if n.kind == "prop":
-			n.visible = show_shop or not shop_only.has(n.item["tile"])
 
 # ------------------------------------------------------------------ depth
 
@@ -469,6 +549,7 @@ class Standing extends Node2D:
 
 ## Makes a Standing node for every tree, building and tall prop, under `layer`.
 func make_standing(layer: Node2D) -> void:
+	standing_layer = layer
 	var add := func(kind: String, item, foot: Vector2) -> void:
 		var n := Standing.new()
 		n.world = self
@@ -486,6 +567,22 @@ func make_standing(layer: Node2D) -> void:
 	for t in trees:
 		add.call("tree", t, Vector2(t) * T + Vector2(16, 28))
 
+## Rebuilds the standing nodes for props (after the shop moves rooms).
+func refresh_props() -> void:
+	for n in standing.duplicate():
+		if n.kind == "prop":
+			standing.erase(n)
+			n.queue_free()
+	for p in props:
+		if not p["type"] in FLAT_PROPS:
+			var n := Standing.new()
+			n.world = self
+			n.kind = "prop"
+			n.item = p
+			n.position = Vector2(p["tile"]) * T + Vector2(16, 28)
+			standing_layer.add_child(n)
+			standing.append(n)
+
 ## Draws one standing thing, shifted by `off` (minus the node's position, so
 ## the drawing stays local to the node and Godot can cull it properly).
 ## Hides the outdoor trees, buildings and props while you're indoors or below
@@ -502,7 +599,7 @@ func set_season(n: int) -> void:
 
 func show_outdoors(on: bool) -> void:
 	for n in standing:
-		if not INTERIOR.has_point(Vector2i(n.position / T)):
+		if n.position.x < ROOMS_X * T:
 			n.visible = on
 
 func draw_standing(ci: CanvasItem, kind: String, item, off: Vector2) -> void:
@@ -528,6 +625,8 @@ func draw_tile(g: int, x: int, y: int) -> void:
 	var t: Texture2D = null
 	if season >= 2 and g in GREEN:   # autumn and winter grass
 		t = Art.tex(["tile_grass_autumn", "tile_grass_winter"][season - 2])
+	if g == G.FLOOR and floor_art.has(Vector2i(x, y)):
+		t = Art.tex(floor_art[Vector2i(x, y)])   # a room's own floor (rooms.gd)
 	if t == null:
 		t = Art.tex(TILE_ART.get(g, ""))
 	if t:
@@ -679,6 +778,9 @@ const PROP_LABELS := {"pact_stone": ["The Pact Stone", -40], "board": ["Market b
 	"wagon": ["Saffi's caravan", -26], "forge": ["Forge", -22], "rack": ["Tanning rack", -14], "bench": ["Sewing bench", -8]}
 
 func draw_prop(ci: CanvasItem, type: String, p: Vector2, font: Font) -> void:
+	if type.begins_with("f_"):   # room furniture uses the same art as furniture you place
+		Art.furniture(ci, type.substr(2), p)
+		return
 	if Art.prop(ci, type, p + PROP_ANCHOR.get(type, Vector2(16, 32))):
 		return
 	var O := Art.OUTLINE

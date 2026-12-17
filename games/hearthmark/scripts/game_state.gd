@@ -11,7 +11,7 @@ extends RefCounted
 
 const Data = preload("res://scripts/data.gd")
 const SAVE_PATH := "user://hearthmark_save.json"
-const SAVE_VERSION := 5   # 5: the new valley map (Dec 17); older saves start fresh
+const SAVE_VERSION := 6   # 5: the new valley map (Dec 17); older saves start fresh
 
 var s := {}                     # the whole saved game
 var rng := RandomNumberGenerator.new()
@@ -84,7 +84,7 @@ func new_game(trade: String, host_name: String) -> void:
 		s["livelihood"][id] = 70
 	for t in Data.TRADES:
 		s["xp"][t] = 0
-	for st in ["bench", "stove", "forge", "rack"]:   # the workplaces built into the map
+	for st in ["bench", "stove", "oven", "forge", "rack"]:   # the workplaces built into the rooms
 		s["stations"][st] = {"type": st, "job": "", "left": 0, "by": "", "done": []}
 	add_player(host_name, host_name, trade)
 	add_item("bread", 3)
@@ -463,15 +463,29 @@ func add_animal(kind: String) -> void:
 
 # ============================================================ the Eastwood quarry
 
-const QUARRY := Rect2i(158, 58, 13, 8)   # keep in step with world.gd QUARRY_RECT
+const QUARRY := Rect2i(150, 59, 26, 17)   # keep in step with world.gd QUARRY_RECT
+
+## True on the quarry's floor: an oval in QUARRY with a wobbly rim (world.gd
+## digs the same shape).
+static func in_pit(t: Vector2i) -> bool:
+	var c := Vector2(t.x + 0.5, t.y + 0.5) - Vector2(QUARRY.get_center())
+	var e := Vector2(QUARRY.size) / 2.0
+	return (c.x * c.x) / (e.x * e.x) + (c.y * c.y) / (e.y * e.y) <= 1.0 + 0.12 * sin(t.x * 0.9 + t.y * 0.5)
+
+## The pit's rim and the ramp down from the road stay clear of rocks.
+static func in_pit_edge(t: Vector2i) -> bool:
+	for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+		if not in_pit(t + d):
+			return true
+	return t.x >= 159 and t.x <= 161 and t.y <= 62
 
 func respawn_rocks() -> void:
 	var rocks: Dictionary = s["rocks"]
 	var tries := 0
-	while rocks.size() < 12 and tries < 200:
+	while rocks.size() < 26 and tries < 400:
 		tries += 1
 		var t := Vector2i(rng.randi_range(QUARRY.position.x, QUARRY.end.x - 1), rng.randi_range(QUARRY.position.y, QUARRY.end.y - 1))
-		if not rocks.has(key(t)):
+		if in_pit(t) and not in_pit_edge(t) and not rocks.has(key(t)) and t != Vector2i(160, 59):
 			rocks[key(t)] = "coal" if rng.randf() < 0.3 else "ore"
 
 # ============================================================ days

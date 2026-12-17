@@ -22,11 +22,15 @@ files there are copied over the generated ones last.
 import json, os, re, sys, shutil
 sys.path.insert(0, os.path.dirname(__file__))
 from pal import *
-import people, cast, tiles, nature, creatures, props, icons, icons32, buildings, buildings2, ui, stations
+import people, cast, tiles, nature, creatures, props, icons, icons32, buildings, buildings2, ui, stations, cottages, signs, interiors
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT = os.path.join(ROOT, "art")
 LIST = []
+
+def slug(name):
+    """Same as Art.slug in the game: lower case, spaces to _, only a-z 0-9 _."""
+    return "".join(c for c in name.lower().replace(" ", "_") if c.isalnum() or c == "_")
 
 def save(name, im, group, what, spec):
     im.save(os.path.join(OUT, name + ".png"))
@@ -131,6 +135,21 @@ for name, (fn, what, (tw, th)) in buildings.BUILDINGS.items():
         continue
     im = fn()
     save(name, im, "Buildings", what, "%d x %d: the footprint (%d x %d tiles) plus 2 px each side and 8 px on top. Door at the same place." % (im.width, im.height, tw, th))
+
+for name, fn in cottages.COTTAGES.items():   # the Dec 17 cottages and shops (cottages.py)
+    im = fn()
+    what, (tw, th) = cottages.WHAT[name]
+    save(name, im, "Buildings", what, "%d x %d: the footprint (%d x %d tiles) plus 6 px each side and 26 px on top; drawn by its bottom centre" % (im.width, im.height, tw, th))
+
+for label in signs.BOARDS:   # hanging emblem signs (signs.py); the name is drawn by the game as you walk up
+    im = signs.emblem_sign(label)
+    save("sign_" + slug(label), im, "Buildings", "hanging sign: " + label, "%d x %d, drawn 2x, hung by its top-left (the wall plate)" % im.size)
+
+for k, (fn, what) in interiors.FLOORS.items():   # room floors (interiors.py)
+    save(k, fn(), "Interiors", what, "64 x 16: four 16 x 16 variants")
+for k, (fn, what) in interiors.FURNITURE.items():
+    im = fn()
+    save("furniture_" + k, im, "Interiors", what, "%d x %d, bottom aligned on its tile" % im.size)
 
 # ---------------------------------------------------------------- UI
 for name, (im, what, spec) in ui.all_ui().items():
