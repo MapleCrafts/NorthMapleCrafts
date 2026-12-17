@@ -23,6 +23,10 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 func panel(r: Rect2) -> void:
+	var sb: StyleBox = Art.panel_box()
+	if sb:
+		draw_style_box(sb, r.grow(4))
+		return
 	draw_rect(r, Color(0.12, 0.09, 0.07, 0.84))
 	draw_rect(r, Color(0.86, 0.7, 0.45, 0.9), false, 2.0)
 
@@ -72,20 +76,39 @@ func _draw() -> void:
 				var ry := fmod(i * 53.7 + game.anim * 700.0, size.y)
 				draw_line(Vector2(rx, ry), Vector2(rx - 4, ry + 14), Color(0.75, 0.85, 1.0, 0.45), 1.5)
 
-## The title screen's name plate (stand-in until a real logo is drawn).
+## The title screen: the town at dusk (art/ui_title_bg.png) filling the
+## screen, the logo on top, fireflies drifting over the fields.
 func draw_logo() -> void:
+	var bg: Texture2D = Art.tex("ui_title_bg")
+	var lg: Texture2D = Art.tex("ui_logo")
+	if bg and lg:
+		# cover the screen, keeping the art's shape (crop the overflow)
+		var sc: float = maxf(size.x / bg.get_width(), size.y / bg.get_height())
+		var bs := Vector2(bg.get_width(), bg.get_height()) * sc
+		draw_texture_rect(bg, Rect2((size - bs) / 2, bs), false)
+		var ls := Vector2(lg.get_width(), lg.get_height()) * 3.0
+		var bob := sin(game.anim * 1.2) * 2.0
+		draw_texture_rect(lg, Rect2(Vector2(size.x / 2 - ls.x / 2, size.y * 0.06 + bob), ls), false)
+		var sub := "A general store at the crossroads"
+		var sw := text_width(sub, 20)
+		var sp := Vector2(size.x / 2 - sw / 2, size.y * 0.06 + ls.y + 24)
+		draw_string_outline(ThemeDB.fallback_font, sp, sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, 6, Color(0.1, 0.06, 0.14))
+		text(sp, sub, 20, Color(1, 0.93, 0.8))
+		# fireflies
+		for i in 26:
+			var fx := fmod(i * 173.3 + sin(game.anim * 0.4 + i) * 40.0 + game.anim * (6.0 + i % 4), size.x)
+			var fy := size.y * 0.72 + fmod(i * 61.7, size.y * 0.26) + sin(game.anim * 0.9 + i * 1.7) * 10.0
+			var on := 0.5 + 0.5 * sin(game.anim * (1.5 + (i % 5) * 0.3) + i)
+			draw_circle(Vector2(fx, fy), 6.0, Color(1.0, 0.85, 0.4, 0.10 * on))
+			draw_rect(Rect2(floor(fx / 2) * 2, floor(fy / 2) * 2, 3, 3), Color(1.0, 0.92, 0.55, 0.9 * on))
+		return
 	var font := ThemeDB.fallback_font
 	var t := "Hearthmark"
 	var big := 78
 	var w := font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, big).x
 	var p := Vector2(size.x / 2 - w / 2, size.y * 0.24)
-	draw_string_outline(font, p + Vector2(0, 5), t, HORIZONTAL_ALIGNMENT_LEFT, -1, big, 14, Color(0.1, 0.06, 0.04, 0.55))
 	draw_string_outline(font, p, t, HORIZONTAL_ALIGNMENT_LEFT, -1, big, 12, Color(0.22, 0.13, 0.08))
 	draw_string(font, p, t, HORIZONTAL_ALIGNMENT_LEFT, -1, big, Color(1, 0.86, 0.5))
-	var sub := "A general store at the crossroads"
-	var sw := font.get_string_size(sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
-	draw_string_outline(font, Vector2(size.x / 2 - sw / 2, p.y + 42), sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, 6, Color(0.15, 0.09, 0.06))
-	draw_string(font, Vector2(size.x / 2 - sw / 2, p.y + 42), sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(1, 0.95, 0.85))
 
 ## Health only matters below, in the Old Town.
 func draw_health() -> void:
@@ -122,11 +145,71 @@ func draw_area() -> void:
 	text(Vector2(size.x / 2 - w / 2, 40), area, 18, Color.WHITE, w, HORIZONTAL_ALIGNMENT_CENTER)
 
 ## Grit is a lantern whose flame burns down as you work.
+## The grit gauge: a brass lantern on a glass oil tube (art/ui_grit_gauge.png,
+## drawn 3x). The oil level is your grit; the flame grows and shrinks with it,
+## and both turn red when you're running low.
+const GAUGE_S := 2.0
+const GAUGE_TUBE := Rect2i(10, 30, 6, 46)   # the tube's inside, in gauge pixels
+const OIL := [Color("7a3a10"), Color("b86418"), Color("e89a2a"), Color("f8c850"), Color("fff0a0")]
+const OIL_LOW := [Color("5a1410"), Color("9a2a14"), Color("c8461c"), Color("e8743a"), Color("f8b080")]
+
+func gauge_px(o: Vector2, x: float, y: float, w: float, h: float, c: Color) -> void:
+	draw_rect(Rect2(o + Vector2(x, y) * GAUGE_S, Vector2(w, h) * GAUGE_S), c)
+
 func draw_lantern() -> void:
 	var g: int = game.gs.grit(game.me)
-	var e := float(g) / Data.MAX_GRIT
+	var e := clampf(float(g) / Data.MAX_GRIT, 0.0, 1.0)
+	var frame: Texture2D = Art.tex("ui_grit_gauge")
+	var flame: Texture2D = Art.tex("ui_grit_flame")
+	if frame and flame:
+		var o := Vector2(size.x - 26 * GAUGE_S - 24, size.y - 88 * GAUGE_S - 58)
+		var low := g < 30
+		panel(Rect2(o.x - 10, o.y - 6, 26 * GAUGE_S + 20, 88 * GAUGE_S + 30))
+		var oil: Array = OIL_LOW if low else OIL
+		# warm glow around the lantern, stronger with more grit
+		if e > 0.0:
+			var gc := Color(1.0, 0.45, 0.2) if low else Color(1.0, 0.75, 0.35)
+			var pulse := 1.0 + sin(game.anim * 5.0) * 0.04
+			for i in 3:
+				draw_circle(o + Vector2(13, 14) * GAUGE_S, (10.0 + 6.0 * e + i * 5.0) * GAUGE_S * pulse * 0.5, Color(gc.r, gc.g, gc.b, (0.05 + 0.07 * e) / (i + 1)))
+		# dark glass behind the flame and the oil
+		gauge_px(o, 8, 8, 10, 14, Color(0.11, 0.09, 0.15, 0.85))
+		gauge_px(o, GAUGE_TUBE.position.x, GAUGE_TUBE.position.y, GAUGE_TUBE.size.x, GAUGE_TUBE.size.y, Color(0.1, 0.085, 0.15, 0.92))
+		# the oil column: lit on the left, a bright meniscus on top
+		var th := GAUGE_TUBE.size.y
+		var h := int(round(th * e))
+		if g > 0 and h == 0:
+			h = 1
+		if h > 0:
+			var tx := GAUGE_TUBE.position.x
+			var top := GAUGE_TUBE.end.y - h
+			gauge_px(o, tx, top, 6, h, oil[2])
+			gauge_px(o, tx + 1, top, 1, h, oil[3])
+			gauge_px(o, tx + 4, top, 2, h, oil[1])
+			gauge_px(o, tx, top, 6, 1, oil[4])
+			if h > 2:
+				gauge_px(o, tx, top + 1, 6, 1, oil[3])
+			# two bubbles drifting up through the oil
+			for b in 2:
+				var span := maxi(1, h - 3)
+				var by := GAUGE_TUBE.end.y - 1 - int(fmod(game.anim * (6.0 + b * 3.0) + b * 17.0, float(span)))
+				if by > top + 2:
+					gauge_px(o, tx + 2 + b * 2, by, 1, 1, oil[4])
+		# the flame in the lantern glass
+		if e > 0.0:
+			var row := clampi(int(ceil(e * 6.0)) - 1, 0, 5)
+			var fr := int(game.anim * 8.0) % 4
+			var tint := Color(1.0, 0.75, 0.65) if low else Color.WHITE
+			draw_texture_rect_region(flame, Rect2(o + Vector2(7, 5) * GAUGE_S, Vector2(12, 16) * GAUGE_S), Rect2(fr * 12, row * 16, 12, 16), tint)
+		draw_texture_rect(frame, Rect2(o, Vector2(26, 88) * GAUGE_S), false)
+		var label := "%d" % g if g > 0 else "Out"
+		var col := Color(1.0, 0.6, 0.5) if low else Color(1.0, 0.93, 0.78)
+		var lw := 26 * GAUGE_S + 20
+		var ly := o.y + 88 * GAUGE_S + 16
+		text(Vector2(o.x - 10 + 1, ly + 1), label, 14, Color(0, 0, 0, 0.6), lw, HORIZONTAL_ALIGNMENT_CENTER)
+		text(Vector2(o.x - 10, ly), label, 14, col, lw, HORIZONTAL_ALIGNMENT_CENTER)
+		return
 	var c := Vector2(size.x - 64, size.y - 150)
-	panel(Rect2(c.x - 44, c.y - 92, 88, 150))
 	var metal := Color(0.35, 0.3, 0.25)
 	draw_rect(Rect2(c.x - 10, c.y - 84, 20, 6), metal)
 	draw_rect(Rect2(c.x - 26, c.y - 76, 52, 96), Color(0.95, 0.85, 0.55, 0.12 + 0.2 * e))
@@ -148,9 +231,13 @@ func draw_hotbar(s: Dictionary) -> void:
 	var inv: Array = s["inv"]
 	for i in Data.HOTBAR:
 		var sr := Rect2(r.position.x + i * SLOT + 2, r.position.y + 2, SLOT - 4, SLOT - 4)
-		draw_rect(sr, Color(0.3, 0.24, 0.18))
-		if i == game.selected:
-			draw_rect(sr.grow(2), Color(1, 0.85, 0.3), false, 3.0)
+		var st: Texture2D = Art.tex("ui_slot_selected" if i == game.selected else "ui_slot")
+		if st:
+			draw_texture_rect(st, sr.grow(1), false)
+		else:
+			draw_rect(sr, Color(0.3, 0.24, 0.18))
+			if i == game.selected:
+				draw_rect(sr.grow(2), Color(1, 0.85, 0.3), false, 3.0)
 		var it = inv[i]
 		if it != null:
 			Art.icon(self, it["id"], sr.get_center())

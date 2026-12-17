@@ -18,6 +18,7 @@ const Data = preload("res://scripts/data.gd")
 const GameState = preload("res://scripts/game_state.gd")
 const WorldScript = preload("res://scripts/world.gd")
 const Actors = preload("res://scripts/actors.gd")
+const Routines = preload("res://scripts/routines.gd")
 const OverlayScript = preload("res://scripts/overlay.gd")
 const HudScript = preload("res://scripts/hud.gd")
 const MenuScript = preload("res://scripts/menu.gd")
@@ -73,6 +74,9 @@ var ui: CanvasLayer
 # --- people and animals on the map
 var npcs := {}          # villager id -> Person
 var npc_tiles := {}     # Vector2i -> villager id (they block that tile)
+var npc_home := {}      # villager id -> their spot today (home, moved-to home)
+var walkers := {}       # villager ids that follow a daily routine
+var walk_grid: AStarGrid2D
 var npc_layout := ""    # which trades were out of work when villagers were placed
 var animal_nodes := []  # Animal, one per entry in gs.s["animals"]
 var customers := []     # host: shoppers walking in the store
@@ -474,6 +478,9 @@ func spawn_npcs() -> void:
 		n.queue_free()
 	npcs.clear()
 	npc_tiles.clear()
+	npc_home.clear()
+	walkers.clear()
+	walk_grid = Routines.make_grid(world)
 	var tent_i := 0
 	var fest_i := 0
 	var festival: bool = not gs.festival_today().is_empty()
@@ -500,6 +507,10 @@ func spawn_npcs() -> void:
 		sorted.add_child(p)
 		npcs[id] = p
 		npc_tiles[tile] = id
+		npc_home[id] = tile
+		# homeless, festival-goers and a spouse at home stay put; everyone else has a routine
+		if not festival and gs.villager_status(id) != "homeless" and not (id == gs.s.get("spouse", "") and spouse_home()):
+			walkers[id] = true
 
 func move_remote(pname: String, p: Vector2, facing: Vector2i, moving: bool, home: String = "") -> void:
 	if pname == me or in_title:
@@ -507,6 +518,7 @@ func move_remote(pname: String, p: Vector2, facing: Vector2i, moving: bool, home
 	if not remotes.has(pname):
 		var r := Actors.Person.new()
 		r.title = pname
+		r.is_player = true
 		sorted.add_child(r)
 		remotes[pname] = r
 	var node: Actors.Person = remotes[pname]
@@ -618,6 +630,7 @@ func _process(delta: float) -> void:
 		title_drift(delta)
 		return
 	player.visible = true
+	Actors.Person.focus = player.position
 	pick_music()
 	watch_coins()
 	world.set_season(int(gs.s["season"]))
@@ -639,6 +652,7 @@ func _process(delta: float) -> void:
 			npcs[id].visible = in_shop()   # a spouse at home shows only in the shop's home
 		npcs[id].bubble = not gs.s["talked"].has(id)
 		npcs[id].wants = gs.request_for(id) >= 0
+	move_villagers(delta)
 	if is_client():
 		return
 	# Host: the clock. Solo play pauses while a menu is open; co-op never pauses.
@@ -656,6 +670,32 @@ func _process(delta: float) -> void:
 	update_customers(delta)
 	if int(gs.s["minutes"]) >= Data.DAY_END:
 		run_night(true)
+
+## Villagers walk their daily routines (see routines.gd). Runs on every
+## machine in co-op: the goals come from the shared clock, so everyone sees
+## people heading to the same places.
+func move_villagers(delta: float) -> void:
+	if walk_grid == null or in_delve():
+		return
+	var stop: bool = menu.is_open()
+	Routines.taken.clear()
+	Routines.taken[player_tile()] = player
+	for id in npcs:
+		Routines.taken[Routines.tile_of(npcs[id].position)] = npcs[id]
+	npc_tiles.clear()
+	var day := int(gs.s["day"]) + int(gs.s["season"]) * 28
+	for id in npcs:
+		var n: Actors.Person = npcs[id]
+		if walkers.has(id) and not stop:
+			var d: Dictionary = Data.NPCS[id]
+			var trade: String = d["trade"] if gs.villager_status(id) == "working" else ""
+			var goal: Vector2i = Routines.goal_place(id, npc_home[id], trade, int(gs.s["minutes"]), day)
+			Routines.taken.erase(Routines.tile_of(n.position))
+			Routines.step(n, walk_grid, goal, delta)
+			Routines.taken[Routines.tile_of(n.position)] = n
+		elif stop:
+			n.moving = false
+		npc_tiles[Routines.tile_of(n.position)] = id
 
 func move_player(delta: float) -> void:
 	var v := Input.get_vector("move_left", "move_right", "move_up", "move_down")

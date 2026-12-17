@@ -114,14 +114,16 @@ func build() -> void:
 		add_tree(Vector2i(OUT_W - 1, y))
 
 	# Roads
-	fill(Rect2i(8, 47, 8, 1), G.PATH)            # Ostby house to the field gate
+	fill(Rect2i(7, 47, 8, 1), G.PATH)            # Ostby House door to the fields lane
 	fill(Rect2i(36, 29, 28, 14), G.COBBLE)       # Crossing Square
 	fill(Rect2i(1, 34, 35, 3), G.PATH)           # west road (the Gilt Road)
 	fill(Rect2i(64, 34, 45, 3), G.PATH)          # east road (to the caravan road)
 	fill(Rect2i(59, 1, 3, 28), G.PATH)           # north road (the Highland Trail)
 	fill(Rect2i(59, 43, 3, 36), G.PATH)          # south road (to the Lakeshore)
 	fill(Rect2i(20, 25, 2, 9), G.PATH)           # ranch lane
-	fill(Rect2i(14, 37, 2, 3), G.PATH)           # fields lane
+	fill(Rect2i(13, 37, 2, 10), G.PATH)          # fields lane, from the road down to the Ostby path
+	fill(Rect2i(27, 33, 1, 1), G.PATH)           # Schoolhouse door to the west road
+	fill(Rect2i(62, 14, 8, 1), G.PATH)           # Reeve's House door to the north road
 	fill(Rect2i(66, 29, 24, 2), G.PATH)          # Smithy Row
 	fill(Rect2i(66, 31, 2, 3), G.PATH)
 	fill(Rect2i(62, 53, 14, 2), G.PATH)          # in front of the Lantern
@@ -426,8 +428,14 @@ func draw_tile(g: int, x: int, y: int) -> void:
 	if t == null:
 		t = Art.tex(TILE_ART.get(g, ""))
 	if t:
-		var n: int = Art.frames(t, 16)
-		draw_texture_rect_region(t, Rect2(p, Vector2(T, T)), Rect2((mix_hash(x, y) % n) * 16, 0, 16, 16))
+		if t.get_height() > 16:
+			# a big seamless ground sheet: each tile shows its own square of it
+			var mw := t.get_width() / 16
+			var mh := t.get_height() / 16
+			draw_texture_rect_region(t, Rect2(p, Vector2(T, T)), Rect2(posmod(x, mw) * 16, posmod(y, mh) * 16, 16, 16))
+		else:
+			var n: int = Art.frames(t, 16)
+			draw_texture_rect_region(t, Rect2(p, Vector2(T, T)), Rect2((mix_hash(x, y) % n) * 16, 0, 16, 16))
 		draw_edges(g, x, y, p)
 		return
 	var c := ground_color(g, x, y)
@@ -476,11 +484,26 @@ func draw_tile(g: int, x: int, y: int) -> void:
 func draw_edges(g: int, x: int, y: int, p: Vector2) -> void:
 	if g == G.WATER:
 		var up := get_g(Vector2i(x, y - 1))
+		var bank: Texture2D = Art.tex("edge_water")
+		if bank and up != G.WATER and up != G.BRIDGE:
+			draw_texture_rect(bank, Rect2(p, Vector2(T, T)), false)
+			return
 		if up != G.WATER and up != G.BRIDGE:
 			draw_rect(Rect2(p, Vector2(T, 6)), Color(0.42, 0.33, 0.22))
 			draw_rect(Rect2(p.x, p.y + 6, T, 2), Color(0.3, 0.45, 0.55))
 		return
 	if g in GREEN or g == G.FLOOR or g == G.WALL or g == G.VOID or g == G.BRIDGE:
+		return
+	# art/edge_grass.png: 4 pieces (grass over the top, bottom, left, right edge)
+	var et: Texture2D = Art.tex(["edge_grass", "edge_grass", "edge_grass_autumn", "edge_grass_winter"][season])
+	if et == null:
+		et = Art.tex("edge_grass")
+	if et:
+		var i := 0
+		for d in [Vector2i(0, -1), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(1, 0)]:
+			if get_g(Vector2i(x, y) + d) in GREEN:
+				draw_texture_rect_region(et, Rect2(p, Vector2(T, T)), Rect2(i * 16, 0, 16, 16))
+			i += 1
 		return
 	var h := hash2(x, y)
 	var tuft: Color = [Color(0.36, 0.56, 0.24), Color(0.36, 0.56, 0.24), Color(0.55, 0.55, 0.28), Color(0.88, 0.91, 0.95)][season]
@@ -524,13 +547,13 @@ func label(ci: CanvasItem, font: Font, center: Vector2, text: String, size: int)
 
 ## Where each prop's art sits: bottom-centre, relative to its tile's top-left.
 const PROP_ANCHOR := {"wagon": Vector2(32, 38), "wagon2": Vector2(32, 38), "rug": Vector2(16, 40), "forge": Vector2(16, 32)}
+## Props are not labelled on the map (Alex, Dec 17): the prompt line names
+## whatever you face. Kept for reference.
 const PROP_LABELS := {"pact_stone": ["The Pact Stone", -40], "board": ["Market board", -14], "well": ["The old well", -14],
 	"wagon": ["Saffi's caravan", -26], "forge": ["Forge", -22], "rack": ["Tanning rack", -14], "bench": ["Sewing bench", -8]}
 
 func draw_prop(ci: CanvasItem, type: String, p: Vector2, font: Font) -> void:
 	if Art.prop(ci, type, p + PROP_ANCHOR.get(type, Vector2(16, 32))):
-		if PROP_LABELS.has(type):
-			label(ci, font, p + Vector2(16, PROP_LABELS[type][1]), PROP_LABELS[type][0], 12)
 		return
 	var O := Art.OUTLINE
 	match type:
@@ -542,14 +565,12 @@ func draw_prop(ci: CanvasItem, type: String, p: Vector2, font: Font) -> void:
 			for i in 6:
 				var sp := p + Vector2(10 + (i % 2) * 12, -12 + (i / 2) * 13)
 				ci.draw_circle(sp, 3.5, Color(0.85, 0.75, 0.4) if i != 5 else Color(0.45, 0.45, 0.5))
-			label(ci, font, p + Vector2(16, -28), "The Pact Stone", 13)
 		"board":
 			ci.draw_rect(Rect2(p.x + 13, p.y + 20, 6, 12), Color(0.4, 0.27, 0.15))
 			ci.draw_rect(Rect2(p.x, p.y, 32, 24), O)
 			ci.draw_rect(Rect2(p.x + 2, p.y + 2, 28, 20), Color(0.55, 0.37, 0.22))
 			ci.draw_rect(Rect2(p.x + 5, p.y + 5, 10, 12), Color(0.95, 0.92, 0.8))
 			ci.draw_rect(Rect2(p.x + 17, p.y + 6, 10, 9), Color(0.95, 0.92, 0.8))
-			label(ci, font, p + Vector2(16, -6), "Market board", 13)
 		"well":
 			Art.shadow(ci, p + Vector2(16, 28), 16)
 			ci.draw_circle(p + Vector2(16, 16), 16, O)
@@ -557,7 +578,6 @@ func draw_prop(ci: CanvasItem, type: String, p: Vector2, font: Font) -> void:
 			ci.draw_circle(p + Vector2(16, 16), 9, Color(0.04, 0.04, 0.07))
 			ci.draw_line(p + Vector2(4, 8), p + Vector2(28, 24), Color(0.5, 0.35, 0.2), 5)
 			ci.draw_line(p + Vector2(28, 8), p + Vector2(4, 24), Color(0.5, 0.35, 0.2), 5)
-			label(ci, font, p + Vector2(16, -4), "The old well", 12)
 		"anvil":
 			ci.draw_rect(Rect2(p.x + 4, p.y + 10, 24, 9), O)
 			ci.draw_rect(Rect2(p.x + 5, p.y + 11, 22, 7), Color(0.3, 0.3, 0.33))
@@ -567,12 +587,10 @@ func draw_prop(ci: CanvasItem, type: String, p: Vector2, font: Font) -> void:
 			ci.draw_rect(Rect2(p.x, p.y - 4, 32, 34), Color(0.5, 0.42, 0.38))
 			ci.draw_rect(Rect2(p.x + 6, p.y + 8, 20, 14), Color(0.98, 0.5, 0.15))
 			ci.draw_rect(Rect2(p.x + 10, p.y + 12, 12, 6), Color(1.0, 0.85, 0.4))
-			label(ci, font, p + Vector2(32, -12), "Forge", 12)
 		"rack":
 			ci.draw_rect(Rect2(p.x + 2, p.y, 4, 32), Color(0.4, 0.27, 0.15))
 			ci.draw_rect(Rect2(p.x + 26, p.y, 4, 32), Color(0.4, 0.27, 0.15))
 			ci.draw_rect(Rect2(p.x + 6, p.y + 4, 20, 20), Color(0.7, 0.5, 0.35))
-			label(ci, font, p + Vector2(16, -4), "Tanning rack", 12)
 		"trough":
 			ci.draw_rect(Rect2(p.x, p.y + 10, 32, 16), O)
 			ci.draw_rect(Rect2(p.x + 1, p.y + 11, 30, 14), Color(0.5, 0.35, 0.2))
@@ -585,7 +603,6 @@ func draw_prop(ci: CanvasItem, type: String, p: Vector2, font: Font) -> void:
 			for wx in [12.0, 52.0]:
 				ci.draw_circle(p + Vector2(wx, 28), 8, O)
 				ci.draw_circle(p + Vector2(wx, 28), 6, Color(0.45, 0.3, 0.18))
-			label(ci, font, p + Vector2(32, -24), "Saffi's caravan", 13)
 		"lamp":
 			ci.draw_rect(Rect2(p.x + 14, p.y + 2, 4, 30), O)
 			ci.draw_rect(Rect2(p.x + 9, p.y - 4, 14, 12), O)
@@ -622,7 +639,6 @@ func draw_prop(ci: CanvasItem, type: String, p: Vector2, font: Font) -> void:
 			ci.draw_rect(Rect2(p.x + 2, p.y + 6, 28, 20), Color(0.62, 0.46, 0.3))
 			ci.draw_rect(Rect2(p.x + 8, p.y + 2, 6, 10), Color(0.9, 0.9, 0.95))
 			ci.draw_rect(Rect2(p.x + 18, p.y + 10, 8, 8), Color(0.75, 0.3, 0.3))
-			label(ci, font, p + Vector2(16, -4), "Sewing bench", 12)
 		"desk":
 			ci.draw_rect(Rect2(p.x + 1, p.y + 7, 30, 20), O)
 			ci.draw_rect(Rect2(p.x + 2, p.y + 8, 28, 18), Color(0.5, 0.35, 0.22))

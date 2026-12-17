@@ -3,269 +3,265 @@
   "file": "player_tailor.png",
   "group": "People",
   "what": "You, as the Tailor",
-  "size": "64 x 96",
-  "spec": "sheet of 4 x 4 frames, each 16 x 24. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on the bottom row."
+  "size": "120 x 144",
+  "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "player_cook.png",
   "group": "People",
   "what": "You, as the Cook",
-  "size": "64 x 96",
-  "spec": "sheet of 4 x 4 frames, each 16 x 24. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on the bottom row."
+  "size": "120 x 144",
+  "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "player_smith.png",
   "group": "People",
   "what": "You, as the Smith",
-  "size": "64 x 96",
-  "spec": "sheet of 4 x 4 frames, each 16 x 24. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on the bottom row."
+  "size": "120 x 144",
+  "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "player_rancher.png",
   "group": "People",
   "what": "You, as the Rancher",
-  "size": "64 x 96",
-  "spec": "sheet of 4 x 4 frames, each 16 x 24. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on the bottom row."
+  "size": "120 x 144",
+  "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "player_farmer.png",
   "group": "People",
   "what": "You, as the Farmer",
-  "size": "64 x 96",
-  "spec": "sheet of 4 x 4 frames, each 16 x 24. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on the bottom row."
+  "size": "120 x 144",
+  "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_maren.png",
   "group": "People",
   "what": "Maren Ostby, farmer",
-  "size": "64 x 96",
-  "spec": "sheet of 4 x 4 frames, each 16 x 24. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on the bottom row."
+  "size": "120 x 144",
+  "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_cal.png",
   "group": "People",
   "what": "Cal Whitlock, rancher",
-  "size": "64 x 96",
-  "spec": "sheet of 4 x 4 frames, each 16 x 24. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on the bottom row."
+  "size": "120 x 144",
+  "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_ines.png",
   "group": "People",
   "what": "Ines Varga, tailor",
-  "size": "64 x 96",
-  "spec": "sheet of 4 x 4 frames, each 16 x 24. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on the bottom row."
+  "size": "120 x 144",
+  "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_hob.png",
   "group": "People",
   "what": "Hob Pennant, cook",
-  "size": "64 x 96",
-  "spec": "sheet of 4 x 4 frames, each 16 x 24. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on the bottom row."
+  "size": "120 x 144",
+  "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_greta.png",
   "group": "People",
   "what": "Greta Strand, smith",
-  "size": "64 x 96",
-  "spec": "sheet of 4 x 4 frames, each 16 x 24. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on the bottom row."
+  "size": "120 x 144",
+  "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_saffi.png",
   "group": "People",
   "what": "Saffi Dune, caravan trader",
-  "size": "64 x 96",
-  "spec": "sheet of 4 x 4 frames, each 16 x 24. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on the bottom row."
+  "size": "120 x 144",
+  "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_nell.png",
   "group": "People",
   "what": "Nell Quill, town record-keeper",
-  "size": "64 x 96",
-  "spec": "sheet of 4 x 4 frames, each 16 x 24. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on the bottom row."
+  "size": "120 x 144",
+  "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_otto.png",
   "group": "People",
-  "what": "Otto Reeve, carpenter",
-  "size": "64 x 96",
-  "spec": "sheet of 4 x 4 frames, each 16 x 24. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on the bottom row."
+  "what": "Otto Reeve, carpenter and reeve",
+  "size": "120 x 144",
+  "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_pip.png",
   "group": "People",
   "what": "Pip Ostby, Maren's grown son",
-  "size": "64 x 96",
-  "spec": "sheet of 4 x 4 frames, each 16 x 24. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on the bottom row.",
-  "status": "planned (not in game yet)"
+  "size": "120 x 144",
+  "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_junie.png",
   "group": "People",
   "what": "Junie Whitlock, Cal's daughter",
-  "size": "64 x 96",
-  "spec": "sheet of 4 x 4 frames, each 16 x 24. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on the bottom row.",
-  "status": "planned (not in game yet)"
+  "size": "120 x 144",
+  "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_teo.png",
   "group": "People",
   "what": "Teo Lark, Ines's apprentice",
-  "size": "64 x 96",
-  "spec": "sheet of 4 x 4 frames, each 16 x 24. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on the bottom row.",
-  "status": "planned (not in game yet)"
+  "size": "120 x 144",
+  "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_sela.png",
   "group": "People",
   "what": "Sela Pennant, Hob's wife",
-  "size": "64 x 96",
-  "spec": "sheet of 4 x 4 frames, each 16 x 24. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on the bottom row.",
-  "status": "planned (not in game yet)"
+  "size": "120 x 144",
+  "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_ansel.png",
   "group": "People",
   "what": "Ansel Strand, Greta's brother",
-  "size": "64 x 96",
-  "spec": "sheet of 4 x 4 frames, each 16 x 24. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on the bottom row.",
-  "status": "planned (not in game yet)"
+  "size": "120 x 144",
+  "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_tamsin.png",
   "group": "People",
-  "what": "Tamsin Reeve, Otto's granddaughter (child)",
-  "size": "64 x 96",
-  "spec": "sheet of 4 x 4 frames, each 16 x 24. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on the bottom row.",
-  "status": "planned (not in game yet)"
+  "what": "Tamsin Reeve, Otto's granddaughter",
+  "size": "120 x 144",
+  "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_lucan.png",
   "group": "People",
   "what": "Lucan Gilt, rival company agent",
-  "size": "64 x 96",
-  "spec": "sheet of 4 x 4 frames, each 16 x 24. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on the bottom row.",
-  "status": "planned (not in game yet)"
+  "size": "120 x 144",
+  "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_tobin.png",
   "group": "People",
   "what": "Old Tobin Rook, retired delver",
-  "size": "64 x 96",
-  "spec": "sheet of 4 x 4 frames, each 16 x 24. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on the bottom row.",
-  "status": "planned (not in game yet)"
+  "size": "120 x 144",
+  "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_corin.png",
   "group": "People",
   "what": "Corin Rook, street mapper",
-  "size": "64 x 96",
-  "spec": "sheet of 4 x 4 frames, each 16 x 24. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on the bottom row.",
-  "status": "planned (not in game yet)"
+  "size": "120 x 144",
+  "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_wren.png",
   "group": "People",
   "what": "Wren Halloway, ferry keeper",
-  "size": "64 x 96",
-  "spec": "sheet of 4 x 4 frames, each 16 x 24. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on the bottom row.",
-  "status": "planned (not in game yet)"
+  "size": "120 x 144",
+  "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_moss.png",
   "group": "People",
-  "what": "Moss Halloway, Wren's brother (child)",
-  "size": "64 x 96",
-  "spec": "sheet of 4 x 4 frames, each 16 x 24. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on the bottom row.",
-  "status": "planned (not in game yet)"
+  "what": "Moss Halloway, Wren's brother",
+  "size": "120 x 144",
+  "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_ashby.png",
   "group": "People",
   "what": "Granny Ashby, herbalist",
-  "size": "64 x 96",
-  "spec": "sheet of 4 x 4 frames, each 16 x 24. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on the bottom row.",
-  "status": "planned (not in game yet)"
+  "size": "120 x 144",
+  "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_dessa.png",
   "group": "People",
   "what": "Dessa Marlow, apothecary",
-  "size": "64 x 96",
-  "spec": "sheet of 4 x 4 frames, each 16 x 24. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on the bottom row.",
-  "status": "planned (not in game yet)"
+  "size": "120 x 144",
+  "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_pryor.png",
   "group": "People",
   "what": "Doc Amos Pryor, doctor",
-  "size": "64 x 96",
-  "spec": "sheet of 4 x 4 frames, each 16 x 24. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on the bottom row.",
-  "status": "planned (not in game yet)"
+  "size": "120 x 144",
+  "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_bram.png",
   "group": "People",
   "what": "Bram Tolliver, fiddler and lamplighter",
-  "size": "64 x 96",
-  "spec": "sheet of 4 x 4 frames, each 16 x 24. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on the bottom row.",
-  "status": "planned (not in game yet)"
+  "size": "120 x 144",
+  "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_thorne.png",
   "group": "People",
   "what": "Keeper Ilse Thorne, shrine keeper",
-  "size": "64 x 96",
-  "spec": "sheet of 4 x 4 frames, each 16 x 24. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on the bottom row.",
-  "status": "planned (not in game yet)"
+  "size": "120 x 144",
+  "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_lyle.png",
   "group": "People",
   "what": "Lyle Brandt, postmaster",
-  "size": "64 x 96",
-  "spec": "sheet of 4 x 4 frames, each 16 x 24. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on the bottom row.",
-  "status": "planned (not in game yet)"
+  "size": "120 x 144",
+  "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "npc_joss.png",
   "group": "People",
   "what": "Joss Harrow, night watchman",
-  "size": "64 x 96",
-  "spec": "sheet of 4 x 4 frames, each 16 x 24. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on the bottom row.",
-  "status": "planned (not in game yet)"
+  "size": "120 x 144",
+  "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "customer_1.png",
   "group": "People",
   "what": "Shopper 1",
-  "size": "64 x 96",
-  "spec": "sheet of 4 x 4 frames, each 16 x 24. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on the bottom row."
+  "size": "120 x 144",
+  "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "customer_2.png",
   "group": "People",
   "what": "Shopper 2",
-  "size": "64 x 96",
-  "spec": "sheet of 4 x 4 frames, each 16 x 24. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on the bottom row."
+  "size": "120 x 144",
+  "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "customer_3.png",
   "group": "People",
   "what": "Shopper 3",
-  "size": "64 x 96",
-  "spec": "sheet of 4 x 4 frames, each 16 x 24. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on the bottom row."
+  "size": "120 x 144",
+  "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "customer_4.png",
   "group": "People",
   "what": "Shopper 4",
-  "size": "64 x 96",
-  "spec": "sheet of 4 x 4 frames, each 16 x 24. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on the bottom row."
+  "size": "120 x 144",
+  "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
   "file": "tile_grass.png",
   "group": "Ground tiles",
   "what": "grass",
+  "size": "128 x 16",
+  "spec": "16 x 16 tile, 8 variants side by side (the game mixes them)"
+ },
+ {
+  "file": "tile_grass_autumn.png",
+  "group": "Ground tiles",
+  "what": "grass in autumn (dry, fallen leaves)",
+  "size": "128 x 16",
+  "spec": "16 x 16 tile, 8 variants side by side (the game mixes them)"
+ },
+ {
+  "file": "tile_grass_winter.png",
+  "group": "Ground tiles",
+  "what": "grass in winter (snow)",
   "size": "128 x 16",
   "spec": "16 x 16 tile, 8 variants side by side (the game mixes them)"
  },
@@ -319,6 +315,13 @@
   "spec": "16 x 16 tile, 2 variants side by side (the game mixes them)"
  },
  {
+  "file": "tile_soil.png",
+  "group": "Ground tiles",
+  "what": "tilled soil: dry, then watered",
+  "size": "32 x 16",
+  "spec": "16 x 16 tile, 2 variants side by side (the game mixes them)"
+ },
+ {
   "file": "tile_floor.png",
   "group": "Ground tiles",
   "what": "wooden floor indoors",
@@ -333,32 +336,11 @@
   "spec": "16 x 16 tile"
  },
  {
-  "file": "tile_grass_autumn.png",
-  "group": "Ground tiles",
-  "what": "grass in autumn (dry, fallen leaves)",
-  "size": "128 x 16",
-  "spec": "16 x 16 tile, 8 variants side by side (the game mixes them)"
- },
- {
-  "file": "tile_grass_winter.png",
-  "group": "Ground tiles",
-  "what": "grass in winter (snow)",
-  "size": "128 x 16",
-  "spec": "16 x 16 tile, 8 variants side by side (the game mixes them)"
- },
- {
   "file": "tile_quarry.png",
   "group": "Ground tiles",
   "what": "quarry gravel",
   "size": "48 x 16",
   "spec": "16 x 16 tile, 3 variants side by side (the game mixes them)"
- },
- {
-  "file": "tile_soil.png",
-  "group": "Ground tiles",
-  "what": "tilled soil: dry, then watered",
-  "size": "32 x 16",
-  "spec": "16 x 16 tile, 2 variants side by side (the game mixes them)"
  },
  {
   "file": "tile_delve_floor.png",
@@ -375,30 +357,121 @@
   "spec": "16 x 16 tile"
  },
  {
+  "file": "tile_grass.png",
+  "group": "Ground tiles",
+  "what": "grass (128 x 128 seamless sheet, 8 x 8 tiles)",
+  "size": "128 x 128",
+  "spec": "128 x 128 seamless; tile (x, y) uses square (x mod 8, y mod 8)"
+ },
+ {
+  "file": "tile_grass_autumn.png",
+  "group": "Ground tiles",
+  "what": "grass in autumn (seamless sheet)",
+  "size": "128 x 128",
+  "spec": "128 x 128 seamless; tile (x, y) uses square (x mod 8, y mod 8)"
+ },
+ {
+  "file": "tile_grass_winter.png",
+  "group": "Ground tiles",
+  "what": "snow (seamless sheet)",
+  "size": "128 x 128",
+  "spec": "128 x 128 seamless; tile (x, y) uses square (x mod 8, y mod 8)"
+ },
+ {
+  "file": "tile_yard.png",
+  "group": "Ground tiles",
+  "what": "yard grass (seamless sheet)",
+  "size": "128 x 128",
+  "spec": "128 x 128 seamless; tile (x, y) uses square (x mod 8, y mod 8)"
+ },
+ {
+  "file": "tile_pen.png",
+  "group": "Ground tiles",
+  "what": "pasture grass (seamless sheet)",
+  "size": "128 x 128",
+  "spec": "128 x 128 seamless; tile (x, y) uses square (x mod 8, y mod 8)"
+ },
+ {
+  "file": "tile_path.png",
+  "group": "Ground tiles",
+  "what": "dirt path (seamless sheet)",
+  "size": "128 x 128",
+  "spec": "128 x 128 seamless; tile (x, y) uses square (x mod 8, y mod 8)"
+ },
+ {
+  "file": "tile_cobble.png",
+  "group": "Ground tiles",
+  "what": "town square cobbles (seamless sheet)",
+  "size": "128 x 128",
+  "spec": "128 x 128 seamless; tile (x, y) uses square (x mod 8, y mod 8)"
+ },
+ {
+  "file": "tile_field.png",
+  "group": "Ground tiles",
+  "what": "farm field earth (seamless sheet)",
+  "size": "128 x 128",
+  "spec": "128 x 128 seamless; tile (x, y) uses square (x mod 8, y mod 8)"
+ },
+ {
+  "file": "tile_soil.png",
+  "group": "Ground tiles",
+  "what": "tilled soil: dry, then watered",
+  "size": "32 x 16",
+  "spec": "2 frames of 16 x 16"
+ },
+ {
+  "file": "edge_grass.png",
+  "group": "Ground tiles",
+  "what": "grass spilling over a path's edge",
+  "size": "64 x 16",
+  "spec": "4 pieces of 16 x 16: top, bottom, left, right edge"
+ },
+ {
+  "file": "edge_grass_autumn.png",
+  "group": "Ground tiles",
+  "what": "the same in autumn",
+  "size": "64 x 16",
+  "spec": "4 pieces of 16 x 16"
+ },
+ {
+  "file": "edge_grass_winter.png",
+  "group": "Ground tiles",
+  "what": "the same in winter (snow)",
+  "size": "64 x 16",
+  "spec": "4 pieces of 16 x 16"
+ },
+ {
+  "file": "edge_water.png",
+  "group": "Ground tiles",
+  "what": "river bank along the top of the water",
+  "size": "16 x 16",
+  "spec": "16 x 16"
+ },
+ {
   "file": "tree.png",
   "group": "Nature",
-  "what": "trees (3 kinds side by side)",
+  "what": "trees: oak, pine, apple",
   "size": "96 x 48",
   "spec": "each 32 x 48, trunk base at the bottom centre"
  },
  {
   "file": "tree_autumn.png",
   "group": "Nature",
-  "what": "trees in autumn (same 3 kinds)",
+  "what": "trees in autumn",
   "size": "96 x 48",
   "spec": "each 32 x 48, same layout as tree.png"
  },
  {
   "file": "tree_winter.png",
   "group": "Nature",
-  "what": "trees in winter (bare, snow)",
+  "what": "trees in winter",
   "size": "96 x 48",
   "spec": "each 32 x 48, same layout as tree.png"
  },
  {
   "file": "bush.png",
   "group": "Nature",
-  "what": "bush",
+  "what": "flowering bush",
   "size": "16 x 16",
   "spec": "16 x 16"
  },
@@ -426,7 +499,7 @@
  {
   "file": "fence.png",
   "group": "Nature",
-  "what": "fence: running across, then running up and down",
+  "what": "fence: running across, then a post",
   "size": "32 x 16",
   "spec": "2 pieces side by side, each 16 x 16"
  },
@@ -497,42 +570,42 @@
   "file": "furniture_mill.png",
   "group": "Furniture and stations",
   "what": "Hand Mill (placed)",
-  "size": "16 x 24",
+  "size": "18 x 26",
   "spec": "16 wide, up to 32 tall, bottom aligned"
  },
  {
   "file": "furniture_loom.png",
   "group": "Furniture and stations",
   "what": "Loom (placed)",
-  "size": "16 x 24",
+  "size": "18 x 28",
   "spec": "16 wide, up to 32 tall, bottom aligned"
  },
  {
   "file": "furniture_churn.png",
   "group": "Furniture and stations",
   "what": "Butter Churn (placed)",
-  "size": "16 x 24",
+  "size": "16 x 26",
   "spec": "16 wide, up to 32 tall, bottom aligned"
  },
  {
   "file": "furniture_cellar.png",
   "group": "Furniture and stations",
   "what": "Cheese Cellar (placed)",
-  "size": "16 x 24",
+  "size": "18 x 22",
   "spec": "16 wide, up to 32 tall, bottom aligned"
  },
  {
   "file": "furniture_oven.png",
   "group": "Furniture and stations",
   "what": "Brick Oven (placed)",
-  "size": "16 x 24",
+  "size": "20 x 28",
   "spec": "16 wide, up to 32 tall, bottom aligned"
  },
  {
   "file": "furniture_smelter.png",
   "group": "Furniture and stations",
   "what": "Smelter (placed)",
-  "size": "16 x 24",
+  "size": "18 x 28",
   "spec": "16 wide, up to 32 tall, bottom aligned"
  },
  {
@@ -1078,43 +1151,43 @@
   "file": "prop_pact_stone.png",
   "group": "Props",
   "what": "the Pact Stone",
-  "size": "16 x 32",
-  "spec": "16 x 32, bottom aligned on its tile"
+  "size": "24 x 42",
+  "spec": "24 x 42, bottom aligned on its tile"
  },
  {
   "file": "prop_board.png",
   "group": "Props",
   "what": "market board",
-  "size": "16 x 20",
-  "spec": "16 x 20, bottom aligned on its tile"
+  "size": "24 x 30",
+  "spec": "24 x 30, bottom aligned on its tile"
  },
  {
   "file": "prop_well.png",
   "group": "Props",
   "what": "the old well",
-  "size": "16 x 20",
-  "spec": "16 x 20, bottom aligned on its tile"
+  "size": "16 x 22",
+  "spec": "16 x 22, bottom aligned on its tile"
  },
  {
   "file": "prop_anvil.png",
   "group": "Props",
   "what": "anvil",
-  "size": "16 x 16",
-  "spec": "16 x 16, bottom aligned on its tile"
+  "size": "18 x 18",
+  "spec": "18 x 18, bottom aligned on its tile"
  },
  {
   "file": "prop_forge.png",
   "group": "Props",
   "what": "forge",
-  "size": "16 x 24",
-  "spec": "16 x 24, bottom aligned on its tile"
+  "size": "22 x 32",
+  "spec": "22 x 32, bottom aligned on its tile"
  },
  {
   "file": "prop_rack.png",
   "group": "Props",
   "what": "tanning rack",
-  "size": "16 x 20",
-  "spec": "16 x 20, bottom aligned on its tile"
+  "size": "20 x 26",
+  "spec": "20 x 26, bottom aligned on its tile"
  },
  {
   "file": "prop_trough.png",
@@ -1141,8 +1214,8 @@
   "file": "prop_lamp.png",
   "group": "Props",
   "what": "street lamp",
-  "size": "16 x 32",
-  "spec": "16 x 32, bottom aligned on its tile"
+  "size": "16 x 40",
+  "spec": "16 x 40, bottom aligned on its tile"
  },
  {
   "file": "prop_sign.png",
@@ -1176,8 +1249,8 @@
   "file": "prop_shelf.png",
   "group": "Props",
   "what": "shop shelf",
-  "size": "16 x 24",
-  "spec": "16 x 24, bottom aligned on its tile"
+  "size": "16 x 26",
+  "spec": "16 x 26, bottom aligned on its tile"
  },
  {
   "file": "prop_bed.png",
@@ -1197,8 +1270,8 @@
   "file": "prop_bench.png",
   "group": "Props",
   "what": "sewing bench",
-  "size": "16 x 18",
-  "spec": "16 x 18, bottom aligned on its tile"
+  "size": "22 x 22",
+  "spec": "22 x 22, bottom aligned on its tile"
  },
  {
   "file": "prop_desk.png",
@@ -1211,8 +1284,8 @@
   "file": "prop_stove.png",
   "group": "Props",
   "what": "cook stove",
-  "size": "16 x 16",
-  "spec": "16 x 16, bottom aligned on its tile"
+  "size": "20 x 30",
+  "spec": "20 x 30, bottom aligned on its tile"
  },
  {
   "file": "prop_rug.png",
@@ -1239,56 +1312,161 @@
   "file": "prop_shopfront.png",
   "group": "Props",
   "what": "Old Town shopfront",
-  "size": "32 x 32",
-  "spec": "32 x 32, bottom aligned on its tile"
+  "size": "32 x 34",
+  "spec": "32 x 34, bottom aligned on its tile"
+ },
+ {
+  "file": "prop_lamp_off.png",
+  "group": "Props",
+  "what": "street lamp, unlit (Old Town)",
+  "size": "16 x 40",
+  "spec": "16 x 34"
  },
  {
   "file": "building_whitlock_barn.png",
   "group": "Buildings",
   "what": "Whitlock Barn",
-  "size": "164 x 136",
-  "spec": "164 x 136: the footprint (10 x 8 tiles) plus 2 px each side for the roof and 8 px on top for the chimney. Door at the same place."
+  "size": "172 x 170",
+  "spec": "172 x 170: the footprint (10 x 8 tiles) plus 6 px each side and 26 px on top; drawn by its bottom centre"
  },
  {
   "file": "building_ostby_house.png",
   "group": "Buildings",
   "what": "Ostby House",
-  "size": "116 x 120",
-  "spec": "116 x 120: the footprint (7 x 7 tiles) plus 2 px each side for the roof and 8 px on top for the chimney. Door at the same place."
+  "size": "124 x 138",
+  "spec": "124 x 138: the footprint (7 x 7 tiles) plus 6 px each side and 26 px on top; drawn by its bottom centre"
  },
  {
   "file": "building_strand_smithy.png",
   "group": "Buildings",
   "what": "Strand Smithy",
-  "size": "132 x 120",
-  "spec": "132 x 120: the footprint (8 x 7 tiles) plus 2 px each side for the roof and 8 px on top for the chimney. Door at the same place."
+  "size": "140 x 138",
+  "spec": "140 x 138: the footprint (8 x 7 tiles) plus 6 px each side and 26 px on top; drawn by its bottom centre"
  },
  {
   "file": "building_varga_tailoring.png",
   "group": "Buildings",
   "what": "Varga Tailoring",
-  "size": "132 x 120",
-  "spec": "132 x 120: the footprint (8 x 7 tiles) plus 2 px each side for the roof and 8 px on top for the chimney. Door at the same place."
+  "size": "140 x 138",
+  "spec": "140 x 138: the footprint (8 x 7 tiles) plus 6 px each side and 26 px on top; drawn by its bottom centre"
  },
  {
   "file": "building_the_lantern.png",
   "group": "Buildings",
   "what": "The Lantern",
-  "size": "180 x 136",
-  "spec": "180 x 136: the footprint (11 x 8 tiles) plus 2 px each side for the roof and 8 px on top for the chimney. Door at the same place."
+  "size": "188 x 154",
+  "spec": "188 x 154: the footprint (11 x 8 tiles) plus 6 px each side and 26 px on top; drawn by its bottom centre"
  },
  {
   "file": "building_schoolhouse.png",
   "group": "Buildings",
   "what": "Schoolhouse",
-  "size": "116 x 104",
-  "spec": "116 x 104: the footprint (7 x 6 tiles) plus 2 px each side for the roof and 8 px on top for the chimney. Door at the same place."
+  "size": "124 x 122",
+  "spec": "124 x 122: the footprint (7 x 6 tiles) plus 6 px each side and 26 px on top; drawn by its bottom centre"
  },
  {
   "file": "building_reeves_house.png",
   "group": "Buildings",
   "what": "Reeve's House",
-  "size": "116 x 104",
-  "spec": "116 x 104: the footprint (7 x 6 tiles) plus 2 px each side for the roof and 8 px on top for the chimney. Door at the same place."
+  "size": "124 x 122",
+  "spec": "124 x 122: the footprint (7 x 6 tiles) plus 6 px each side and 26 px on top; drawn by its bottom centre"
+ },
+ {
+  "file": "ui_panel.png",
+  "group": "Interface",
+  "what": "panel / dialog box frame",
+  "size": "48 x 48",
+  "spec": "48 x 48, 9-slice with 12 px margins"
+ },
+ {
+  "file": "ui_panel_light.png",
+  "group": "Interface",
+  "what": "parchment panel",
+  "size": "48 x 48",
+  "spec": "48 x 48, 9-slice with 12 px margins"
+ },
+ {
+  "file": "ui_slot.png",
+  "group": "Interface",
+  "what": "hotbar / inventory slot",
+  "size": "48 x 48",
+  "spec": "48 x 48"
+ },
+ {
+  "file": "ui_slot_selected.png",
+  "group": "Interface",
+  "what": "selected slot",
+  "size": "48 x 48",
+  "spec": "48 x 48"
+ },
+ {
+  "file": "ui_grit_lantern.png",
+  "group": "Interface",
+  "what": "grit lantern body (HUD)",
+  "size": "20 x 32",
+  "spec": "20 x 32, drawn 3x, glass see-through"
+ },
+ {
+  "file": "ui_title_bg.png",
+  "group": "Interface",
+  "what": "title screen backdrop: the town at dusk",
+  "size": "320 x 180",
+  "spec": "320 x 180, drawn 4x to fill the screen"
+ },
+ {
+  "file": "ui_logo.png",
+  "group": "Interface",
+  "what": "Hearthmark logo",
+  "size": "228 x 48",
+  "spec": "drawn 3x at the top of the title screen"
+ },
+ {
+  "file": "ui_grit_gauge.png",
+  "group": "Interface",
+  "what": "grit gauge frame (HUD)",
+  "size": "26 x 88",
+  "spec": "26 x 88, drawn 3x; lantern glass and oil tube see-through"
+ },
+ {
+  "file": "ui_grit_flame.png",
+  "group": "Interface",
+  "what": "grit lantern flame",
+  "size": "48 x 96",
+  "spec": "6 sizes (rows) x 4 flicker frames, 12 x 16 each"
+ },
+ {
+  "file": "ui_sign.png",
+  "group": "Interface",
+  "what": "building name sign",
+  "size": "48 x 24",
+  "spec": "48 x 24, 9-slice with 8 px margins"
+ },
+ {
+  "file": "ui_button.png",
+  "group": "Interface",
+  "what": "button",
+  "size": "48 x 24",
+  "spec": "48 x 24, 9-slice with 6 px margins"
+ },
+ {
+  "file": "ui_button_hover.png",
+  "group": "Interface",
+  "what": "button (focused)",
+  "size": "48 x 24",
+  "spec": "48 x 24, 9-slice with 6 px margins"
+ },
+ {
+  "file": "ui_button_pressed.png",
+  "group": "Interface",
+  "what": "button (pressed)",
+  "size": "48 x 24",
+  "spec": "48 x 24, 9-slice with 6 px margins"
+ },
+ {
+  "file": "ui_button_disabled.png",
+  "group": "Interface",
+  "what": "button (greyed out)",
+  "size": "48 x 24",
+  "spec": "48 x 24, 9-slice with 6 px margins"
  }
 ]

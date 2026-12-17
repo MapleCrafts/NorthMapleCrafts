@@ -142,6 +142,11 @@ func load_save() -> bool:
 		s["placed"] = {}
 	# Old Town streets (added in build 5): fill in for older saves, ints again after JSON
 	s["gates"] = (s.get("gates", []) as Array).map(func(v): return int(v))
+	for id in Data.NPCS:    # villagers who moved to town since this save was made
+		if not s["friend"].has(id):
+			s["friend"][id] = 0
+		if not s["livelihood"].has(id):
+			s["livelihood"][id] = 70
 	for id in Data.ITEMS:   # items added since this save was made
 		if not s["market"].has(id):
 			s["market"][id] = 1.0

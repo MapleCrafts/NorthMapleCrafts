@@ -31,7 +31,7 @@ func _initialize() -> void:
 		game.screens.close()
 		game.open_coop()
 		game.screens.close()
-		await wait(5.5)
+		await wait(8.0)   # the partner joins and goes to bed first
 		check(game.remotes.has("Wren"), "host sees the partner walking around")
 		game.go_to_sleep()
 		await wait(2.5)
@@ -39,6 +39,7 @@ func _initialize() -> void:
 		print("HOST players=%s sleeping=%s day=%d coal=%d" % [s["players"].keys(), s["sleeping"], s["day"], game.gs.count("coal")])
 		check(s["players"].has("Wren"), "host sees the partner in the save")
 		check(int(s["day"]) == 2, "the day ended once both slept")
+		await wait(4.0)   # stay up until the partner has checked its morning
 		quit(1 if fails > 0 else 0)
 	else:
 		await wait(1.0)

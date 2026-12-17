@@ -19,6 +19,10 @@ class Person extends Node2D:
 	var swing := 0.0      # seconds left on a sword swing (drawn as an arc)
 	var tool_id := ""     # the tool being swung (hoe, can, pickaxe...)
 	var tool_t := 0.0     # seconds left on that swing
+	var is_player := false
+	## Where the local player stands; name tags only show within NAME_RANGE of it.
+	static var focus := Vector2(-99999, -99999)
+	const NAME_RANGE := 110.0
 
 	func _process(delta: float) -> void:
 		walk += delta * (11.0 if moving else 0.0)
@@ -40,13 +44,13 @@ class Person extends Node2D:
 			draw_set_transform(Vector2(0, -20) + side * (10 + 8 * k), ang, Vector2(0.75, 0.75))
 			Art.icon(self, tool_id, Vector2.ZERO)
 			draw_set_transform(Vector2.ZERO)
-		if title != "":
-			Art.name_tag(self, title, -58)
+		if title != "" and (is_player or position.distance_to(focus) < NAME_RANGE):
+			Art.name_tag(self, title, -78)
 		if bubble or wants:
 			var bob := sin(walk * 0.0 + Time.get_ticks_msec() / 300.0) * 1.5
-			draw_circle(Vector2(0, -76 + bob), 8, Art.OUTLINE)
-			draw_circle(Vector2(0, -76 + bob), 7, Color(1, 0.82, 0.3) if wants else Color(1, 0.95, 0.75))
-			draw_string(ThemeDB.fallback_font, Vector2(-3.5 if wants else -2.5, -71 + bob), "?" if wants else "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.5, 0.2, 0.1))
+			draw_circle(Vector2(0, -92 + bob), 8, Art.OUTLINE)
+			draw_circle(Vector2(0, -92 + bob), 7, Color(1, 0.82, 0.3) if wants else Color(1, 0.95, 0.75))
+			draw_string(ThemeDB.fallback_font, Vector2(-3.5 if wants else -2.5, -87 + bob), "?" if wants else "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.5, 0.2, 0.1))
 
 ## A shopper who walks to a shelf, decides, and leaves.
 class Customer extends Person:
@@ -87,7 +91,8 @@ class Animal extends Node2D:
 
 	func _draw() -> void:
 		Art.animal(self, data["kind"], left, walk)
-		Art.name_tag(self, data["name"], -38)
+		if position.distance_to(Person.focus) < Person.NAME_RANGE:
+			Art.name_tag(self, data["name"], -38)
 		var ready: Array = data["ready"]
 		if ready.size() > 0:
 			draw_circle(Vector2(0, -58), 13, Art.OUTLINE)

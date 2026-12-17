@@ -267,6 +267,9 @@ def make_ambience():
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     make_sfx()
-    make_music()
     make_ambience()
+    # Dec 17: warmer music and calmer birds replace the first-pass versions
+    import music2
+    music2.make_songs(OUT)
+    music2.make_birds(OUT)
     print("wrote", len(os.listdir(OUT)), "files to", OUT)

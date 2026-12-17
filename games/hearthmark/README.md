@@ -1,4 +1,4 @@
-# Hearthmark (test build 5, stand-in art and sound)
+# Hearthmark (test build 6: real pixel art, stand-in sound)
 
 A store-centred life sim made in **Godot 4.3** (free, open source). All art is
 drawn in code for now, so the project has no image files yet.
@@ -92,16 +92,31 @@ makes every stand-in sound, tune and ambience loop.
 
 ## Art
 
-All art is pixel art at 16 px per map tile, shown at 2x. `art/stand-in/` holds
-stand-in art made by `python3 tools/standin_art/make_standin_art.py` (needs
-Pillow). Put real art in `art/` with the same file name and it replaces the
-stand-in automatically. `art/art_list.json` lists every piece with its size.
+All art is pixel art at 16 px per map tile, shown at 2x, in one shared
+palette (cool purple shadows, warm highlights, outlines tinted by the colour
+they touch). The game's art lives in `art/` and is made by
+`python3 tools/art/make_art.py` (needs Pillow). Each part of the art has its
+own module in `tools/art/` (characters in `people.py` + `cast.py`, grass,
+dirt and paving in `ground.py`, buildings in `buildings2.py` built from the
+kit in `house.py` (walls, roofs, windows, doors, chimneys), and so on; see the
+top of `make_art.py`). `python3 tools/art/buildings2.py <name>` previews one
+building at 5x in /tmp. `art/art_list.json` lists every piece, its size and layout.
 
-## Drop-in art (older notes)
+People are sheets of 6 x 4 frames of 20 x 36 px (rows: down, left, right, up;
+columns: stand, step, stand, step, then two breathing-idle frames; feet on
+row 34). `art.gd` plays columns 0-3 when walking and 4-5 when standing, and
+the talk box shows the front idle as a portrait. Characters are paper dolls:
+a body (`w` slim woman, `wc` curvy woman, `m` man, `mb` broad man, `c`
+child), a hair style (`hair_lib.py`), a beard, and clothes built from a few
+words (sleeve length, neckline, jeans/skirt/shorts, skirt length, jacket,
+hoodie, corset, legwear, pattern) plus hats and extras from `wear_lib.py`,
+each in any colour, so a new villager is one line in `cast.py`.
 
-Save a PNG into `art/` with the name the code asks for and it replaces the
-placeholder (see the top of `scripts/art.gd`). For example `art/npc_maren.png`
-(32 x 48, feet at bottom centre) replaces Maren's placeholder.
+To hand-edit a picture, put your copy in `art/custom/` with the same name:
+`make_art.py` copies those over its own output last. `art/stand-in/` (the old
+placeholders) is only used for a file that's missing from `art/`.
+UI frames (`ui_*.png`) are saved at 2x and drawn 1:1 as 9-slice boxes.
+The font is Pixelify Sans (`fonts/`, SIL Open Font License).
 
 ## Online co-op
 
