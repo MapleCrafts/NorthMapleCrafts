@@ -210,7 +210,7 @@ TORSO_WC2_S = T(4, 17, [
     ".yytttttT",
     "yyyttttTT",
     "yyttttTT.",
-    ".TTtttTT.",
+    "..TtttT..",
     "...tttT..",
 ])
 HIPS_W_S = T(6, 23, [
@@ -467,6 +467,9 @@ def style_pass(im, look, view):
             r = y - 17 - look.get("_hy", 0)
             if r == 0 and x <= 8:
                 c = _skin(mats, 2)
+        if m == "top" and part == "torso" and st.get("crop") and kind in ("w", "wc"):
+            if y - 17 - look.get("_hy", 0) == 5:
+                c = _skin(mats, shade)                       # a sliver of midriff above a low-rise waist
         if m == "top" and part == "torso" and sleeves == "none" and view in ("down", "up"):
             # straps: bare shoulders at the outer top corners
             r = y - 17 - look.get("_hy", 0)
@@ -524,7 +527,7 @@ def draw_skirt(im, look, view, swing, hy, sk):
     trim = sk.get("trim")
     kind = look["body"]
     child = kind == "c"
-    top = (27 if child else 22) + hy
+    top = (27 if child else 22) + hy + (1 if sk.get("rise") == "low" else 0)
     hem = {"mini": 26, "short": 27, "knee": 29, "midi": 31, "long": 33}[sk.get("length", "knee")] + (5 if child else 0)
     hem = min(hem, 33)
     flare = sk.get("flare", 0.33)
@@ -578,6 +581,10 @@ def draw_skirt(im, look, view, swing, hy, sk):
             # side view (facing left): the back (right) flares out over the hips more than the front
             front = 6 - int(k * flare * 0.5)
             back = (14 if kind == "wc" else 13) + int(k * flare * 0.9)
+            if sk.get("rise") == "low":
+                # hip-hugging: snug at the top, a gentle flare to the hem
+                front = 6 - int(k * flare * 0.4)
+                back = 14 + int(k * flare * 0.4)
             sw = swing if t > 0.55 else 0
             front += sw; back += sw
             if kick and k >= rows - 2:
@@ -664,8 +671,9 @@ def draw_corset(im, look, view, hy, cs):
     r = cs["ramp"]
     lace = cs.get("lace") or r
     top = 21 if look["body"] == "wc" else 20
+    end = 22 if look.get("style", {}).get("crop") else 23
     if view == "down":
-        for y in range(top, 23):
+        for y in range(top, end):
             for x in range(7, 13):
                 c = r[2]
                 if x == 7:
@@ -673,16 +681,16 @@ def draw_corset(im, look, view, hy, cs):
                 if x == 12:
                     c = r[1]
                 put(im, x, y + hy, c)
-        for y in range(top, 23):
+        for y in range(top, end):
             put(im, 9 + (y % 2), y + hy, lace[4])
         put(im, 8, top + hy, lace[3])
         put(im, 11, top + hy, lace[3])
     elif view == "up":
-        for y in range(top, 23):
+        for y in range(top, end):
             for x in range(7, 13):
                 put(im, x, y + hy, r[2] if x not in (7, 12) else r[1])
     else:
-        for y in range(top, 23):
+        for y in range(top, end):
             for x in range(8, 12):
                 put(im, x, y + hy, r[2] if x > 8 else r[3])
 
