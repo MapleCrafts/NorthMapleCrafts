@@ -157,10 +157,30 @@ static func name_tag(ci: CanvasItem, text: String, y: float) -> void:
 
 # ------------------------------------------------------------------ animals
 
+## How far above its feet an animal's name tag should sit.
+static func animal_top(kind: String) -> float:
+	var t := tex(kind)
+	return -(t.get_height() * 2.0 + 4.0) if t and t.get_width() > 48 else -38.0
+
 static func animal(ci: CanvasItem, kind: String, left: bool, walk: float) -> void:
 	shadow(ci, Vector2(0, 0), 16)
 	var t := tex(kind)
 	if t:
+		if t.get_width() > 48:
+			# 6-frame sheet (tools/art/animals2.py): 0-3 walking, 4-5 grazing
+			var fw := t.get_width() / 6
+			var f := 0
+			var moving := fmod(walk, 1000.0) != fmod(ci.get_meta("last_walk", -1.0), 1000.0)
+			ci.set_meta("last_walk", walk)
+			if moving and walk > 0:
+				f = int(walk / 1.5) % 4
+			else:
+				# standing: graze now and then, chewing between two frames
+				var ms := Time.get_ticks_msec() + int(ci.get_instance_id() % 5000)
+				if ms % 7000 < 3200:
+					f = 4 + (ms / 350) % 2
+			draw2x(ci, t, Vector2(0, 1), fw, f, 0, 0, left)
+			return
 		draw2x(ci, t, Vector2(0, 1), 24, int(walk / 1.5) % 2 if walk > 0 else 0, 0, 0, left)
 		return
 	var d := -1.0 if left else 1.0

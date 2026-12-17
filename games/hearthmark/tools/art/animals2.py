@@ -51,13 +51,14 @@ WALK = [((1, -1, -1, 1), 0), ((0, 0, 0, 0), -1), ((-1, 1, 1, -1), 0), ((0, 0, 0,
 
 def cow(frame=0, take="soft"):
     cute = take == "cute"
+    graze = frame >= 4
     W, H = (40, 30)
     im = new(W, H)
     white = ramp("ece6da", 2, 2)
     black = ramp("2a2228", 2, 2)
     pink = ramp("e8a0a0", 2, 2)
     hoof = hexc("2a2026")
-    offs, bob = WALK[frame % 4]
+    offs, bob = WALK[frame % 4] if not graze else ((0, 0, 0, 0), 0)
     by = 14 + bob
     if cute:
         bx, brx, bry = 18, 11, 8
@@ -89,6 +90,10 @@ def cow(frame=0, take="soft"):
     leg(im, bx + 6 + offs[0], legy0 + 1, legy1, white, 3, hoof)
     # head
     hx, hy = (bx + brx + 3, by - 4) if not cute else (bx + brx + 2, by - 5)
+    if graze:
+        hx, hy = bx + brx + 2, by + 7 + (frame - 4)          # head down to the grass, chewing
+        for k in range(5):                                    # the neck reaching down
+            blob(im, bx + brx - 1 + k * 0.6, by + k * 1.4, 3.5, 3.5, white)
     hrx, hry = (4.5, 5) if not cute else (6, 6)
     blob(im, hx, hy, hrx, hry, white, flat=cute,
          pattern=lambda x, y, i: black[i] if (x < hx - 1 and y < hy - 1) else None)
@@ -107,11 +112,12 @@ def cow(frame=0, take="soft"):
 
 def sheep(frame=0, take="soft"):
     cute = take == "cute"
+    graze = frame >= 4
     W, H = 34, 26
     im = new(W, H)
     wool = ramp("f0ead8", 2, 2)
     face = ramp("3a3036", 2, 2)
-    offs, bob = WALK[frame % 4]
+    offs, bob = WALK[frame % 4] if not graze else ((0, 0, 0, 0), 0)
     by = 12 + bob
     bx = 15
     legy0, legy1 = by + 4, 23
@@ -127,6 +133,8 @@ def sheep(frame=0, take="soft"):
     for lx, o in ((bx - 6, offs[2]), (bx + 5, offs[0])):
         leg(im, lx + o, legy0 + 1, legy1, face, 2)
     hx, hy = (bx + 11, by - 2) if not cute else (bx + 11, by - 3)
+    if graze:
+        hx, hy = bx + 11, by + 7 + (frame - 4)
     blob(im, hx, hy, 3.5 if not cute else 4.5, 4 if not cute else 4.5, face, flat=cute)
     blob(im, hx - 1, hy - 3.5, 3 if not cute else 4, 1.8, wool, flat=True)    # wool tuft on the head
     put(im, hx - 4, hy - 1, face[1]); put(im, hx - 5, hy, face[1])            # ear
@@ -138,12 +146,13 @@ def sheep(frame=0, take="soft"):
 
 def chicken(frame=0, take="soft"):
     cute = take == "cute"
+    peck = frame >= 4
     W, H = 18, 18
     im = new(W, H)
     white = ramp("f4efe4", 2, 2)
     red = ramp("d03a30", 2, 2)
     yel = ramp("e8b040", 2, 2)
-    step = [0, -1, 0, -1][frame % 4]
+    step = [0, -1, 0, -1][frame % 4] if not peck else 0
     by = 9 + step
     # legs
     for k, lx in enumerate((7, 9)):
@@ -158,13 +167,23 @@ def chicken(frame=0, take="soft"):
     blob(im, 8, by + 1, 5.5 if not cute else 5.5, 4 if not cute else 4.5, white, flat=cute)
     # wing
     blob(im, 7, by + 1, 3, 2, [shift(c, -1) for c in white], flat=True)
-    hx, hy = 12, by - 3
+    hx, hy = (12, by - 3) if not peck else (13, by + 2 + (frame - 4) * 2)
     blob(im, hx, hy, 2.5 if not cute else 3.2, 2.5 if not cute else 3.2, white, flat=cute)
     put(im, hx - 1, hy - 3, red[2]); put(im, hx, hy - 3, red[3]); put(im, hx + 1, hy - 3, red[2]); put(im, hx, hy - 4, red[2])
     put(im, hx + 3, hy, yel[2]); put(im, hx + 4, hy, yel[1]) if cute else put(im, hx + 3, hy + 1, yel[1])
     put(im, hx + 1, hy + 2, red[2])                     # wattle
     put(im, hx + 1, hy - 1, (24, 16, 20, 255))
     return selout(im, 3 if not cute else 5)
+
+
+COLS = 6   # 4 walk frames, 2 grazing/pecking frames
+
+
+def sheet(fn):
+    return strip([fn(f, "soft") for f in range(COLS)])
+
+
+ANIMALS = {"cow": cow, "sheep": sheep, "chicken": chicken}
 
 
 if __name__ == "__main__":

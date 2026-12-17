@@ -246,7 +246,7 @@ class Animal extends Node2D:
 	func _draw() -> void:
 		Art.animal(self, data["kind"], left, walk)
 		if position.distance_to(Person.focus) < Person.NAME_RANGE:
-			Art.name_tag(self, data["name"], -38)
+			Art.name_tag(self, data["name"], Art.animal_top(data["kind"]))
 		var ready: Array = data["ready"]
 		if ready.size() > 0:
 			draw_circle(Vector2(0, -58), 13, Art.OUTLINE)

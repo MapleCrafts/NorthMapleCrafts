@@ -22,6 +22,7 @@ files there are copied over the generated ones last.
 import json, os, re, sys, shutil
 sys.path.insert(0, os.path.dirname(__file__))
 from pal import *
+import animals2
 import people, cast, tiles, nature, creatures, props, icons, icons32, buildings, buildings2, ui, stations, cottages, signs, interiors
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -75,8 +76,11 @@ for c in ("wheat", "cotton", "potato", "corn", "pumpkin"):
     save("crop_" + c, nature.crop(c), "Crops", c + " growing", "4 growth stages side by side, each 16 x 16 (sprout to ripe)")
 
 # ---------------------------------------------------------------- creatures
-save("cow", creatures.cow(), "Animals", "cow walking", "2 frames side by side, each 24 x 16, facing right (the game flips it)")
-save("sheep", creatures.sheep(), "Animals", "sheep walking", "2 frames side by side, each 24 x 16, facing right")
+# farm animals (animals2.py, Dec 17 "soft" style Alex picked): 6 frames each,
+# 4 walking + 2 grazing/pecking, facing right (the game flips it)
+for _kind, _fn in animals2.ANIMALS.items():
+    _im = animals2.sheet(_fn)
+    save(_kind, _im, "Animals", _kind + " walking and grazing", "6 frames side by side, each %d x %d: 4 walk + 2 graze, facing right" % (_im.width // 6, _im.height))
 save("hollow", creatures.hollow(), "Old Town monsters", "Hollow", "2 frames side by side, each 16 x 20")
 save("moth", creatures.moth(), "Old Town monsters", "rust-moth", "2 frames side by side, each 16 x 16")
 
