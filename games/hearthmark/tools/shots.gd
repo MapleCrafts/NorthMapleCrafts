@@ -12,6 +12,11 @@ const SPOTS := [
 	["smithy", "smith", Vector2i(73, 30)],
 	["lantern", "cook", Vector2i(69, 54)],
 	["shop", "tailor", Vector2i(121, 15)],
+	["ostby", "farmer", Vector2i(14, 46)],
+	["tailoring", "tailor", Vector2i(84, 32)],
+	["school", "tailor", Vector2i(27, 36)],
+	["reeves", "tailor", Vector2i(69, 17)],
+	["barn", "rancher", Vector2i(12, 22)],
 ]
 
 func _initialize() -> void:
@@ -20,7 +25,10 @@ func _initialize() -> void:
 	root.add_child(game)
 	for i in 5:
 		await process_frame
+	var only: Array = OS.get_cmdline_user_args().slice(1)
 	for s in SPOTS:
+		if only.size() > 0 and not only.has(s[0]):
+			continue
 		game.new_game(s[1])
 		game.screens.close()
 		game.teleport(s[2])
@@ -30,6 +38,9 @@ func _initialize() -> void:
 		var img := root.get_viewport().get_texture().get_image()
 		img.save_png("%s/%s.png" % [out, s[0]])
 		print("saved ", s[0])
+	if only.size() > 0:
+		quit(0)
+		return
 	# a conversation box, to check the menu art and font
 	game.new_game("tailor")
 	game.screens.close()

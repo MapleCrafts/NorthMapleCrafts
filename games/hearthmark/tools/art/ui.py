@@ -96,12 +96,40 @@ def button(state):
         put(im, x, y, (0, 0, 0, 0))
     return im
 
+def sign():
+    """A painted shop-sign plank: warm wood, a dark rim, iron nails in the corners."""
+    w, h = 24, 12
+    im = new(w, h)
+    pl = [hexc(c) for c in ("2a1812", "4a2c1e", "6e4428", "8e5a32", "a8703e", "c08a4e", "d8a866")]
+    for y in range(h):
+        for x in range(w):
+            edge = min(x, y, w - 1 - x, h - 1 - y)
+            if edge == 0:
+                c = pl[0]
+            elif edge == 1:
+                c = pl[5] if (y == 1 or x == 1) else pl[2]
+            else:
+                c = pl[4]
+                if y == 5:
+                    c = pl[3]           # the joint between the two boards
+                elif y == 6:
+                    c = pl[5]
+                elif (x * 3 + y * 7) % 11 == 0:
+                    c = pl[3]           # grain
+            put(im, x, y, c)
+    for (x, y) in ((0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)):
+        put(im, x, y, (0, 0, 0, 0))
+    for (x, y) in ((2, 2), (w - 3, 2), (2, h - 3), (w - 3, h - 3)):
+        put(im, x, y, hexc("4c4a5a"))
+    return im
+
 def all_ui():
     return {
         "ui_panel": (x2(frame(24, 24)), "panel / dialog box frame", "48 x 48, 9-slice with 12 px margins"),
         "ui_panel_light": (x2(frame(24, 24, hexc("e8d8b8"), hexc("dccaa6"), True, 250)), "parchment panel", "48 x 48, 9-slice with 12 px margins"),
         "ui_slot": (x2(slot()), "hotbar / inventory slot", "48 x 48"),
         "ui_slot_selected": (x2(slot(True)), "selected slot", "48 x 48"),
+        "ui_sign": (x2(sign()), "building name sign", "48 x 24, 9-slice with 8 px margins"),
         "ui_button": (x2(button("normal")), "button", "48 x 24, 9-slice with 6 px margins"),
         "ui_button_hover": (x2(button("hover")), "button (focused)", "48 x 24, 9-slice with 6 px margins"),
         "ui_button_pressed": (x2(button("pressed")), "button (pressed)", "48 x 24, 9-slice with 6 px margins"),

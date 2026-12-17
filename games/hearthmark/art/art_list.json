@@ -1263,50 +1263,50 @@
   "file": "building_whitlock_barn.png",
   "group": "Buildings",
   "what": "Whitlock Barn",
-  "size": "164 x 136",
-  "spec": "164 x 136: the footprint (10 x 8 tiles) plus 2 px each side and 8 px on top. Door at the same place."
+  "size": "172 x 170",
+  "spec": "172 x 170: the footprint (10 x 8 tiles) plus 6 px each side and 26 px on top; drawn by its bottom centre"
  },
  {
   "file": "building_ostby_house.png",
   "group": "Buildings",
   "what": "Ostby House",
-  "size": "116 x 120",
-  "spec": "116 x 120: the footprint (7 x 7 tiles) plus 2 px each side and 8 px on top. Door at the same place."
+  "size": "124 x 138",
+  "spec": "124 x 138: the footprint (7 x 7 tiles) plus 6 px each side and 26 px on top; drawn by its bottom centre"
  },
  {
   "file": "building_strand_smithy.png",
   "group": "Buildings",
   "what": "Strand Smithy",
-  "size": "132 x 120",
-  "spec": "132 x 120: the footprint (8 x 7 tiles) plus 2 px each side and 8 px on top. Door at the same place."
+  "size": "140 x 138",
+  "spec": "140 x 138: the footprint (8 x 7 tiles) plus 6 px each side and 26 px on top; drawn by its bottom centre"
  },
  {
   "file": "building_varga_tailoring.png",
   "group": "Buildings",
   "what": "Varga Tailoring",
-  "size": "132 x 120",
-  "spec": "132 x 120: the footprint (8 x 7 tiles) plus 2 px each side and 8 px on top. Door at the same place."
+  "size": "140 x 138",
+  "spec": "140 x 138: the footprint (8 x 7 tiles) plus 6 px each side and 26 px on top; drawn by its bottom centre"
  },
  {
   "file": "building_the_lantern.png",
   "group": "Buildings",
   "what": "The Lantern",
-  "size": "180 x 136",
-  "spec": "180 x 136: the footprint (11 x 8 tiles) plus 2 px each side and 8 px on top. Door at the same place."
+  "size": "188 x 154",
+  "spec": "188 x 154: the footprint (11 x 8 tiles) plus 6 px each side and 26 px on top; drawn by its bottom centre"
  },
  {
   "file": "building_schoolhouse.png",
   "group": "Buildings",
   "what": "Schoolhouse",
-  "size": "116 x 104",
-  "spec": "116 x 104: the footprint (7 x 6 tiles) plus 2 px each side and 8 px on top. Door at the same place."
+  "size": "124 x 122",
+  "spec": "124 x 122: the footprint (7 x 6 tiles) plus 6 px each side and 26 px on top; drawn by its bottom centre"
  },
  {
   "file": "building_reeves_house.png",
   "group": "Buildings",
   "what": "Reeve's House",
-  "size": "116 x 104",
-  "spec": "116 x 104: the footprint (7 x 6 tiles) plus 2 px each side and 8 px on top. Door at the same place."
+  "size": "124 x 122",
+  "spec": "124 x 122: the footprint (7 x 6 tiles) plus 6 px each side and 26 px on top; drawn by its bottom centre"
  },
  {
   "file": "ui_panel.png",
@@ -1335,6 +1335,13 @@
   "what": "selected slot",
   "size": "48 x 48",
   "spec": "48 x 48"
+ },
+ {
+  "file": "ui_sign.png",
+  "group": "Interface",
+  "what": "building name sign",
+  "size": "48 x 24",
+  "spec": "48 x 24, 9-slice with 8 px margins"
  },
  {
   "file": "ui_button.png",

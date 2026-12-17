@@ -21,7 +21,7 @@ files there are copied over the generated ones last.
 import json, os, re, sys, shutil
 sys.path.insert(0, os.path.dirname(__file__))
 from pal import *
-import people, cast, tiles, nature, creatures, props, icons, buildings, ui
+import people, cast, tiles, nature, creatures, props, icons, buildings, buildings2, ui
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT = os.path.join(ROOT, "art")
@@ -105,6 +105,11 @@ for k, (fn, what) in props.PROPS.items():
     save("prop_" + k, im, "Props", what, "%d x %d, bottom aligned on its tile" % im.size)
 save("prop_lamp_off", props.lamp(False), "Props", "street lamp, unlit (Old Town)", "16 x 34")
 for name, (fn, what, (tw, th)) in buildings.BUILDINGS.items():
+    if name in buildings2.BUILDINGS2:
+        # second-pass building (house.py kit): footprint + 6 px each side + 26 px on top
+        im = buildings2.BUILDINGS2[name]()
+        save(name, im, "Buildings", what, "%d x %d: the footprint (%d x %d tiles) plus 6 px each side and 26 px on top; drawn by its bottom centre" % (im.width, im.height, tw, th))
+        continue
     im = fn()
     save(name, im, "Buildings", what, "%d x %d: the footprint (%d x %d tiles) plus 2 px each side and 8 px on top. Door at the same place." % (im.width, im.height, tw, th))
 

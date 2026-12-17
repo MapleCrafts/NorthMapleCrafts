@@ -285,8 +285,11 @@ static func building(ci: CanvasItem, px: Rect2, wall: Color, roof: Color, door: 
 	ci.draw_rect(Rect2(px.position + Vector2(8, 10), px.size), Color(0, 0, 0, 0.2))
 	var bt := tex("building_" + slug(label))
 	if bt:
-		ci.draw_texture_rect(bt, Rect2(px.position - Vector2(4, 16), Vector2(bt.get_width(), bt.get_height()) * 2), false)
-		sign_plank(ci, px, roof_h, label)
+		# the image's bottom centre sits on the footprint's bottom centre
+		var sz := Vector2(bt.get_width(), bt.get_height()) * 2
+		ci.draw_texture_rect(bt, Rect2(Vector2(px.position.x + px.size.x / 2 - sz.x / 2, px.end.y - sz.y), sz), false)
+		var at: Vector2 = SIGN_AT.get(label, Vector2(px.size.x / 2, roof_h - 16) / 2)
+		sign_plank(ci, px, at * 2, label)
 		return
 	# wall planks
 	ci.draw_rect(px, OUTLINE)
@@ -329,13 +332,23 @@ static func building(ci: CanvasItem, px: Rect2, wall: Color, roof: Color, door: 
 	ci.draw_rect(Rect2(door.x + 4, door.y - 2, 24, 34), Color(0.38, 0.22, 0.12))
 	ci.draw_line(Vector2(door.x + 16, door.y - 2), Vector2(door.x + 16, door.y + 32), Color(0.28, 0.16, 0.08), 2)
 	ci.draw_circle(Vector2(door.x + 22, door.y + 16), 2, Color(0.9, 0.75, 0.35))
-	sign_plank(ci, px, roof_h, label)
+	sign_plank(ci, px, Vector2(px.size.x / 2, roof_h - 16), label)
 
 ## Building names stay as text so they're easy to change.
-static func sign_plank(ci: CanvasItem, px: Rect2, roof_h: float, label: String) -> void:
+## Where each building's name plank hangs: its centre, in art pixels from the
+## footprint's top-left (buildings not listed get one in the middle of the roof).
+const SIGN_AT := {"Ostby House": Vector2(28, 57), "Strand Smithy": Vector2(34, 55), "Varga Tailoring": Vector2(30, 54), "The Lantern": Vector2(87, 52), "Schoolhouse": Vector2(28, 45), "Reeve's House": Vector2(28, 40), "Whitlock Barn": Vector2(80, 60)}
+
+static func sign_plank(ci: CanvasItem, px: Rect2, centre: Vector2, label: String) -> void:
 	var f := ThemeDB.fallback_font
-	var w := f.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x + 16
-	var sp := Vector2(px.position.x + px.size.x / 2 - w / 2, px.position.y + roof_h - 26)
+	var w := f.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x + 22
+	var sp := px.position + centre - Vector2(w / 2, 12)
+	var sb := ui_box("sign", 8, 0)
+	if sb:
+		sb.draw(ci.get_canvas_item(), Rect2(sp, Vector2(w, 24)))
+		ci.draw_string(f, sp + Vector2(11, 18), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.16, 0.09, 0.06, 0.55))
+		ci.draw_string(f, sp + Vector2(11, 17), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1.0, 0.93, 0.78))
+		return
 	ci.draw_rect(Rect2(sp - Vector2(2, 2), Vector2(w + 4, 24)), OUTLINE)
 	ci.draw_rect(Rect2(sp, Vector2(w, 20)), Color(0.78, 0.62, 0.4))
 	ci.draw_string(f, sp + Vector2(8, 15), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.2, 0.12, 0.08))
