@@ -72,7 +72,7 @@ func new_game(trade: String, host_name: String) -> void:
 		"town_projects": [],          # reserved for town building
 		"unlocked_areas": ["town"],   # reserved for map expansions
 	}
-	for i in Data.HOTBAR:
+	for i in Data.INV_SIZE:
 		s["inv"].append(null)
 	for i in Data.SHELVES:
 		s["shelves"].append({"id": "", "n": 0, "tier": 1})
@@ -170,6 +170,8 @@ func load_save() -> bool:
 	for it in s["inv"]:
 		if it != null:
 			it["n"] = int(it["n"])
+	while (s["inv"] as Array).size() < Data.INV_SIZE:   # older saves had a 14-slot pack
+		s["inv"].append(null)
 	for sh in s["shelves"]:
 		sh["n"] = int(sh["n"])
 		sh["tier"] = int(sh["tier"])

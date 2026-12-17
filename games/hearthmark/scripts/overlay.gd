@@ -53,7 +53,7 @@ func _draw() -> void:
 			draw_set_transform(Vector2.ZERO)
 	if s.get("trough", 0) > 0:
 		draw_string(ThemeDB.fallback_font, Vector2(game.world.TROUGH_TILE) * T + Vector2(10, 4), "%d" % int(s["trough"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color.WHITE)
-	if not game.menu.is_open() and not game.in_title:
+	if not game.ui_busy() and not game.in_title:
 		var tt: Vector2i = game.target_tile()
 		var r := Rect2(Vector2(tt) * T, Vector2(T, T))
 		draw_rect(r, Color(1, 1, 1, 0.12))

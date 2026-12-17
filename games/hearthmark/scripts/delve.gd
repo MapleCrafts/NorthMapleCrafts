@@ -191,7 +191,7 @@ func blocks(t: Vector2i) -> bool:
 # ============================================================ every frame
 
 func _process(delta: float) -> void:
-	if not active or game.menu.is_open():
+	if not active or game.ui_busy():
 		return
 	invulnerable = maxf(0.0, invulnerable - delta)
 	if flare_left > 0:

@@ -8,7 +8,8 @@ extends Control
 const Data = preload("res://scripts/data.gd")
 const Art = preload("res://scripts/art.gd")
 
-const SLOT := 50.0   # hotbar slot size in pixels
+const SLOT := 52.0   # hotbar slot size in pixels
+const GAP := 4.0     # space between hotbar slots
 
 var game   # main.gd
 var flash := 0.0        # seconds left on the "+45" next to your coins
@@ -22,13 +23,44 @@ func _process(delta: float) -> void:
 	flash = maxf(0.0, flash - delta)
 	queue_redraw()
 
-func panel(r: Rect2) -> void:
-	var sb: StyleBox = Art.panel_box()
-	if sb:
-		draw_style_box(sb, r.grow(4))
-		return
-	draw_rect(r, Color(0.12, 0.09, 0.07, 0.84))
-	draw_rect(r, Color(0.86, 0.7, 0.45, 0.9), false, 2.0)
+## The look of every HUD box (Dec 17 redesign): a soft, rounded, warm-dark
+## card with a thin brass edge and a drop shadow. Change the colours here.
+const CARD_BG := Color(0.11, 0.085, 0.075, 0.88)
+const CARD_EDGE := Color(0.83, 0.66, 0.42, 0.85)
+const GOLD := Color(1.0, 0.84, 0.45)
+const CREAM := Color(1.0, 0.96, 0.88)
+const MUTED := Color(1.0, 0.94, 0.85, 0.62)
+var _cards := {}
+var bold: Font = load("res://fonts/Nunito-ExtraBold.ttf")
+
+func card_style(radius: int, alpha := 1.0) -> StyleBoxFlat:
+	var key := "%d_%.2f" % [radius, alpha]
+	if not _cards.has(key):
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(CARD_BG.r, CARD_BG.g, CARD_BG.b, CARD_BG.a * alpha)
+		sb.border_color = Color(CARD_EDGE.r, CARD_EDGE.g, CARD_EDGE.b, CARD_EDGE.a * alpha)
+		sb.set_border_width_all(2)
+		sb.set_corner_radius_all(radius)
+		sb.shadow_color = Color(0, 0, 0, 0.32 * alpha)
+		sb.shadow_size = 6
+		sb.shadow_offset = Vector2(0, 3)
+		sb.anti_aliasing = true
+		_cards[key] = sb
+	return _cards[key]
+
+func panel(r: Rect2, radius := 12, alpha := 1.0) -> void:
+	draw_style_box(card_style(radius, alpha), r)
+	# a faint highlight along the top edge
+	draw_line(r.position + Vector2(radius, 3), Vector2(r.end.x - radius, r.position.y + 3), Color(1, 0.9, 0.7, 0.10 * alpha), 1.0)
+
+## A rounded pill (prompts, toasts, the area name).
+func pill(r: Rect2, alpha := 1.0) -> void:
+	panel(r, int(r.size.y / 2), alpha)
+
+## Text with a soft dark outline so it reads on any background.
+func btext(pos: Vector2, t: String, sz: int, col: Color = CREAM, width: float = -1, align := HORIZONTAL_ALIGNMENT_LEFT) -> void:
+	draw_string_outline(bold, pos, t, align, width, sz, 4, Color(0.05, 0.03, 0.02, 0.55 * col.a))
+	draw_string(bold, pos, t, align, width, sz, col)
 
 func text(pos: Vector2, t: String, size: int, col: Color = Color.WHITE, width: float = -1, align := HORIZONTAL_ALIGNMENT_LEFT) -> void:
 	draw_string(ThemeDB.fallback_font, pos, t, align, width, size, col)
@@ -38,11 +70,12 @@ func text_width(t: String, size: int) -> float:
 
 ## Where the hotbar sits on screen (also used for mouse clicks).
 func hotbar_rect() -> Rect2:
-	return Rect2(size.x / 2 - Data.HOTBAR * SLOT / 2, size.y - 80, Data.HOTBAR * SLOT, SLOT)
+	var w := Data.HOTBAR * (SLOT + GAP) - GAP
+	return Rect2(size.x / 2 - w / 2, size.y - SLOT - 22, w, SLOT)
 
 func hotbar_slot_at(pos: Vector2) -> int:
 	var r := hotbar_rect()
-	return int((pos.x - r.position.x) / SLOT) if r.has_point(pos) else -1
+	return int((pos.x - r.position.x) / (SLOT + GAP)) if r.has_point(pos) else -1
 
 func _draw() -> void:
 	if game != null and game.in_title:
@@ -54,16 +87,21 @@ func _draw() -> void:
 	draw_clock(s)
 	draw_area()
 	draw_lantern()
-	draw_hotbar(s)
-	draw_prompt()
+	var packed: bool = game.pack != null and game.pack.visible
+	if not packed:
+		draw_hotbar(s)
+		draw_prompt()
 	var roster_h := draw_roster(s)
-	draw_goals(s, roster_h)
+	if not packed:
+		draw_goals(s, roster_h)
 	if game.in_delve():
 		draw_health()
 	draw_toasts()
 	if game.settings_hints:
-		var hint := "A act   X use   LB / RB item   Y skills   Start help   B pause" if game.using_pad else "E act   Space use   Q / R or wheel: item   K skills   H help   Esc pause"
-		text(Vector2(size.x - 16 - text_width(hint, 12), size.y - 8), hint, 12, Color(1, 1, 1, 0.55))
+		var hint: Array = ["A act   X use   LB / RB item   Back pack", "Y skills   Start help   B pause"] if game.using_pad else ["E act   Space use   Q / R item   I pack", "K skills   H help   Esc pause"]
+		if not packed:
+			btext(Vector2(16, size.y - 28), hint[0], 12, Color(1, 0.96, 0.88, 0.55))
+			btext(Vector2(16, size.y - 11), hint[1], 12, Color(1, 0.96, 0.88, 0.55))
 	if s["rain"] and not game.indoors() and not game.in_delve():
 		if int(s["season"]) == 3:   # winter: snow instead of rain
 			for i in 110:
@@ -113,36 +151,99 @@ func draw_logo() -> void:
 ## Health only matters below, in the Old Town.
 func draw_health() -> void:
 	var hp: int = game.delve.hp
-	var r := Rect2(16, 144, 260, 34)
-	panel(r)
-	text(Vector2(28, 167), "Health", 16)
-	draw_rect(Rect2(96, 154, 166, 14), Color(0.25, 0.08, 0.08))
-	draw_rect(Rect2(96, 154, 166.0 * clampf(hp / 100.0, 0, 1), 14), Color(0.85, 0.25, 0.25))
+	var r := Rect2(16, 158, 236, 34)
+	pill(r)
+	btext(Vector2(32, 181), "Health", 14, CREAM)
+	var bar := Rect2(96, 169, 140, 12)
+	var bg := StyleBoxFlat.new()
+	bg.set_corner_radius_all(6)
+	bg.bg_color = Color(0.25, 0.08, 0.08)
+	bg.anti_aliasing = true
+	draw_style_box(bg, bar)
+	var fg := bg.duplicate()
+	fg.bg_color = Color(0.9, 0.3, 0.28)
+	draw_style_box(fg, Rect2(bar.position, Vector2(bar.size.x * clampf(hp / 100.0, 0, 1), bar.size.y)))
 
 func draw_clock(s: Dictionary) -> void:
-	panel(Rect2(16, 16, 260, 92))
+	var r := Rect2(16, 16, 236, 104)
+	panel(r, 14)
 	var m: int = s["minutes"]
+	# date line: a little season dot, then "Spring 1  ·  Year 1"
+	var season := int(s["season"])
+	var scol: Color = [Color(0.55, 0.85, 0.45), Color(1.0, 0.78, 0.3), Color(0.95, 0.5, 0.2), Color(0.7, 0.85, 1.0)][season]
+	draw_circle(Vector2(34, 37), 6, scol)
+	draw_arc(Vector2(34, 37), 6, 0, TAU, 20, Color(0, 0, 0, 0.35), 1.5, true)
+	btext(Vector2(48, 43), "%s %d" % [Data.SEASONS[season], s["day"]], 17, CREAM)
+	btext(Vector2(48, 43), "Year %d" % s["year"], 13, MUTED, r.size.x - 46, HORIZONTAL_ALIGNMENT_RIGHT)
+	# big time, with a weather glyph
+	btext(Vector2(28, 78), game.gs.time_text(), 26, GOLD)
+	weather_icon(Vector2(r.end.x - 30, 68), s)
+	# coins
+	draw_line(Vector2(28, 90), Vector2(r.end.x - 14, 90), Color(1, 0.9, 0.7, 0.12), 1.0)
+	coin_icon(Vector2(36, 105))
+	btext(Vector2(48, 111), "%d" % s["coins"], 17, Color(1, 0.88, 0.4))
+	if flash > 0:
+		var a: float = clampf(flash / 0.5, 0.0, 1.0)
+		btext(Vector2(56 + bold.get_string_size("%d" % s["coins"], HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x, 111 - (1.6 - flash) * 6), "+%d" % flash_amount, 16, Color(0.6, 1, 0.5, a))
+	# store status pill under the card
 	var open: bool = m >= Data.SHOP_OPEN and m < Data.SHOP_CLOSE
 	var stocked := 0
 	for sh in s["shelves"]:
 		if sh["id"] != "":
 			stocked += 1
-	var store := ("Store open" if open else ("Store opens at 9 AM" if m < Data.SHOP_OPEN else "Store closed")) + "   shelves %d/%d" % [stocked, s["shelves"].size()]
-	panel(Rect2(16, 112, 260, 26))
-	text(Vector2(28, 131), store, 13, Color(0.7, 1, 0.6) if open and stocked > 0 else Color(1, 1, 1, 0.75))
-	text(Vector2(30, 44), game.gs.date_text(), 18)
-	var weather := ("   Snow" if int(s["season"]) == 3 else "   Rain") if s["rain"] else "   Clear"
-	text(Vector2(30, 70), game.gs.time_text() + weather, 18, Color(1, 0.92, 0.7))
-	text(Vector2(30, 96), "%d coins" % s["coins"], 18, Color(1, 0.85, 0.3))
-	if flash > 0:
-		var a := clampf(flash / 0.5, 0.0, 1.0)
-		text(Vector2(40 + text_width("%d coins" % s["coins"], 18), 96 - (1.6 - flash) * 6), "+%d" % flash_amount, 18, Color(0.6, 1, 0.5, a))
+	var store := ("Store open" if open else ("Opens 9 AM" if m < Data.SHOP_OPEN else "Store closed")) + "  ·  shelves %d/%d" % [stocked, s["shelves"].size()]
+	var pr := Rect2(16, 126, 236, 26)
+	pill(pr, 0.9)
+	draw_circle(Vector2(32, 139), 4, Color(0.55, 0.95, 0.45) if open else Color(0.9, 0.45, 0.35))
+	btext(Vector2(42, 144), store, 13, CREAM if open else MUTED)
 
+func coin_icon(c: Vector2) -> void:
+	draw_circle(c, 7, Color(0.6, 0.38, 0.08))
+	draw_circle(c + Vector2(0, -0.5), 6, Color(1.0, 0.78, 0.25))
+	draw_circle(c + Vector2(-1.5, -2), 2.2, Color(1, 0.95, 0.7, 0.8))
+
+func weather_icon(c: Vector2, s: Dictionary) -> void:
+	if not s["rain"]:
+		var night: bool = int(s["minutes"]) >= 1140 or int(s["minutes"]) < 360
+		if night:
+			draw_circle(c, 9, Color(0.95, 0.92, 0.75))
+			draw_circle(c + Vector2(4, -3), 8, CARD_BG.lerp(Color(0.11, 0.085, 0.075), 0.0))
+		else:
+			for i in 8:
+				var a: float = TAU * i / 8.0 + game.anim * 0.3
+				draw_line(c + Vector2(cos(a), sin(a)) * 11, c + Vector2(cos(a), sin(a)) * 14, Color(1, 0.82, 0.3), 2.0, true)
+			draw_circle(c, 8, Color(1, 0.8, 0.28))
+			draw_circle(c + Vector2(-2, -2), 3, Color(1, 0.95, 0.7, 0.7))
+		return
+	var cloud := Color(0.86, 0.88, 0.94)
+	draw_circle(c + Vector2(-6, 0), 6, cloud)
+	draw_circle(c + Vector2(1, -4), 8, cloud)
+	draw_circle(c + Vector2(8, 1), 5, cloud)
+	draw_rect(Rect2(c.x - 6, c.y, 14, 6), cloud)
+	var snow: bool = int(s["season"]) == 3
+	for i in 3:
+		var p := c + Vector2(-5 + i * 6, 11 + fmod(game.anim * 12.0 + i * 3.0, 6.0))
+		if snow:
+			draw_circle(p, 1.6, Color.WHITE)
+		else:
+			draw_line(p, p + Vector2(-1.5, 4), Color(0.55, 0.75, 1.0), 1.5, true)
+
+## The area name: a small pill at the top that shows when you enter a new
+## place and fades away after a few seconds.
+var _area := ""
+var _area_t := 0.0
 func draw_area() -> void:
 	var area: String = game.area_name
-	var w := text_width(area, 18) + 32
-	panel(Rect2(size.x / 2 - w / 2, 16, w, 34))
-	text(Vector2(size.x / 2 - w / 2, 40), area, 18, Color.WHITE, w, HORIZONTAL_ALIGNMENT_CENTER)
+	if area != _area:
+		_area = area
+		_area_t = 3.5
+	_area_t = maxf(0.0, _area_t - get_process_delta_time())
+	if _area_t <= 0.0:
+		return
+	var a: float = clampf(_area_t / 0.8, 0.0, 1.0)
+	var w := bold.get_string_size(area, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x + 40
+	pill(Rect2(size.x / 2 - w / 2, 18, w, 36), a)
+	btext(Vector2(size.x / 2 - w / 2, 43), area, 18, Color(CREAM.r, CREAM.g, CREAM.b, a), w, HORIZONTAL_ALIGNMENT_CENTER)
 
 ## Grit is a lantern whose flame burns down as you work.
 ## The grit gauge: a brass lantern on a glass oil tube (art/ui_grit_gauge.png,
@@ -227,38 +328,63 @@ func draw_lantern() -> void:
 
 func draw_hotbar(s: Dictionary) -> void:
 	var r := hotbar_rect()
-	panel(r.grow(8))
+	panel(r.grow(10), 16)
 	var inv: Array = s["inv"]
+	const KEYS := ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "="]
 	for i in Data.HOTBAR:
-		var sr := Rect2(r.position.x + i * SLOT + 2, r.position.y + 2, SLOT - 4, SLOT - 4)
-		var st: Texture2D = Art.tex("ui_slot_selected" if i == game.selected else "ui_slot")
-		if st:
-			draw_texture_rect(st, sr.grow(1), false)
-		else:
-			draw_rect(sr, Color(0.3, 0.24, 0.18))
-			if i == game.selected:
-				draw_rect(sr.grow(2), Color(1, 0.85, 0.3), false, 3.0)
+		var sel: bool = i == game.selected
+		var sr := Rect2(r.position.x + i * (SLOT + GAP), r.position.y, SLOT, SLOT)
+		if sel:
+			sr = sr.grow(2)
+			sr.position.y -= 4
+		draw_slot(sr, sel)
 		var it = inv[i]
 		if it != null:
-			Art.icon(self, it["id"], sr.get_center())
-			if Data.ITEMS[it["id"]]["kind"] != "tool":
-				text(sr.position + Vector2(4, 44), str(it["n"]), 13)
+			Art.icon(self, it["id"], sr.get_center() + Vector2(0, 1))
+			if Data.ITEMS[it["id"]]["kind"] != "tool" and int(it["n"]) > 1:
+				btext(Vector2(sr.position.x, sr.end.y - 5), str(it["n"]), 13, CREAM, sr.size.x - 5, HORIZONTAL_ALIGNMENT_RIGHT)
+		if not game.using_pad:
+			draw_string(bold, sr.position + Vector2(5, 13), KEYS[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(1, 0.94, 0.85, 0.35))
 	var sel = inv[game.selected]
-	var label: String = game.gs.item_name(sel["id"]) if sel != null else "Empty hands"
-	if sel != null and int(Data.ITEMS[sel["id"]].get("base", 0)) > 0:
-		label += "   (market %d)" % game.gs.market_price(sel["id"])
-	if sel != null and Data.ITEMS[sel["id"]]["kind"] == "food":
-		label += game.buttons("  (X / Space to eat, +%d grit)" % Data.ITEMS[sel["id"]]["grit"])
-	text(Vector2(r.position.x, r.position.y - 16), label, 16)
+	if sel == null:
+		return
+	var label: String = game.gs.item_name(sel["id"])
+	var extra := ""
+	if int(Data.ITEMS[sel["id"]].get("base", 0)) > 0:
+		extra = "market %d" % game.gs.market_price(sel["id"])
+	if Data.ITEMS[sel["id"]]["kind"] == "food":
+		extra += game.buttons("   X / Space: eat (+%d grit)" % Data.ITEMS[sel["id"]]["grit"])
+	var w := bold.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x + (bold.get_string_size(extra, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 14 if extra != "" else 0.0) + 32
+	var pr := Rect2(size.x / 2 - w / 2, r.position.y - 50, w, 28)
+	pill(pr, 0.92)
+	btext(Vector2(pr.position.x + 16, pr.position.y + 19), label, 15, GOLD)
+	if extra != "":
+		btext(Vector2(pr.position.x + 30 + bold.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x, pr.position.y + 19), extra, 12, MUTED)
+
+## One item slot: a soft inset square; the selected one glows gold.
+func draw_slot(sr: Rect2, sel: bool, hover := false) -> void:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.24, 0.19, 0.15, 0.95) if not sel else Color(0.36, 0.28, 0.18, 0.98)
+	sb.set_corner_radius_all(9)
+	sb.set_border_width_all(2)
+	sb.border_color = Color(1.0, 0.82, 0.38) if sel else (Color(0.9, 0.75, 0.5, 0.7) if hover else Color(0.05, 0.03, 0.02, 0.45))
+	sb.anti_aliasing = true
+	if sel:
+		sb.shadow_color = Color(1.0, 0.75, 0.3, 0.35)
+		sb.shadow_size = 6
+	draw_style_box(sb, sr)
+	# inner shade at the top so the slot looks set in
+	draw_line(sr.position + Vector2(8, 4), Vector2(sr.end.x - 8, sr.position.y + 4), Color(0, 0, 0, 0.18), 2.0)
 
 func draw_prompt() -> void:
 	var prompt: String = game.buttons(game.prompt_text())
 	if prompt == "":
 		return
-	var w := text_width(prompt, 16) + 28
-	var y := hotbar_rect().position.y - 64
-	panel(Rect2(size.x / 2 - w / 2, y, w, 30))
-	text(Vector2(size.x / 2 - w / 2, y + 21), prompt, 16, Color.WHITE, w, HORIZONTAL_ALIGNMENT_CENTER)
+	var w := bold.get_string_size(prompt, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x + 36
+	var sel_named: bool = game.gs.s["inv"][game.selected] != null
+	var y := hotbar_rect().position.y - (92 if sel_named else 52)
+	pill(Rect2(size.x / 2 - w / 2, y, w, 30))
+	btext(Vector2(size.x / 2 - w / 2, y + 21), prompt, 15, CREAM, w, HORIZONTAL_ALIGNMENT_CENTER)
 
 ## In co-op: who's here, their trade, and who's already in bed.
 func draw_roster(s: Dictionary) -> float:
@@ -280,24 +406,30 @@ func draw_goals(s: Dictionary, top: float) -> void:
 	var g: Dictionary = s.get("goals", {"all": true})
 	if g.has("all") or game.in_delve():
 		return
-	var r := Rect2(size.x - 300, 16 + top, 284, 34 + Data.GOALS.size() * 22)
-	panel(r)
-	text(Vector2(r.position.x + 12, r.position.y + 24), "First steps", 16, Color(1, 0.85, 0.5))
-	var y := r.position.y + 48
+	var r := Rect2(size.x - 292, 16 + top, 276, 44 + Data.GOALS.size() * 24)
+	panel(r, 14)
+	btext(Vector2(r.position.x + 16, r.position.y + 28), "First steps", 16, GOLD)
+	var y := r.position.y + 54
 	for e in Data.GOALS:
 		var done: bool = g.has(e[0])
-		draw_rect(Rect2(r.position.x + 12, y - 11, 11, 11), Color(1, 1, 1, 0.7), false, 1.5)
+		var box := Rect2(r.position.x + 16, y - 13, 14, 14)
+		var sb := StyleBoxFlat.new()
+		sb.set_corner_radius_all(4)
+		sb.anti_aliasing = true
+		sb.bg_color = Color(0.45, 0.75, 0.35) if done else Color(0, 0, 0, 0.25)
+		sb.set_border_width_all(0 if done else 2)
+		sb.border_color = Color(1, 0.94, 0.85, 0.5)
+		draw_style_box(sb, box)
 		if done:
-			draw_line(Vector2(r.position.x + 13, y - 6), Vector2(r.position.x + 17, y - 1), Color(0.6, 1, 0.5), 2)
-			draw_line(Vector2(r.position.x + 17, y - 1), Vector2(r.position.x + 24, y - 13), Color(0.6, 1, 0.5), 2)
-		text(Vector2(r.position.x + 30, y), e[1], 13, Color(1, 1, 1, 0.45) if done else Color.WHITE)
-		y += 22
+			draw_polyline(PackedVector2Array([box.position + Vector2(3, 7), box.position + Vector2(6, 10), box.position + Vector2(11, 3)]), Color.WHITE, 2.0, true)
+		btext(Vector2(r.position.x + 38, y), e[1], 13, MUTED if done else CREAM)
+		y += 24
 
 func draw_toasts() -> void:
-	var y := 188.0 if game.in_delve() else 148.0
+	var y := 202.0 if game.in_delve() else 162.0
 	for m in game.toasts:
-		var a := clampf(m["t"], 0.0, 1.0)
-		var w := text_width(m["text"], 16) + 24
-		draw_rect(Rect2(16, y, w, 28), Color(0.1, 0.08, 0.06, 0.78 * a))
-		text(Vector2(28, y + 20), m["text"], 16, Color(1, 1, 1, a))
-		y += 32
+		var a: float = clampf(m["t"], 0.0, 1.0)
+		var w := bold.get_string_size(m["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x + 32
+		pill(Rect2(16, y, w, 28), a * 0.95)
+		btext(Vector2(32, y + 19), m["text"], 14, Color(CREAM.r, CREAM.g, CREAM.b, a))
+		y += 34

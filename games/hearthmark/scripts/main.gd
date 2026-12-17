@@ -20,6 +20,7 @@ const WorldScript = preload("res://scripts/world.gd")
 const Actors = preload("res://scripts/actors.gd")
 const Routines = preload("res://scripts/routines.gd")
 const OverlayScript = preload("res://scripts/overlay.gd")
+const PackScript = preload("res://scripts/inventory.gd")
 const HudScript = preload("res://scripts/hud.gd")
 const MenuScript = preload("res://scripts/menu.gd")
 const Screens = preload("res://scripts/screens.gd")
@@ -52,6 +53,7 @@ var screens: Screens
 var world
 var overlay
 var hud
+var pack   # inventory.gd: the pack screen (I / Tab)
 var menu
 var net
 var delve            # the Old Town floors (runs on this machine only)
@@ -156,6 +158,12 @@ func _ready() -> void:
 	hud.set_anchors_preset(Control.PRESET_FULL_RECT)
 	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui.add_child(hud)
+	pack = PackScript.new()
+	pack.game = self
+	pack.set_anchors_preset(Control.PRESET_FULL_RECT)
+	pack.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	pack.visible = false
+	ui.add_child(pack)
 	menu = MenuScript.new()
 	menu.sfx = sfx
 	ui.add_child(menu)
@@ -212,13 +220,14 @@ func setup_input() -> void:
 		"move_up": [KEY_W, KEY_UP], "move_down": [KEY_S, KEY_DOWN],
 		"act": [KEY_E], "tool": [KEY_SPACE, KEY_C], "prev": [KEY_Q], "next": [KEY_R],
 		"skills": [KEY_K], "help": [KEY_H, KEY_F1], "back": [KEY_ESCAPE],
+		"pack": [KEY_I, KEY_TAB],
 	}
 	var pad := {
 		"move_left": JOY_BUTTON_DPAD_LEFT, "move_right": JOY_BUTTON_DPAD_RIGHT,
 		"move_up": JOY_BUTTON_DPAD_UP, "move_down": JOY_BUTTON_DPAD_DOWN,
 		"act": JOY_BUTTON_A, "tool": JOY_BUTTON_X, "prev": JOY_BUTTON_LEFT_SHOULDER,
 		"next": JOY_BUTTON_RIGHT_SHOULDER, "skills": JOY_BUTTON_Y, "help": JOY_BUTTON_START,
-		"back": JOY_BUTTON_B,
+		"back": JOY_BUTTON_B, "pack": JOY_BUTTON_BACK,
 	}
 	for action in keys:
 		if not InputMap.has_action(action):
@@ -245,6 +254,10 @@ func setup_input() -> void:
 		InputMap.action_add_event(pair[0], jb)
 
 # ============================================================ sessions
+
+## True while a menu or the pack is open: you stand still, and solo play pauses.
+func ui_busy() -> bool:
+	return menu.is_open() or (pack != null and pack.visible)
 
 func is_client() -> bool:
 	return net.is_client()
@@ -652,7 +665,9 @@ func _process(delta: float) -> void:
 	watch_pack()
 	shake = maxf(0.0, shake - delta * 3.0)
 	cam.offset = Vector2(randf_range(-1, 1), randf_range(-1, 1)) * 7.0 * shake * shake if settings_shake else Vector2.ZERO
-	if menu.is_open():
+	if menu.is_open() and pack.visible:
+		pack.close()
+	if ui_busy():
 		player.moving = false
 	else:
 		move_player(delta)
@@ -668,7 +683,7 @@ func _process(delta: float) -> void:
 	if is_client():
 		return
 	# Host: the clock. Solo play pauses while a menu is open; co-op never pauses.
-	var paused: bool = menu.is_open() and net.peer_to_name.is_empty()
+	var paused: bool = ui_busy() and net.peer_to_name.is_empty()
 	if paused:
 		return
 	minute_acc += delta
@@ -698,7 +713,7 @@ func sway_trees() -> void:
 func move_villagers(delta: float) -> void:
 	if walk_grid == null or in_delve():
 		return
-	var stop: bool = menu.is_open()
+	var stop: bool = ui_busy()
 	Routines.taken.clear()
 	Routines.taken[player_tile()] = player
 	for id in npcs:
@@ -1047,7 +1062,7 @@ func animal_in_front() -> int:
 	return best
 
 func prompt_text() -> String:
-	if menu.is_open():
+	if ui_busy():
 		return ""
 	var f := focus()
 	match f.get("kind", ""):
@@ -1153,6 +1168,10 @@ func buttons(text: String) -> String:
 func _unhandled_input(event: InputEvent) -> void:
 	if in_title:
 		return
+	if pack.visible and not menu.is_open():
+		pack.handle(event)
+		get_viewport().set_input_as_handled()
+		return
 	if menu.is_open():
 		if event.is_action_pressed("back") and menu.cooldown <= 0 and menu.last_title != "Sleeping":
 			sfx.play("menu_back")
@@ -1169,6 +1188,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		selected = (selected - 1 + Data.HOTBAR) % Data.HOTBAR
 	elif event.is_action_pressed("next"):
 		selected = (selected + 1) % Data.HOTBAR
+	elif event.is_action_pressed("pack"):
+		pack.open()
+		sfx.play("menu_ok")
 	elif event.is_action_pressed("skills"):
 		screens.skills()
 	elif event.is_action_pressed("help"):
@@ -1181,6 +1203,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			selected = k - KEY_1
 		elif k == KEY_0:
 			selected = 9
+		elif k == KEY_MINUS:
+			selected = 10
+		elif k == KEY_EQUAL:
+			selected = 11
 	elif event is InputEventMouseButton and event.pressed:
 		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
 			selected = (selected - 1 + Data.HOTBAR) % Data.HOTBAR
@@ -1395,7 +1421,8 @@ func _debug_cmd(args: Array) -> void:
 		"select": selected = int(p[1])
 		"act": act()
 		"use": use_tool(); tool_cooldown = 0.0
-		"close": screens.close()
+		"close": screens.close(); pack.close()
+		"pack": pack.open()
 		"sleep": go_to_sleep()
 		"night": run_night(false)
 		"partner": player_joined(p[1], p[2])

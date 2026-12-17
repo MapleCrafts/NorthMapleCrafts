@@ -32,11 +32,13 @@ class Portrait extends Control:
 	func _process(_d: float) -> void:
 		queue_redraw()
 	func _draw() -> void:
-		var bg: StyleBox = Art.ui_box("slot", 6)
-		if bg:
-			draw_style_box(bg, Rect2(Vector2.ZERO, size))
-		else:
-			draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, 0.25))
+		var bg := StyleBoxFlat.new()
+		bg.bg_color = Color(0.22, 0.17, 0.13)
+		bg.border_color = Color(0.83, 0.66, 0.42, 0.55)
+		bg.set_border_width_all(2)
+		bg.set_corner_radius_all(12)
+		bg.anti_aliasing = true
+		draw_style_box(bg, Rect2(Vector2.ZERO, size))
 		if t == null:
 			return
 		var fh := t.get_height() / 4
@@ -51,32 +53,59 @@ class Portrait extends Control:
 		draw_texture_rect_region(t, dst, src)
 
 func _ready() -> void:
-	var sb: StyleBox = Art.ui_box("panel", 12, 24)
-	if sb == null:
-		var flat := StyleBoxFlat.new()
-		flat.bg_color = Color(0.15, 0.11, 0.08, 0.97)
-		flat.border_color = Color(0.86, 0.7, 0.45)
-		flat.set_border_width_all(3)
-		flat.set_corner_radius_all(10)
-		flat.set_content_margin_all(22)
-		sb = flat
-	add_theme_stylebox_override("panel", sb)
-	# pixel-art buttons (art/ui_button*.png), if they're there
-	var looks := {"normal": "button", "hover": "button_hover", "focus": "button_hover", "pressed": "button_pressed", "disabled": "button_disabled"}
+	# Dec 17 restyle (Alex: "make all of the boxes look better and smoother"):
+	# a soft rounded card like the HUD's, rounded buttons, and Nunito text.
+	var flat := StyleBoxFlat.new()
+	flat.bg_color = Color(0.12, 0.09, 0.08, 0.96)
+	flat.border_color = Color(0.83, 0.66, 0.42, 0.9)
+	flat.set_border_width_all(2)
+	flat.set_corner_radius_all(18)
+	flat.set_content_margin_all(24)
+	flat.shadow_color = Color(0, 0, 0, 0.4)
+	flat.shadow_size = 12
+	flat.shadow_offset = Vector2(0, 4)
+	flat.anti_aliasing = true
+	add_theme_stylebox_override("panel", flat)
 	var theme_ := Theme.new()
+	theme_.default_font = load("res://fonts/Nunito-SemiBold.ttf")
+	var looks := {
+		"normal": [Color(0.25, 0.19, 0.14), Color(0.05, 0.03, 0.02, 0.5), 1],
+		"hover": [Color(0.4, 0.29, 0.17), Color(1.0, 0.82, 0.4), 2],
+		"focus": [Color(0.4, 0.29, 0.17), Color(1.0, 0.82, 0.4), 2],
+		"pressed": [Color(0.2, 0.15, 0.1), Color(1.0, 0.82, 0.4), 2],
+		"disabled": [Color(0.2, 0.16, 0.13, 0.6), Color(0, 0, 0, 0.2), 1],
+	}
 	for state in looks:
-		var b: StyleBoxTexture = Art.ui_box(looks[state], 6)
-		if b:
-			b = b.duplicate()
-			b.content_margin_left = 14
-			b.content_margin_right = 14
-			b.content_margin_top = 6
-			b.content_margin_bottom = 7
-			theme_.set_stylebox(state, "Button", b)
+		var b := StyleBoxFlat.new()
+		b.bg_color = looks[state][0]
+		b.border_color = looks[state][1]
+		b.set_border_width_all(looks[state][2])
+		b.set_corner_radius_all(10)
+		b.anti_aliasing = true
+		b.content_margin_left = 16
+		b.content_margin_right = 16
+		b.content_margin_top = 7
+		b.content_margin_bottom = 8
+		if state in ["hover", "focus"]:
+			b.shadow_color = Color(1.0, 0.75, 0.3, 0.22)
+			b.shadow_size = 5
+		theme_.set_stylebox(state, "Button", b)
+	var edit := StyleBoxFlat.new()
+	edit.bg_color = Color(0.07, 0.05, 0.04)
+	edit.border_color = Color(0.83, 0.66, 0.42, 0.6)
+	edit.set_border_width_all(1)
+	edit.set_corner_radius_all(8)
+	edit.set_content_margin_all(8)
+	edit.anti_aliasing = true
+	theme_.set_stylebox("normal", "LineEdit", edit)
+	var edit_f: StyleBoxFlat = edit.duplicate()
+	edit_f.border_color = Color(1.0, 0.82, 0.4)
+	theme_.set_stylebox("focus", "LineEdit", edit_f)
 	theme_.set_color("font_color", "Button", Color(0.98, 0.93, 0.82))
-	theme_.set_color("font_hover_color", "Button", Color(1, 0.95, 0.7))
-	theme_.set_color("font_focus_color", "Button", Color(1, 0.95, 0.7))
+	theme_.set_color("font_hover_color", "Button", Color(1, 0.9, 0.6))
+	theme_.set_color("font_focus_color", "Button", Color(1, 0.9, 0.6))
 	theme_.set_color("font_disabled_color", "Button", Color(0.6, 0.55, 0.5))
+	theme_.set_color("font_color", "Label", Color(1.0, 0.95, 0.87))
 	theme = theme_
 	custom_minimum_size = Vector2(640, 0)
 	visible = false
@@ -137,6 +166,7 @@ func open(title: String, text: String, options: Array) -> void:
 	if title != "":
 		var h := Label.new()
 		h.text = title
+		h.add_theme_font_override("font", load("res://fonts/Nunito-ExtraBold.ttf"))
 		h.add_theme_font_size_override("font_size", 26)
 		h.add_theme_color_override("font_color", Color(1, 0.85, 0.5))
 		head.add_child(h)

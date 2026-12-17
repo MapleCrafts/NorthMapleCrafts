@@ -19,7 +19,8 @@ const SECONDS_PER_MINUTE := 0.5  # real seconds per game minute (1 hour = 30 s)
 const SEASON_DAYS := 21
 const SEASONS := ["Spring", "Summer", "Autumn", "Winter"]
 const MAX_GRIT := 100            # "grit" is the lantern that work burns down
-const HOTBAR := 14               # inventory slots, all shown on the hotbar
+const HOTBAR := 12               # the first row of the pack, shown on the hotbar (keys 1-0, -, =)
+const INV_SIZE := 36             # the whole pack: 3 rows of 12 (press I or Tab to open it)
 const START_COINS := 300
 
 # --- The five trades ----------------------------------------------------------

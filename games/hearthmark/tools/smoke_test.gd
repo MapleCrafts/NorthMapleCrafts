@@ -27,6 +27,7 @@ func _initialize() -> void:
 		await play(trade)
 	await homes_and_friends()
 	await delves()
+	pack_screen()
 	print("%d failure(s)" % failures)
 	quit(1 if failures > 0 else 0)
 
@@ -344,6 +345,40 @@ func delves() -> void:
 	check(game.gs.count("potato") == 7 and s["chests"][ck].is_empty(), "took them back out")
 	game.do("pickup", {"home": "out", "tile": ct})
 	check(game.gs.placed_at("out", ct) == "" and game.gs.count("chest") == 1, "an empty chest picks up")
+
+## The pack screen: move, split, merge, swap, bin and sort (Dec 17).
+func pack_screen() -> void:
+	game.new_game("tailor")
+	game.screens.close()
+	var inv: Array = game.gs.s["inv"]
+	check(inv.size() == Data.INV_SIZE, "the pack has 36 slots")
+	game.gs.add_item("potato", 10)
+	var a := slot_of("potato")
+	game.do("inv_move", {"a": a, "b": 20, "n": 10})
+	check(inv[a] == null and inv[20]["id"] == "potato", "moved a stack into the pack")
+	game.do("inv_move", {"a": 20, "b": 21, "n": 4})
+	check(int(inv[20]["n"]) == 6 and int(inv[21]["n"]) == 4, "split a stack")
+	game.do("inv_move", {"a": 21, "b": 20, "n": 4})
+	check(int(inv[20]["n"]) == 10 and inv[21] == null, "merged it back")
+	game.gs.add_item("hoe", 1)
+	var tool_slot := -1
+	for i in Data.HOTBAR:
+		if inv[i] != null and Data.ITEMS[inv[i]["id"]]["kind"] == "tool":
+			tool_slot = i
+			break
+	game.do("inv_move", {"a": 20, "b": tool_slot, "n": 10})
+	check(inv[tool_slot]["id"] == "potato" and inv[20] != null and Data.ITEMS[inv[20]["id"]]["kind"] == "tool", "swapped with a tool")
+	game.do("inv_trash", {"a": 20, "n": 1})
+	check(inv[20] != null, "tools can't be binned")
+	game.do("inv_trash", {"a": tool_slot, "n": 3})
+	check(int(inv[tool_slot]["n"]) == 7, "binned 3 potatoes")
+	game.gs.add_item("cotton", 2)
+	game.do("inv_move", {"a": slot_of("cotton"), "b": 35, "n": 0})
+	game.do("inv_sort")
+	check(inv[35] == null and inv[Data.HOTBAR] != null, "sorting packs the rows to the front")
+	game.pack.open()
+	check(game.ui_busy(), "the pack pauses play")
+	game.pack.close()
 
 func slot_of(id: String) -> int:
 	var inv: Array = game.gs.s["inv"]

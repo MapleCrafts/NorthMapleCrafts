@@ -64,8 +64,76 @@ func perform(pid: String, action: String, a: Dictionary) -> bool:
 		"learn": learn(pid, a["perk"])
 		"sleep": sleep(pid, true)
 		"wake": sleep(pid, false)
+		"inv_move": inv_move(int(a["a"]), int(a["b"]), int(a.get("n", 0)))
+		"inv_trash": inv_trash(pid, int(a["a"]), int(a.get("n", 0)))
+		"inv_sort": inv_sort()
 		_: return false
 	return true
+
+# ============================================================ the pack screen
+
+## Moves n of the stack in slot a to slot b: into an empty slot, onto the same
+## item (merging), or, when the whole stack moves, swapping with what is there.
+func inv_move(a: int, b: int, n: int) -> void:
+	var inv: Array = gs.s["inv"]
+	if a == b or a < 0 or b < 0 or a >= inv.size() or b >= inv.size() or inv[a] == null:
+		return
+	var src: Dictionary = inv[a]
+	var have := int(src["n"])
+	n = have if n <= 0 else mini(n, have)
+	var dst = inv[b]
+	if dst == null:
+		if n == have:
+			inv[b] = src
+			inv[a] = null
+		else:
+			inv[b] = {"id": src["id"], "n": n}
+			src["n"] = have - n
+	elif dst["id"] == src["id"]:
+		dst["n"] = int(dst["n"]) + n
+		src["n"] = have - n
+		if int(src["n"]) <= 0:
+			inv[a] = null
+	elif n == have:
+		inv[a] = dst
+		inv[b] = src
+
+## Throws n of slot a away. Tools and keepsakes can't be thrown away.
+func inv_trash(pid: String, a: int, n: int) -> void:
+	var inv: Array = gs.s["inv"]
+	if a < 0 or a >= inv.size() or inv[a] == null:
+		return
+	var kind: String = Data.ITEMS[inv[a]["id"]]["kind"]
+	if kind in ["tool", "keepsake"]:
+		toast("You can't throw that away.", pid)
+		return
+	var have := int(inv[a]["n"])
+	n = have if n <= 0 else mini(n, have)
+	inv[a]["n"] = have - n
+	if int(inv[a]["n"]) <= 0:
+		inv[a] = null
+
+## Tidies the two pack rows (not the hotbar): merges stacks, then orders them
+## by kind (tools, seeds, goods, food, kits) and name.
+func inv_sort() -> void:
+	var inv: Array = gs.s["inv"]
+	var order := ["tool", "seed", "good", "food", "station", "furniture", "keepsake"]
+	var totals := {}
+	for i in range(Data.HOTBAR, inv.size()):
+		if inv[i] != null:
+			totals[inv[i]["id"]] = int(totals.get(inv[i]["id"], 0)) + int(inv[i]["n"])
+			inv[i] = null
+	var ids: Array = totals.keys()
+	ids.sort_custom(func(x, y):
+		var kx: int = order.find(Data.ITEMS[x]["kind"])
+		var ky: int = order.find(Data.ITEMS[y]["kind"])
+		if kx != ky:
+			return kx < ky
+		return String(Data.ITEMS[x]["name"]) < String(Data.ITEMS[y]["name"]))
+	var i := Data.HOTBAR
+	for id in ids:
+		inv[i] = {"id": id, "n": totals[id]}
+		i += 1
 
 # ============================================================ tools and items
 
