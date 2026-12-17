@@ -14,6 +14,7 @@ extends Node2D
 
 const Art = preload("res://scripts/art.gd")
 const Data = preload("res://scripts/data.gd")
+const Actors = preload("res://scripts/actors.gd")
 
 enum G { GRASS, PATH, COBBLE, WATER, BRIDGE, YARD, FIELD, FLOOR, WALL, VOID, PEN, QUARRY }
 
@@ -363,9 +364,24 @@ class Standing extends Node2D:
 	var world
 	var kind := ""
 	var item
+	var reveal := 0.0   # buildings: how far the hanging name sign has opened
+
+	## How close (px) the player must be to a building's door for its sign to open.
+	const SIGN_RANGE := 150.0
 
 	func _draw() -> void:
 		world.draw_standing(self, kind, item, -position)
+
+	## Buildings only: open the name sign as the player comes near the door.
+	func _process(delta: float) -> void:
+		if kind != "building":
+			set_process(false)
+			return
+		var door := Vector2(item["door"]) * 32 + Vector2(16, 16)
+		var want := 1.0 if door.distance_to(Actors.Person.focus) < SIGN_RANGE else 0.0
+		if reveal != want:
+			reveal = move_toward(reveal, want, delta * 3.0)
+			queue_redraw()
 
 ## Makes a Standing node for every tree, building and tall prop, under `layer`.
 func make_standing(layer: Node2D) -> void:
@@ -409,7 +425,7 @@ func draw_standing(ci: CanvasItem, kind: String, item, off: Vector2) -> void:
 	match kind:
 		"building":
 			var r: Rect2i = item["rect"]
-			Art.building(ci, Rect2(Vector2(r.position) * T + off, Vector2(r.size) * T), item["wall"], item["roof"], Vector2(item["door"]) * T + off, item["name"])
+			Art.building(ci, Rect2(Vector2(r.position) * T + off, Vector2(r.size) * T), item["wall"], item["roof"], Vector2(item["door"]) * T + off, item["name"], ci.reveal)
 		"prop":
 			draw_prop(ci, item["type"], Vector2(item["tile"]) * T + off, ThemeDB.fallback_font)
 		"tree":

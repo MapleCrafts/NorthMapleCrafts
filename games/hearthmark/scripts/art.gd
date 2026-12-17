@@ -315,7 +315,9 @@ static func icon(ci: CanvasItem, id: String, c: Vector2) -> void:
 # ------------------------------------------------------------------ buildings
 
 ## Draws a building footprint (pixels). The roof covers the top 55%.
-static func building(ci: CanvasItem, px: Rect2, wall: Color, roof: Color, door: Vector2, label: String) -> void:
+## `reveal` (0..1) opens the hanging sign to show the name; world.gd raises it
+## as the player walks close.
+static func building(ci: CanvasItem, px: Rect2, wall: Color, roof: Color, door: Vector2, label: String, reveal := 0.0) -> void:
 	var f := ThemeDB.fallback_font
 	var roof_h := px.size.y * 0.55
 	ci.draw_rect(Rect2(px.position + Vector2(8, 10), px.size), Color(0, 0, 0, 0.2))
@@ -324,8 +326,12 @@ static func building(ci: CanvasItem, px: Rect2, wall: Color, roof: Color, door: 
 		# the image's bottom centre sits on the footprint's bottom centre
 		var sz := Vector2(bt.get_width(), bt.get_height()) * 2
 		ci.draw_texture_rect(bt, Rect2(Vector2(px.position.x + px.size.x / 2 - sz.x / 2, px.end.y - sz.y), sz), false)
+		if ART_SIGN.has(label):
+			# the art already has a hanging sign: the name board drops below it
+			hanging_sign(ci, px, ART_SIGN[label] * 2 + Vector2(0, 12), label, reveal, false)
+			return
 		var at: Vector2 = SIGN_AT.get(label, Vector2(px.size.x / 2, roof_h - 16) / 2)
-		sign_plank(ci, px, at * 2, label)
+		hanging_sign(ci, px, at * 2, label, reveal)
 		return
 	# wall planks
 	ci.draw_rect(px, OUTLINE)
@@ -368,13 +374,59 @@ static func building(ci: CanvasItem, px: Rect2, wall: Color, roof: Color, door: 
 	ci.draw_rect(Rect2(door.x + 4, door.y - 2, 24, 34), Color(0.38, 0.22, 0.12))
 	ci.draw_line(Vector2(door.x + 16, door.y - 2), Vector2(door.x + 16, door.y + 32), Color(0.28, 0.16, 0.08), 2)
 	ci.draw_circle(Vector2(door.x + 22, door.y + 16), 2, Color(0.9, 0.75, 0.35))
-	sign_plank(ci, px, Vector2(px.size.x / 2, roof_h - 16), label)
+	hanging_sign(ci, px, Vector2(px.size.x / 2, roof_h - 16), label, reveal)
 
 ## Building names stay as text so they're easy to change.
 ## Where each building's name plank hangs: its centre, in art pixels from the
 ## footprint's top-left (buildings not listed get one in the middle of the roof).
 const SIGN_AT := {"Ostby House": Vector2(28, 57), "Strand Smithy": Vector2(34, 55), "Varga Tailoring": Vector2(30, 54), "The Lantern": Vector2(87, 52), "Schoolhouse": Vector2(28, 45), "Reeve's House": Vector2(28, 40), "Whitlock Barn": Vector2(80, 60)}
 
+## Buildings whose art has its own hanging sign (an anvil, shears...): the
+## bottom centre of that sign, in art pixels from the footprint's top-left.
+const ART_SIGN := {"Strand Smithy": Vector2(87, 79), "Varga Tailoring": Vector2(76, 78)}
+
+static var sign_font: Font = load("res://fonts/Nunito-ExtraBold.ttf")
+
+## A small wooden board hanging from an iron bracket on the wall. Far away it
+## is a plain board; as `reveal` goes 0 -> 1 it swings, widens and shows the
+## building's name (no names painted on the walls).
+static func hanging_sign(ci: CanvasItem, px: Rect2, centre: Vector2, label: String, reveal: float, bracket := true) -> void:
+	var iron := Color(0.16, 0.14, 0.14)
+	var wood := Color(0.55, 0.36, 0.2)
+	var top := px.position + centre - Vector2(0, 14)
+	if not bracket and reveal <= 0.01:
+		return
+	if bracket:
+		# an iron arm out from the wall with a curl under it
+		ci.draw_rect(Rect2(top + Vector2(-20, -3), Vector2(40, 3)), iron)
+		ci.draw_rect(Rect2(top + Vector2(-20, -6), Vector2(3, 9)), iron)
+		ci.draw_arc(top + Vector2(-13, 3), 6, PI, PI * 1.5, 6, iron, 2)
+	var r := smoothstep(0.0, 1.0, reveal)
+	var tw := sign_font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x
+	var w := lerpf(22.0, tw + 20.0, r)
+	var h := lerpf(16.0, 22.0, r)
+	var swing := sin(reveal * PI) * 0.12
+	# two chains, then the board
+	ci.draw_set_transform(top + Vector2(0, 0), swing, Vector2.ONE)
+	for cx in [-w / 2 + 4, w / 2 - 4]:
+		for i in 3:
+			ci.draw_rect(Rect2(Vector2(cx - 1, 1 + i * 3), Vector2(2, 2)), iron)
+	var b := Rect2(Vector2(-w / 2, 9), Vector2(w, h))
+	ci.draw_rect(b.grow(2), OUTLINE)
+	ci.draw_rect(b, wood)
+	ci.draw_rect(Rect2(b.position, Vector2(w, 3)), wood.lightened(0.18))
+	ci.draw_rect(Rect2(b.position + Vector2(0, h - 3), Vector2(w, 3)), wood.darkened(0.2))
+	if r > 0.55:
+		var a := (r - 0.55) / 0.45
+		var tp := Vector2(-tw / 2, 9 + h / 2 + 5)
+		ci.draw_string(sign_font, tp + Vector2(0, 1), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(0.12, 0.06, 0.03, 0.6 * a))
+		ci.draw_string(sign_font, tp, label, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1.0, 0.93, 0.78, a))
+	elif bracket:
+		# far away: a little carved mark so the board isn't blank
+		ci.draw_rect(Rect2(Vector2(-4, 9 + h / 2 - 1), Vector2(8, 2)), wood.darkened(0.35))
+	ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+## Old style: a name plank on the wall (kept for anything that still wants one).
 static func sign_plank(ci: CanvasItem, px: Rect2, centre: Vector2, label: String) -> void:
 	var f := ThemeDB.fallback_font
 	var w := f.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x + 22
