@@ -46,9 +46,14 @@ for name, what, look in cast.CAST:
 # ---------------------------------------------------------------- ground
 for name, (im, what, n) in tiles.all_tiles().items():
     save(name, im, "Ground tiles", what, "16 x 16 tile" + (", %d variants side by side (the game mixes them)" % n if n > 1 else ""))
-save("edge_grass", tiles.grass_edge(), "Ground tiles", "grass spilling over a path's edge", "4 pieces of 16 x 16: top, bottom, left, right edge")
-save("edge_grass_autumn", tiles.grass_edge([mix(c, tiles.AUTUMN[i], 0.55) for i, c in enumerate(tiles.GREEN)]), "Ground tiles", "the same in autumn", "4 pieces of 16 x 16")
-save("edge_grass_winter", tiles.grass_edge(tiles.SNOW, True), "Ground tiles", "the same in winter (snow)", "4 pieces of 16 x 16")
+# second pass: big seamless ground sheets (ground.py) replace the 16 px grass, path and field tiles
+import ground
+for name, (im, what) in ground.all_ground().items():
+    save(name, im, "Ground tiles", what, "128 x 128 seamless; tile (x, y) uses square (x mod 8, y mod 8)")
+save("tile_soil", strip([ground.soil_tile(0), ground.soil_tile(1)]), "Ground tiles", "tilled soil: dry, then watered", "2 frames of 16 x 16")
+save("edge_grass", ground.grass_edge(), "Ground tiles", "grass spilling over a path's edge", "4 pieces of 16 x 16: top, bottom, left, right edge")
+save("edge_grass_autumn", ground.grass_edge(ground.GRASS_AUT), "Ground tiles", "the same in autumn", "4 pieces of 16 x 16")
+save("edge_grass_winter", ground.grass_edge(ground.SNOW, snow=True), "Ground tiles", "the same in winter (snow)", "4 pieces of 16 x 16")
 save("edge_water", tiles.water_edge(), "Ground tiles", "river bank along the top of the water", "16 x 16")
 
 # ---------------------------------------------------------------- nature

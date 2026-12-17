@@ -357,6 +357,62 @@
   "spec": "16 x 16 tile"
  },
  {
+  "file": "tile_grass.png",
+  "group": "Ground tiles",
+  "what": "grass (128 x 128 seamless sheet, 8 x 8 tiles)",
+  "size": "128 x 128",
+  "spec": "128 x 128 seamless; tile (x, y) uses square (x mod 8, y mod 8)"
+ },
+ {
+  "file": "tile_grass_autumn.png",
+  "group": "Ground tiles",
+  "what": "grass in autumn (seamless sheet)",
+  "size": "128 x 128",
+  "spec": "128 x 128 seamless; tile (x, y) uses square (x mod 8, y mod 8)"
+ },
+ {
+  "file": "tile_grass_winter.png",
+  "group": "Ground tiles",
+  "what": "snow (seamless sheet)",
+  "size": "128 x 128",
+  "spec": "128 x 128 seamless; tile (x, y) uses square (x mod 8, y mod 8)"
+ },
+ {
+  "file": "tile_yard.png",
+  "group": "Ground tiles",
+  "what": "yard grass (seamless sheet)",
+  "size": "128 x 128",
+  "spec": "128 x 128 seamless; tile (x, y) uses square (x mod 8, y mod 8)"
+ },
+ {
+  "file": "tile_pen.png",
+  "group": "Ground tiles",
+  "what": "pasture grass (seamless sheet)",
+  "size": "128 x 128",
+  "spec": "128 x 128 seamless; tile (x, y) uses square (x mod 8, y mod 8)"
+ },
+ {
+  "file": "tile_path.png",
+  "group": "Ground tiles",
+  "what": "dirt path (seamless sheet)",
+  "size": "128 x 128",
+  "spec": "128 x 128 seamless; tile (x, y) uses square (x mod 8, y mod 8)"
+ },
+ {
+  "file": "tile_field.png",
+  "group": "Ground tiles",
+  "what": "farm field earth (seamless sheet)",
+  "size": "128 x 128",
+  "spec": "128 x 128 seamless; tile (x, y) uses square (x mod 8, y mod 8)"
+ },
+ {
+  "file": "tile_soil.png",
+  "group": "Ground tiles",
+  "what": "tilled soil: dry, then watered",
+  "size": "32 x 16",
+  "spec": "2 frames of 16 x 16"
+ },
+ {
   "file": "edge_grass.png",
   "group": "Ground tiles",
   "what": "grass spilling over a path's edge",

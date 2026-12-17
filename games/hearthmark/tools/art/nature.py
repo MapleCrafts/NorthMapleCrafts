@@ -192,23 +192,44 @@ def rock(kind):
     return selout(im)
 
 def fence():
+    """Two frames: a run (rails left-right, a post in the middle) and an upright
+    piece for fences running up-down. Weathered wood, lit from the upper left,
+    with soft shadows on the ground."""
+    F = [hexc(h) for h in ("24161a", "3e2620", "5c3a2a", "7a5036", "966842", "b08254", "c89e6c", "dcba8a")]
+    SH = (20, 26, 16, 90)
     run = new(16, 16)
     post = new(16, 16)
-    def draw_post(im, x):
-        for y in range(3, 15):
-            put(im, x, y, WOOD[4]); put(im, x + 1, y, WOOD[3]); put(im, x + 2, y, WOOD[2])
-        put(im, x, 2, WOOD[5]); put(im, x + 1, 2, WOOD[4]); put(im, x + 2, 2, WOOD[3])
-        put(im, x + 1, 6, WOOD[1]); put(im, x + 1, 11, WOOD[1])   # nails
-    # two rails across, posts at the ends
-    for y, tone in ((5, 4), (10, 4)):
+    def shade(im, x, y):
+        c = get(im, x, y)
+        if c[3] == 0:
+            put(im, x, y, SH)
+    def draw_post(im, x0, top=2, bot=15):
+        for y in range(top, bot):
+            put(im, x0, y, F[6]); put(im, x0 + 1, y, F[5]); put(im, x0 + 2, y, F[4]); put(im, x0 + 3, y, F[2])
+        # grain and a knot
+        put(im, x0 + 1, top + 4, F[4]); put(im, x0 + 2, top + 8, F[3]); put(im, x0 + 1, top + 9, F[3])
+        # flat cut top, lit
+        put(im, x0, top - 1, F[7]); put(im, x0 + 1, top - 1, F[7]); put(im, x0 + 2, top - 1, F[6]); put(im, x0 + 3, top - 1, F[4])
+        # foot sits in the grass
+        put(im, x0, bot - 1, F[3]); put(im, x0 + 3, bot - 1, F[1])
+        for y in range(top + 1, bot):
+            shade(im, x0 + 4, y)
+        shade(im, x0 + 4, bot); shade(im, x0 + 5, bot - 1)
+    # rails: a plank 2 px tall, lit top edge, a nail where it meets the post
+    for (ry) in (5, 10):
         for x in range(16):
-            put(run, x, y, WOOD[tone + 1]); put(run, x, y + 1, WOOD[tone - 1]); put(run, x, y + 2, WOOD[1])
+            put(run, x, ry, F[6] if (x + ry) % 7 else F[5])
+            put(run, x, ry + 1, F[4] if (x * 3 + ry) % 5 else F[3])
+            put(run, x, ry + 2, F[2])
+            shade(run, x, ry + 4)
     draw_post(run, 6)
-    # upright piece: a post with rails running up and down past it
-    for x in (7,):
-        for y in range(16):
-            put(post, x - 1, y, WOOD[4]); put(post, x, y, WOOD[3]); put(post, x + 1, y, WOOD[2])
-    draw_post(post, 6)
+    for ry in (5, 10):
+        put(run, 7, ry + 1, F[1]); put(run, 8, ry + 1, F[1])
+    # upright: the two rails seen end-on stack into one bar running up and down
+    for y in range(16):
+        put(post, 7, y, F[6]); put(post, 8, y, F[3])
+        shade(post, 9, y)
+    draw_post(post, 6, 5, 13)
     return strip([selout(run, sides=(1, 1, 0, 0)), selout(post, sides=(1, 1, 1, 1))])
 
 # ------------------------------------------------------------------ crops (4 stages, 16 x 16, base at the bottom)

@@ -426,8 +426,14 @@ func draw_tile(g: int, x: int, y: int) -> void:
 	if t == null:
 		t = Art.tex(TILE_ART.get(g, ""))
 	if t:
-		var n: int = Art.frames(t, 16)
-		draw_texture_rect_region(t, Rect2(p, Vector2(T, T)), Rect2((mix_hash(x, y) % n) * 16, 0, 16, 16))
+		if t.get_height() > 16:
+			# a big seamless ground sheet: each tile shows its own square of it
+			var mw := t.get_width() / 16
+			var mh := t.get_height() / 16
+			draw_texture_rect_region(t, Rect2(p, Vector2(T, T)), Rect2(posmod(x, mw) * 16, posmod(y, mh) * 16, 16, 16))
+		else:
+			var n: int = Art.frames(t, 16)
+			draw_texture_rect_region(t, Rect2(p, Vector2(T, T)), Rect2((mix_hash(x, y) % n) * 16, 0, 16, 16))
 		draw_edges(g, x, y, p)
 		return
 	var c := ground_color(g, x, y)
