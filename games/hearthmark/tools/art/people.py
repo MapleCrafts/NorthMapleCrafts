@@ -449,13 +449,21 @@ def style_pass(im, look, view):
                 c = _skin(mats, 2)
             elif neck == "deep_v" and ((r == 0 and d <= 1.5) or (r in (1, 2) and d <= 0.5)):
                 c = _skin(mats, 1 if r == 2 else 2)
+            elif neck == "plunge" and ((r == 0 and d <= 2.5) or (r in (1, 2) and d <= 1.5) or (r == 3 and d <= 0.5)):
+                # a low neckline: open across the top, a one-pixel cleavage shadow down the middle
+                if r == 3 or (r >= 1 and x == 10):
+                    c = _skin(mats, 1)
+                elif r in (1, 2) and x == 8:
+                    c = _skin(mats, 3)
+                else:
+                    c = _skin(mats, 2)
             elif neck == "scoop" and ((r == 0 and d <= 2.5) or (r == 1 and d <= 1.5)):
                 c = _skin(mats, 2)
             elif neck == "square" and r == 0 and d <= 2.5:
                 c = _skin(mats, 2)
             elif neck == "off" and r == 0:
                 c = _skin(mats, 3 if d < 3 else 2)
-        if m == "top" and part == "torso" and view == "left" and neck in ("v", "deep_v", "scoop") :
+        if m == "top" and part == "torso" and view == "left" and neck in ("v", "deep_v", "scoop", "plunge") :
             r = y - 17 - look.get("_hy", 0)
             if r == 0 and x <= 8:
                 c = _skin(mats, 2)
@@ -855,7 +863,7 @@ def sheet(look):
 def make_look(body="w", skin="fair", top="8a4a8c", sleeve=None, bottom="3a3040", shoes="4a3428", eyes="2a2030",
               overlays=(), hair=None, beard=None, style=None, pattern=None, lips=None, liner=None, legwear=None, bounce=True, bust=1):
     """body: 'w' woman (slim/average), 'wc' curvy woman, 'm' man, 'mb' broad man, 'c' child.
-    style: dict(sleeves='long'|'elbow'|'short'|'none', neck='crew'|'v'|'deep_v'|'scoop'|'square'|'off',
+    style: dict(sleeves='long'|'elbow'|'short'|'none', neck='crew'|'v'|'deep_v'|'plunge'|'scoop'|'square'|'off',
                 top_pattern='plaid'|'stripes'|'ringer', bottom='pants'|'jeans'|'shorts', boots=0..5)
     pattern: second colour for top_pattern. legwear: ('fishnet'|'stripes'|'socks', colour).
     bottom='skin' means bare legs (for skirts and dresses)."""
