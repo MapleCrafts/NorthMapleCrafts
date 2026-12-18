@@ -38,7 +38,10 @@ static func furnish(world, id: String, r: Rect2i, door_in: Vector2i) -> void:
 		room["work"][who] = [o + at, facing]
 	var counter := func(x0: int, x1: int, y: int) -> void:
 		for x in range(x0, x1 + 1):
-			put.call("counter", Vector2i(x, y), true, {"type": "counter", "room": id})
+			var piece := "counter_l" if x == x0 else ("counter_r" if x == x1 else "counter")
+			if x0 == x1:
+				piece = "counter"
+			put.call(piece, Vector2i(x, y), true, {"type": "counter", "room": id})
 	var table := func(at: Vector2i, chairs := true) -> void:
 		put.call("f_table", at)
 		if chairs:

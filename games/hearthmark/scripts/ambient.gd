@@ -164,33 +164,66 @@ func chimney_top(b: Dictionary) -> Vector2:
 			return foot + Vector2((cx - w / 2.0) * 2.0, -(h - y) * 2.0 + 2.0)
 	return Vector2.ZERO
 
+## One art pixel is 2 world units (art is drawn at 2x). Everything in the air is
+## drawn as whole art pixels on that grid, so it matches the sprites (no mixels).
+func snap(p: Vector2) -> Vector2:
+	return Vector2(floorf(p.x / 2.0) * 2.0, floorf(p.y / 2.0) * 2.0)
+
+func px(p: Vector2, w: int, h: int, c: Color) -> void:
+	draw_rect(Rect2(p, Vector2(w * 2, h * 2)), c)
+
+## A round puff made of whole art pixels, radius r art pixels.
+func px_disc(centre: Vector2, r: int, c: Color) -> void:
+	var o := snap(centre)
+	for dy in range(-r, r + 1):
+		var half := int(floor(sqrt(float(r * r - dy * dy)) + 0.35))
+		px(o + Vector2(-half * 2, dy * 2), half * 2 + 1, 1, c)
+
 func draw_air() -> void:
 	for b in butterflies:
-		var p: Vector2 = b["p"]
-		var w := absf(sin(b["flap"])) * 4.0 + 1.5
-		draw_rect(Rect2(p.x - w, p.y - 2, w, 3), b["c"])
-		draw_rect(Rect2(p.x + 1, p.y - 2, w, 3), b["c"])
-		draw_rect(Rect2(p.x, p.y - 1, 1, 3), Color(0.2, 0.15, 0.1))
+		var p := snap(b["p"])
+		var dark := Color(0.2, 0.15, 0.1)
+		px(p, 1, 2, dark)   # body
+		if sin(b["flap"]) > 0.0:   # wings open: two 2x2 wings
+			px(p + Vector2(-4, -2), 2, 2, b["c"])
+			px(p + Vector2(2, -2), 2, 2, b["c"])
+		else:   # wings up: one pixel each side
+			px(p + Vector2(-2, -2), 1, 2, b["c"])
+			px(p + Vector2(2, -2), 1, 2, b["c"])
+	var ink := Color(0.15, 0.13, 0.15)
 	for f in birds:
 		for i in f["n"]:
-			var off := Vector2(-signf(f["v"].x) * (i * 11 + (i % 2) * 4), (i % 2) * 7 + i * 2)
-			var p: Vector2 = f["p"] + off
-			var up := sin(time * 9.0 + i) > 0
-			var dy := -2.0 if up else 1.0
-			draw_line(p + Vector2(-4, dy), p, Color(0.15, 0.13, 0.15, 0.85), 1.5)
-			draw_line(p, p + Vector2(4, dy), Color(0.15, 0.13, 0.15, 0.85), 1.5)
+			var off := Vector2(-signf(f["v"].x) * (i * 12 + (i % 2) * 4), (i % 2) * 8 + i * 2)
+			var p := snap(f["p"] + off)
+			if sin(time * 9.0 + i) > 0:   # wings up: a small v
+				px(p + Vector2(-4, -2), 1, 1, ink); px(p + Vector2(-2, 0), 1, 1, ink)
+				px(p, 1, 1, ink)
+				px(p + Vector2(2, 0), 1, 1, ink); px(p + Vector2(4, -2), 1, 1, ink)
+			else:   # wings down: a flat line
+				px(p + Vector2(-4, 0), 5, 1, ink)
 	for l in leaves:
 		var c: Color = l["c"]
-		c.a = clampf(l["life"], 0.0, 1.0)
-		var s := 2.0 + absf(sin(l["spin"])) * 2.0
-		draw_rect(Rect2(l["p"], Vector2(s, 2)), c)
+		c.a = 1.0 if l["life"] > 0.6 else 0.0   # leaves blink out rather than fade (no see-through)
+		var p := snap(l["p"])
+		if absf(sin(l["spin"])) > 0.5:
+			px(p, 2, 1, c)
+		else:
+			px(p, 1, 1, c)
 	for s in smoke:
-		var a: float = clampf(s["life"] / 3.5, 0.0, 1.0) * 0.32
-		draw_circle(s["p"], s["size"], Color(0.85, 0.85, 0.88, a))
+		var a: float = clampf(s["life"] / 3.5, 0.0, 1.0)
+		# three steps of see-through, not a smooth fade
+		var step := 0.3 if a > 0.66 else (0.2 if a > 0.33 else 0.1)
+		px_disc(s["p"], maxi(1, int(s["size"] / 2.0)), Color(0.85, 0.85, 0.88, step))
 	for f in flies:
 		var glow := 0.5 + 0.5 * sin(f["phase"] * 3.0)
-		draw_circle(f["p"], 3.0, Color(1, 0.95, 0.4, 0.18 * glow))
-		draw_rect(Rect2(f["p"] - Vector2(1, 1), Vector2(2, 2)), Color(1, 1, 0.6, 0.9 * glow))
+		var p := snap(f["p"])
+		if glow > 0.35:
+			var c := Color(1, 1, 0.6) if glow > 0.7 else Color(0.85, 0.85, 0.4)
+			px(p, 1, 1, c)
+			if glow > 0.8:   # brightest moment: a small cross of light
+				var g := Color(1, 0.95, 0.4, 0.35)
+				px(p + Vector2(-2, 0), 1, 1, g); px(p + Vector2(2, 0), 1, 1, g)
+				px(p + Vector2(0, -2), 1, 1, g); px(p + Vector2(0, 2), 1, 1, g)
 
 # ------------------------------------------------------------------ the ground layer
 
@@ -204,8 +237,10 @@ func draw_ground() -> void:
 	var y0 := maxi(0, int(v.position.y / T))
 	var x1 := mini(w.OUT_W - 1, int(v.end.x / T))
 	var y1 := mini(w.H - 1, int(v.end.y / T))
-	var dark: Color = [Color(0.27, 0.45, 0.2), Color(0.3, 0.47, 0.19), Color(0.5, 0.46, 0.2), Color.WHITE][season()]
-	var light: Color = [Color(0.48, 0.68, 0.3), Color(0.52, 0.7, 0.28), Color(0.72, 0.62, 0.3), Color.WHITE][season()]
+	# colours from the grass sheet's ramp (ground2.py GRASS / GRASS_AUT)
+	var dark: Color = [Color("27662c"), Color("27662c"), Color("7a5a2e"), Color.WHITE][season()]
+	var light: Color = [Color("72ba3e"), Color("72ba3e"), Color("c8a650"), Color.WHITE][season()]
+	var tip: Color = [Color("9ad04a"), Color("9ad04a"), Color("dcc070"), Color.WHITE][season()]
 	for y in range(y0, y1 + 1):
 		for x in range(x0, x1 + 1):
 			var h: int = w.hash2(x, y)
@@ -214,12 +249,16 @@ func draw_ground() -> void:
 			var t := Vector2i(x, y)
 			if not w.get_g(t) in w.GREEN or w.is_solid(t):
 				continue
-			var base := Vector2(x * T + 4 + h % 22, y * T + 10 + (h / 7) % 18)
+			# snapped to the 2-unit art pixel grid so the blades match the pixel art
+			var base := Vector2(x * T + 4 + (h % 11) * 2, y * T + 10 + ((h / 7) % 9) * 2)
 			var bend := sin(time * 1.6 + x * 0.45 + y * 0.2) * (1.0 + wind * 2.2) + wind * 1.2
 			for k in 3:
-				var b := base + Vector2(k * 3 - 3, 0)
-				var tall := 5.0 + ((h >> (k + 2)) % 3)
-				draw_line(b, b + Vector2(bend * (0.7 + k * 0.2), -tall), dark if k != 1 else light, 2.0)
+				var bx := base.x + k * 4 - 4
+				var tall := 3 + ((h >> (k + 2)) % 2)
+				for j in tall:
+					var lean := roundi(bend * (0.3 + k * 0.1) * float(j) / tall) * 2
+					var c: Color = tip if j == tall - 1 else (light if k == 1 or j > 0 else dark)
+					draw_rect(Rect2(bx + lean, base.y - j * 2 - 2, 2, 2), c)
 
 func _draw() -> void:
 	if not outdoors():

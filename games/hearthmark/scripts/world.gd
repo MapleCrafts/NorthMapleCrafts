@@ -221,7 +221,7 @@ func build() -> void:
 		solid[idx(Vector2i(x, 34))] = 0
 		fences.erase(Vector2i(x, 34))
 	add_prop("trough", TROUGH_TILE, true, {"type": "trough"})
-	add_prop("trough", TROUGH_TILE + Vector2i(1, 0), true, {"type": "trough"})
+	add_prop("trough_r", TROUGH_TILE + Vector2i(1, 0), true, {"type": "trough"})
 
 	# --- Ostby fields (Maren's crops), out past the farmhouse on the Orchard Road
 	fill(Rect2i(28, 64, 14, 12), G.FIELD)
@@ -377,7 +377,8 @@ func set_shop_room(id: String) -> void:
 	for i in shelf_tiles.size():
 		add_shop_prop("shelf", shelf_tiles[i], true, {"type": "shelf", "index": i})
 	for dx in range(3, 7):
-		add_shop_prop("counter", o + Vector2i(dx, 7), true, {})
+		# a run of counter pieces with closed ends (props2.py)
+		add_shop_prop("counter_l" if dx == 3 else ("counter_r" if dx == 6 else "counter"), o + Vector2i(dx, 7), true, {})
 	add_shop_prop("register", o + Vector2i(4, 6), false, {})
 	add_shop_prop("desk", o + Vector2i(13, 2), true, {"type": "note"})
 	store_door_in = rooms[id]["door_in"]
@@ -634,6 +635,8 @@ func draw_tile(g: int, x: int, y: int) -> void:
 	if g == G.CLIFF:
 		draw_cliff(x, y, p)
 		return
+	if g == G.WALL and draw_wall(x, y, p):
+		return
 	var t: Texture2D = null
 	if season >= 2 and g in GREEN:   # autumn and winter grass
 		t = Art.tex(["tile_grass_autumn", "tile_grass_winter"][season - 2])
@@ -693,9 +696,60 @@ func draw_tile(g: int, x: int, y: int) -> void:
 		G.WALL:
 			draw_rect(Rect2(p.x, p.y + T - 6, T, 6), c.lightened(0.12))
 
+## A room's wall tile, from art/edge_wall.png (floors2.py): the back wall
+## shows its face, the sides and front show the top of the wall. Returns false
+## if there is no wall art (then the plain tile is drawn).
+func draw_wall(x: int, y: int, p: Vector2) -> bool:
+	var et: Texture2D = Art.tex("edge_wall")
+	if et == null:
+		return false
+	var fl := func(dx: int, dy: int) -> bool: return get_g(Vector2i(x + dx, y + dy)) == G.FLOOR
+	var piece := -1
+	if fl.call(0, 1):
+		piece = 0
+	elif fl.call(0, -1):
+		piece = 3
+	elif fl.call(1, 0):
+		piece = 1
+	elif fl.call(-1, 0):
+		piece = 2
+	elif fl.call(1, 1):
+		piece = 4
+	elif fl.call(-1, 1):
+		piece = 5
+	elif fl.call(1, -1):
+		piece = 6
+	elif fl.call(-1, -1):
+		piece = 7
+	if piece < 0:
+		draw_rect(Rect2(p, Vector2(T, T)), Color("0e0a08"))
+	else:
+		draw_texture_rect_region(et, Rect2(p, Vector2(T, T)), Rect2(piece * 16, 0, 16, 16))
+	return true
+
 ## The ridges round the valley: dark rock, with a lit lip and a shadowed face
 ## where the cliff drops down to the valley floor.
 func draw_cliff(x: int, y: int, p: Vector2) -> void:
+	var ct: Texture2D = Art.tex("tile_cliff")
+	var ce: Texture2D = Art.tex("edge_cliff")
+	if ct and ce:
+		# tiles2.py: moor on top of the ridge, a rock face where the valley
+		# is below it, a lit brink where the valley is above, rims at the sides
+		var mw := ct.get_width() / 16
+		var mh := ct.get_height() / 16
+		draw_texture_rect_region(ct, Rect2(p, Vector2(T, T)), Rect2(posmod(x, mw) * 16, posmod(y, mh) * 16, 16, 16))
+		var open := func(d: Vector2i) -> bool:
+			var g2 := get_g(Vector2i(x, y) + d)
+			return g2 != G.CLIFF and g2 != G.VOID
+		if open.call(Vector2i(0, 1)):
+			draw_texture_rect_region(ce, Rect2(p, Vector2(T, T)), Rect2((hash2(x, y) % 2) * 16, 0, 16, 16))
+		if open.call(Vector2i(0, -1)):
+			draw_texture_rect_region(ce, Rect2(p, Vector2(T, T)), Rect2(2 * 16, 0, 16, 16))
+		if open.call(Vector2i(-1, 0)):
+			draw_texture_rect_region(ce, Rect2(p, Vector2(T, T)), Rect2(3 * 16, 0, 16, 16))
+		if open.call(Vector2i(1, 0)):
+			draw_texture_rect_region(ce, Rect2(p, Vector2(T, T)), Rect2(4 * 16, 0, 16, 16))
+		return
 	var qt: Texture2D = Art.tex("tile_quarry")
 	var h := hash2(x, y)
 	var shade := 0.5 + (h % 5) * 0.02
@@ -721,7 +775,16 @@ func draw_cliff(x: int, y: int, p: Vector2) -> void:
 func draw_edges(g: int, x: int, y: int, p: Vector2) -> void:
 	if g == G.WATER:
 		var up := get_g(Vector2i(x, y - 1))
-		var bank: Texture2D = Art.tex("edge_water")
+		var bank: Texture2D = Art.tex(["edge_water", "edge_water", "edge_water_autumn", "edge_water_winter"][season])
+		if bank == null:
+			bank = Art.tex("edge_water")
+		if bank and bank.get_width() >= 16 * 17:
+			# banks on every side that touches land (same piece layout as
+			# edge_grass), plus the shadow under a bridge
+			draw_sheet_edges(bank, x, y, p, func(t: Vector2i) -> bool: return not get_g(t) in [G.WATER, G.BRIDGE])
+			if up == G.BRIDGE:
+				draw_texture_rect_region(bank, Rect2(p, Vector2(T, T)), Rect2(16 * 16, 0, 16, 16))
+			return
 		if bank and up != G.WATER and up != G.BRIDGE:
 			draw_texture_rect(bank, Rect2(p, Vector2(T, T)), false)
 			return
@@ -729,37 +792,28 @@ func draw_edges(g: int, x: int, y: int, p: Vector2) -> void:
 			draw_rect(Rect2(p, Vector2(T, 6)), Color(0.42, 0.33, 0.22))
 			draw_rect(Rect2(p.x, p.y + 6, T, 2), Color(0.3, 0.45, 0.55))
 		return
-	if g in GREEN or g == G.FLOOR or g == G.WALL or g == G.VOID or g == G.BRIDGE:
+	if g == G.BRIDGE:
+		# rails along the sides of the deck, end beams where it meets the bank
+		var rails: Texture2D = Art.tex("edge_bridge")
+		if rails:
+			var sides := [[Vector2i(0, -1), 0], [Vector2i(0, 1), 1], [Vector2i(-1, 0), 2], [Vector2i(1, 0), 3]]
+			for sd in sides:
+				if get_g(Vector2i(x, y) + sd[0]) != G.BRIDGE:
+					draw_texture_rect_region(rails, Rect2(p, Vector2(T, T)), Rect2(sd[1] * 16, 0, 16, 16))
+		return
+	if g == G.FLOOR:
+		var wt: Texture2D = Art.tex("edge_wall")
+		if wt and get_g(Vector2i(x, y - 1)) == G.WALL:
+			draw_texture_rect_region(wt, Rect2(p, Vector2(T, T)), Rect2(8 * 16, 0, 16, 16))   # the back wall's shadow
+		return
+	if g in GREEN or g == G.WALL or g == G.VOID:
 		return
 	# art/edge_grass.png: 4 pieces (grass over the top, bottom, left, right edge)
 	var et: Texture2D = Art.tex(["edge_grass", "edge_grass", "edge_grass_autumn", "edge_grass_winter"][season])
 	if et == null:
 		et = Art.tex("edge_grass")
 	if et:
-		var i := 0
-		var green := []
-		for d in [Vector2i(0, -1), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(1, 0)]:
-			green.append(get_g(Vector2i(x, y) + d) in GREEN)
-			if green[i]:
-				var piece := i
-				if et.get_width() >= 16 * 16 and hash2(x, y) % 2 == 1:
-					piece = 12 + i   # the second take of this side
-				draw_texture_rect_region(et, Rect2(p, Vector2(T, T)), Rect2(piece * 16, 0, 16, 16))
-			i += 1
-		# rounded corners (edge sheets with 12 pieces): outer where grass is on
-		# two sides, a small nub where grass only touches diagonally
-		if et.get_width() >= 16 * 12:
-			var corners := [[Vector2i(-1, -1), 0, 2], [Vector2i(1, -1), 0, 3], [Vector2i(-1, 1), 1, 2], [Vector2i(1, 1), 1, 3]]
-			for c in 4:
-				var a: bool = green[corners[c][1]]
-				var b: bool = green[corners[c][2]]
-				var piece := -1
-				if a and b:
-					piece = 4 + c
-				elif not a and not b and get_g(Vector2i(x, y) + corners[c][0]) in GREEN:
-					piece = 8 + c
-				if piece >= 0:
-					draw_texture_rect_region(et, Rect2(p, Vector2(T, T)), Rect2(piece * 16, 0, 16, 16))
+		draw_sheet_edges(et, x, y, p, func(t: Vector2i) -> bool: return get_g(t) in GREEN)
 		return
 	var h := hash2(x, y)
 	var tuft: Color = [Color(0.36, 0.56, 0.24), Color(0.36, 0.56, 0.24), Color(0.55, 0.55, 0.28), Color(0.88, 0.91, 0.95)][season]
@@ -784,6 +838,35 @@ func draw_edges(g: int, x: int, y: int, p: Vector2) -> void:
 			_: line_r = Rect2(p.x + T - 2, p.y, 2, T)
 		draw_rect(line_r, tuft)
 
+
+## Draws the pieces of an edge sheet (edge_grass / edge_water layout) on the
+## tile at (x, y): 0-3 a side where `other` is true on that side (12-15 are
+## second takes), 4-7 outer corners where two sides are, 8-11 a small nub
+## where only the diagonal is.
+func draw_sheet_edges(et: Texture2D, x: int, y: int, p: Vector2, other: Callable) -> void:
+	var i := 0
+	var near := []
+	for d in [Vector2i(0, -1), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(1, 0)]:
+		near.append(other.call(Vector2i(x, y) + d))
+		if near[i]:
+			var piece := i
+			if et.get_width() >= 16 * 16 and hash2(x, y) % 2 == 1:
+				piece = 12 + i   # the second take of this side
+			draw_texture_rect_region(et, Rect2(p, Vector2(T, T)), Rect2(piece * 16, 0, 16, 16))
+		i += 1
+	if et.get_width() < 16 * 12:
+		return
+	var corners := [[Vector2i(-1, -1), 0, 2], [Vector2i(1, -1), 0, 3], [Vector2i(-1, 1), 1, 2], [Vector2i(1, 1), 1, 3]]
+	for c in 4:
+		var a: bool = near[corners[c][1]]
+		var b: bool = near[corners[c][2]]
+		var piece := -1
+		if a and b:
+			piece = 4 + c
+		elif not a and not b and other.call(Vector2i(x, y) + corners[c][0]):
+			piece = 8 + c
+		if piece >= 0:
+			draw_texture_rect_region(et, Rect2(p, Vector2(T, T)), Rect2(piece * 16, 0, 16, 16))
 func draw_fence(p: Vector2, upright := false) -> void:
 	var ft: Texture2D = Art.tex("fence")
 	if ft:

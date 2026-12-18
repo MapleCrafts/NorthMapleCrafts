@@ -249,10 +249,8 @@ class Animal extends Node2D:
 			Art.name_tag(self, data["name"], Art.animal_top(data["kind"]))
 		var ready: Array = data["ready"]
 		if ready.size() > 0:
-			draw_circle(Vector2(0, -58), 13, Art.OUTLINE)
-			draw_circle(Vector2(0, -58), 12, Color(1, 0.97, 0.85))
-			draw_set_transform(Vector2(0, -58), 0, Vector2(0.6, 0.6))
-			Art.icon(self, ready[0], Vector2.ZERO)
-			draw_set_transform(Vector2.ZERO)
+			draw_circle(Vector2(0, -60), 21, Art.OUTLINE)
+			draw_circle(Vector2(0, -60), 20, Color(1, 0.97, 0.85))
+			Art.mini(self, ready[0], Vector2(0, -44))
 		elif not data["petted"]:
 			draw_circle(Vector2(0, -52), 6, Color(1, 0.6, 0.65, 0.85))

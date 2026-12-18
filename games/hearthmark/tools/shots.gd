@@ -6,6 +6,8 @@ extends SceneTree
 ## ---------------------------------------------------------------------------
 
 const SPOTS := [
+	["farm", "farmer", Vector2i(26, 72)],
+	["green", "tailor", Vector2i(88, 66)],
 	["square", "tailor", Vector2i(85, 56)],
 	["lantern", "cook", Vector2i(61, 49)],
 	["tailoring", "tailor", Vector2i(111, 53)],
@@ -18,6 +20,9 @@ const SPOTS := [
 	["quarry", "smith", Vector2i(162, 64)],
 	["pasture", "rancher", Vector2i(47, 37)],
 	["boarding", "tailor", Vector2i(102, 70)],
+	["river", "tailor", Vector2i(80, 87)],
+	["bridge", "smith", Vector2i(143, 51)],
+	["pond", "tailor", Vector2i(88, 68)],
 ]
 
 func _initialize() -> void:
@@ -27,12 +32,19 @@ func _initialize() -> void:
 	for i in 5:
 		await process_frame
 	var only: Array = OS.get_cmdline_user_args().slice(1)
+	if only.has("title"):   # the title screen, as the game opens
+		for i in 40:
+			await process_frame
+		root.get_viewport().get_texture().get_image().save_png("%s/title.png" % out)
+		print("saved title")
 	for s in SPOTS:
 		if only.size() > 0 and not only.has(s[0]):
 			continue
 		game.new_game(s[1])
 		game.screens.close()
 		game.teleport(s[2])
+		if only.has("noon"):   # shoot at midday light
+			game.gs.s["minutes"] = 12 * 60
 		game.player.facing = Vector2i(0, 1)
 		for i in 40:
 			await process_frame
@@ -71,10 +83,48 @@ func _initialize() -> void:
 			game.screens.close()
 			game.gs.s["minutes"] = 600
 			game.enter_room(rid)
+			if only.has("stock"):
+				var goods := ["shirt", "bread", "cheese", "tomato", "iron_bar", "pumpkin"]
+				for i in 6:
+					game.gs.s["shelves"][i] = {"id": goods[i], "n": 3, "tier": 1}
+			if only.has("whole"):
+				# stand mid-room so the camera shows the back wall too
+				var rr: Rect2i = game.world.rooms[rid]["rect"]
+				game.teleport(rr.position + rr.size / 2)
 			for i in 40:
 				await process_frame
 			root.get_viewport().get_texture().get_image().save_png("%s/room_%s.png" % [out, rid])
 			print("saved room ", rid)
+	# "delve:<n>" shoots street n of the Old Town (from the ladder, then mid-street)
+	for a in only:
+		if String(a).begins_with("delve:"):
+			var n := int(String(a).substr(6))
+			game.new_game("smith")
+			game.screens.close()
+			game.enter_delve(n)
+			for i in 30:
+				await process_frame
+			root.get_viewport().get_texture().get_image().save_png("%s/delve_%d_a.png" % [out, n])
+			game.teleport(game.delve.ladder_down + Vector2i(-3, 0))
+			for i in 30:
+				await process_frame
+			root.get_viewport().get_texture().get_image().save_png("%s/delve_%d_b.png" % [out, n])
+			print("saved delve ", n)
+	# "cliff" finds a spot below the valley's northern ridge and shoots it
+	if only.has("cliff"):
+		game.new_game("tailor")
+		game.screens.close()
+		game.gs.s["minutes"] = 12 * 60
+		var w = game.world
+		for y in range(4, 40):
+			var t := Vector2i(120, y)
+			if w.get_g(t) == w.G.GRASS and w.get_g(t + Vector2i(0, -2)) == w.G.CLIFF:
+				game.teleport(t + Vector2i(0, 2))
+				break
+		for i in 30:
+			await process_frame
+		root.get_viewport().get_texture().get_image().save_png("%s/cliff.png" % out)
+		print("saved cliff")
 	# "map" shoots the map screen
 	if only.has("map"):
 		game.new_game("tailor")

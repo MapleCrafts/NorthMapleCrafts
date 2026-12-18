@@ -137,7 +137,7 @@ func _ready() -> void:
 	player = Actors.Person.new()
 	sorted.add_child(player)
 	cam = Camera2D.new()
-	cam.zoom = Vector2(1.6, 1.6)
+	cam.zoom = Vector2(2, 2)   # 4 screen px per art pixel at 720p (6 at 1080p): crisp, even pixels
 	cam.position_smoothing_enabled = true
 	cam.position_smoothing_speed = 8.0
 	player.add_child(cam)

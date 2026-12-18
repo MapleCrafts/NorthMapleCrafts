@@ -44,9 +44,7 @@ func _draw() -> void:
 		var sh: Dictionary = shelves[i]
 		if sh["id"] != "":
 			var sp: Vector2 = Vector2(game.world.shelf_tiles[i]) * T
-			draw_set_transform(sp + Vector2(16, 0), 0, Vector2(0.75, 0.75))
-			Art.icon(self, sh["id"], Vector2.ZERO)
-			draw_set_transform(Vector2.ZERO)
+			Art.mini(self, sh["id"], sp + Vector2(16, 10))   # standing on the display table (props2.shelf)
 			draw_string(ThemeDB.fallback_font, sp + Vector2(5, 30), "x%d" % int(sh["n"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color.WHITE)
 	if not game.gs.owns("rancher"):   # Cal's herd, until the ranch is yours
 		for c in game.world.WILD_COWS:

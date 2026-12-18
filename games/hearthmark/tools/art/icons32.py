@@ -914,17 +914,12 @@ def coldstar_shard():
     for x, y in ((15, 12), (16, 18), (8, 18), (23, 19)):
         put(im, x, y, (255, 255, 255, 255))
     out = done(im)
-    # a soft cold halo behind it
-    halo = new(S, S)
-    for y in range(S):
-        for x in range(S):
-            d = math.hypot(x - 16, y - 16) / 15
-            if d < 1 and not opaque(out, x, y):
-                a = int(70 * (1 - d) ** 2)
-                if a > 4:
-                    halo.putpixel((x, y), (170, 210, 255, a))
-    halo.alpha_composite(out)
-    return halo
+    # two hard little glints instead of a soft halo (one pixel grid, no see-through)
+    for gx, gy in ((5, 7), (26, 9)):
+        for dx, dy in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)):
+            if not opaque(out, gx + dx, gy + dy):
+                put(out, gx + dx, gy + dy, (255, 255, 255, 255) if (dx, dy) == (0, 0) else hexc("a8c8f0"))
+    return out
 
 def deep_rock(kind):
     """16 x 16 map rocks for the deep ores, drawn on nature.py's plain rock."""

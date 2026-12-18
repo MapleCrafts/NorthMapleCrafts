@@ -12,7 +12,7 @@ Preview: python3 signs.py -> /tmp/signs_x4.png
 """
 import os
 from PIL import Image
-from pal import hexc, new
+from pal import hexc, new, mix
 
 
 IRON = [hexc(h) for h in ("141218", "24202a", "3a3440", "56505c")]
@@ -207,8 +207,7 @@ EMBLEMS = {
                                "....cbc.....", ".....b......", "....b.b.....", "...b...b....", "............"]),
     "Marlow Apothecary": ("8ad070", ["........c...", ".......c....", "......c.....", ".aaaaaaaaaa.", ".abbbbbbbba.",
                                      "..abbbbbba..", "..aaaaaaaa..", "....aaaa....", "...aaaaaa...", "............"]),
-    "Gilt & Company": ("e8c060", ["............", "....bbbb....", "...bbaabb...", "..bbabbabb..", "..bbbabbbb..",
-                                  "..bbbbabbb..", "..bbabbabb..", "...bbaabb...", "....bbbb....", "............"]),
+    "Gilt & Company": ("e8c060", [".......ccc..", "......cddbc.", "......cdabec", "......cbabec", "..cccccbbec.", ".cddddddcc..", ".cbbbbbbc...", ".ceeeeeec...", ".cbbbbbbc...", "..cccccc...."]),
     "Keeper's Lodge": ("e8c060", ["............", "..bbb.......", ".b...b......", ".b...bbbbbbb", ".b...b..b.b.",
                                   "..bbb...b.b.", "............", "............", "............", "............"]),
     "Pryor Surgery": ("78b8e8", ["....aaaa....", "....cccc....", "...abbbba...", "..abbbbbba..", "..abaaaaba..",
@@ -217,8 +216,7 @@ EMBLEMS = {
                                ".abbacabba..", ".aaaacaaaa..", "......c.....", "............", "............"]),
     "Reeve's House": ("e8c060", ["......b.....", ".bbbbbbbbbb.", ".b...b...b..", "aaa..b..aaa.", ".a...b...a..",
                                  ".....b......", "....bbb.....", "...bbbbb....", "............", "............"]),
-    "Reeve Lumber Yard": ("e0b070", ["............", "...cc.......", "..caac......", "..caaac.....", "...cb.......",
-                                     "...b........", "...b........", "...b........", "...b........", "............"]),
+    "Reeve Lumber Yard": ("e0b070", ["............", "...aaa......", "..aaaac.....", "..aaacb.....", "...ac.b.....", "......b.....", "..ccccbccc..", ".cdbbbbbbec.", ".cbebbebbec.", "..cccccccc.."]),
     "Post Station": ("f4e6c0", ["............", ".aaaaaaaaaa.", ".ba......ab.", ".a.a....a.a.", ".a..a..a..a.",
                                 ".a...aa...a.", ".a........a.", ".aaaaaaaaaa.", "............", "............"]),
     "Watch House": ("e8c070", [".....cc.....", "....bbbb....", "...bbbbbb...", "...bbbbbb...", "...bbbbbb...",
@@ -227,14 +225,12 @@ EMBLEMS = {
                                         "a..........a", "a..........a", "............", "............", "............"]),
     "Halloway Boathouse": ("e0e8f0", [".....a......", "....aaa.....", ".....a......", ".....a......", ".a...a...a..",
                                       ".aa..a..aa..", "..aa.a.aa...", "...aaaaa....", "............", "............"]),
-    "Ashby Cottage": ("e8a8c0", ["............", "...bbbbb....", "..bbbbbbbaa.", "aabbbbbbb..a", "a.bbbbbbb..a",
-                                 ".abbbbbbbaa.", "..bbbbbbb...", "...bbbbb....", "............", "............"]),
+    "Ashby Cottage": ("e8a8c0", ["...a..a.....", "....a..a....", "............", ".cccccccc...", ".cdbbbbbecc.", ".cdbbbbbec.c", "..cdbbbec.c.", "...cbbec.c..", ".aaaaaaaaa..", "..cccccccc.."]),
     "Tolliver Cottage": ("e8b060", [".........cc.", "........c...", ".......c....", "..bbb.c.....", ".bbbbc......",
                                     "..bbcb......", ".bbbbbb.....", ".bbbbbb.....", "..bbbb......", "............"]),
     "Hollyhock Cottage": ("f080a8", ["....bbb.....", "...bbabb....", "....bbb.....", "...bbbbb....", "..bbbabbb...",
                                      "...bbbbb....", ".....c......", "....cc......", ".....c......", "............"]),
-    "Rook Cottage": ("8888a0", ["............", "......cc....", ".....cccc...", "....cccaca..", "..ccccccc...",
-                                ".cccccccc...", "...cccc.....", "...c..c.....", "............", "............"]),
+    "Rook Cottage": ("8888a0", ["............", "...ccc......", "..cbacc.....", "eecbccc.....", "...cccccc...", "...cdbbccc..", "....cbbbccc.", ".....cccc.cc", "......c.c...", ".....cc.cc.."]),
 }
 
 def emblem_sign(label):
@@ -278,10 +274,12 @@ def emblem_sign(label):
                 c = board[1]
             p(x, y, c)
     # gilt inset frame
+    # (one solid colour, halfway between gilt and board: no see-through pixels)
+    gilt = tuple((a * 110 + b * 145) // 255 for a, b in zip(ink[:3], board[1][:3])) + (255,)
     for x in range(x0 + 2, x1 - 1):
-        p(x, y0 + 2, ink[:3] + (110,)); p(x, y1 - 2, ink[:3] + (110,))
+        p(x, y0 + 2, gilt); p(x, y1 - 2, gilt)
     for y in range(y0 + 2, y1 - 1):
-        p(x0 + 2, y, ink[:3] + (110,)); p(x1 - 2, y, ink[:3] + (110,))
+        p(x0 + 2, y, gilt); p(x1 - 2, y, gilt)
     # the emblem, with a 1 px drop shadow
     ex, ey = x0 + 3, y0 + 3
     for y, row in enumerate(rows):
@@ -297,6 +295,10 @@ def emblem_sign(label):
                 p(ex + x, ey + y, accent)
             elif ch == "c":
                 p(ex + x, ey + y, dark)
+            elif ch == "d":
+                p(ex + x, ey + y, mix(accent, hexc("ffffff"), 0.45))   # lit side of the picture
+            elif ch == "e":
+                p(ex + x, ey + y, mix(accent, dark, 0.4))              # shaded side
     for cx in (x0 + 3, x0 + bw - 4):
         p(cx, y0, IRON[3])
     return im

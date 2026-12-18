@@ -44,7 +44,8 @@ class Monster extends Node2D:
 		if t:
 			Art.shadow(self, Vector2.ZERO, 12 if kind == "hollow" else 7)
 			var lift := 0.0 if kind == "hollow" else -10.0 - sin(anim * 3.0) * 3.0
-			Art.draw2x(self, t, Vector2(0, lift), 16, 0 if stun > 0 else int(anim * (3.0 if kind == "hollow" else 10.0)) % 2, 0, 0, false, flash)
+			lift = roundf(lift / 2.0) * 2.0   # whole art pixels
+			Art.draw2x(self, t, Vector2(0, lift), 16, 0 if stun > 0 else int(anim * (5.0 if kind == "hollow" else 10.0)) % Art.frames(t, 16), 0, 0, false, flash)
 			return
 		if kind == "hollow":
 			Art.shadow(self, Vector2.ZERO, 12)
@@ -333,6 +334,25 @@ func _draw() -> void:
 		for x in range(RECT.position.x, RECT.end.x):
 			var t := Vector2i(x, y)
 			var p := Vector2(t) * T
+			if ft and wt and ft.get_height() > 16:
+				# delve2.py art: a seamless street sheet, wall pieces by where
+				# the wall is, heaps of fallen masonry inside the street
+				var mw := ft.get_width() / 16
+				var mh := ft.get_height() / 16
+				if not walls.has(t) or inner().has_point(t):
+					draw_texture_rect_region(ft, Rect2(p, Vector2(T, T)), Rect2(posmod(x, mw) * 16, posmod(y, mh) * 16, 16, 16))
+					if walls.has(t):
+						var rb: Texture2D = Art.tex("delve_rubble")
+						if rb:
+							Art.draw2x(self, rb, p + Vector2(16, 32), 16, (x * 7 + y * 13) % Art.frames(rb, 16))
+					continue
+				var piece := 3
+				if y < STREET_TOP:
+					piece = 1 if y == STREET_TOP - 1 else 0
+				elif y == STREET_BOTTOM + 1:
+					piece = 2
+				draw_texture_rect_region(wt, Rect2(p, Vector2(T, T)), Rect2(piece * 16, 0, 16, 16))
+				continue
 			if ft and wt:
 				var tt: Texture2D = wt if walls.has(t) else ft
 				draw_texture_rect_region(tt, Rect2(p, Vector2(T, T)), Rect2(((x * 7 + y * 13) % Art.frames(tt, 16)) * 16, 0, 16, 16))
@@ -345,7 +365,11 @@ func _draw() -> void:
 			elif (x + y) % 3 == 0:
 				draw_rect(Rect2(p.x + 4, p.y + 4, 24, 24), Color(1, 1, 1, 0.02))
 	# the buried house fronts along the top of the street
+	var fronts: Texture2D = Art.tex("delve_facade")
 	for x in range(RECT.position.x + 1, RECT.end.x - 1, 3):
+		if fronts:
+			Art.draw2x(self, fronts, Vector2(x * T + 48, STREET_TOP * T), 48, posmod(x * 5 + floor_n, 3))
+			continue
 		var wp := Vector2(x, STREET_TOP - 2) * T
 		draw_rect(Rect2(wp.x + 6, wp.y + 6, 20, 26), Color(0.1, 0.08, 0.1))
 		draw_rect(Rect2(wp.x + 6, wp.y + 6, 20, 3), Color(0.35, 0.3, 0.32))
@@ -387,12 +411,26 @@ func draw_far_end() -> void:
 		"":
 			draw_ladder(ladder_down, "Down")
 		"gate":
+			var gt: Texture2D = Art.tex("delve_gate")
+			if gt:
+				Art.draw2x(self, gt, p + Vector2(16, 32))
+				draw_string(ThemeDB.fallback_font, p + Vector2(-6, -70), "Blocked", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1, 0.8, 0.6))
+				return
 			draw_rect(Rect2(p.x - 2, p.y - 20, 36, 52), Art.OUTLINE)
 			draw_rect(Rect2(p.x, p.y - 18, 32, 48), Color(0.22, 0.2, 0.24))
 			for i in 5:
 				draw_rect(Rect2(p.x + 3 + i * 6, p.y - 16, 3, 44), Color(0.5, 0.36, 0.28))
 			draw_string(ThemeDB.fallback_font, p + Vector2(-6, -26), "Blocked", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(1, 0.8, 0.6))
 		"sealed":
+			var sd: Texture2D = Art.tex("delve_sealed")
+			if sd:
+				var foot := p + Vector2(16, 32)
+				Art.draw2x(self, sd, foot)
+				# the sixth socket waits: its light pulses in three steps
+				var k := int(3.0 * (0.5 + 0.5 * sin(Time.get_ticks_msec() / 300.0)))
+				draw_rect(Rect2(foot + Vector2(12, -32), Vector2(4, 4)), [Color("1c3a44"), Color("3cc8b4"), Color("c8fff2")][mini(k, 2)])
+				draw_string(ThemeDB.fallback_font, p + Vector2(-6, -86), "Sealed", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color.WHITE)
+				return
 			draw_rect(Rect2(p.x - 6, p.y - 30, 44, 62), Art.OUTLINE)
 			draw_rect(Rect2(p.x - 4, p.y - 28, 40, 58), Color(0.08, 0.07, 0.1))
 			for i in 6:

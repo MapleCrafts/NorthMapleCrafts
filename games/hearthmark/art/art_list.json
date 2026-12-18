@@ -245,130 +245,11 @@
   "spec": "sheet of 4 x 4 frames, each 20 x 36. Rows: facing down, left, right, up. Columns: stand, step, stand, other step. Feet on row 34 of each frame."
  },
  {
-  "file": "tile_grass.png",
-  "group": "Ground tiles",
-  "what": "grass",
-  "size": "128 x 16",
-  "spec": "16 x 16 tile, 8 variants side by side (the game mixes them)"
- },
- {
-  "file": "tile_grass_autumn.png",
-  "group": "Ground tiles",
-  "what": "grass in autumn (dry, fallen leaves)",
-  "size": "128 x 16",
-  "spec": "16 x 16 tile, 8 variants side by side (the game mixes them)"
- },
- {
-  "file": "tile_grass_winter.png",
-  "group": "Ground tiles",
-  "what": "grass in winter (snow)",
-  "size": "128 x 16",
-  "spec": "16 x 16 tile, 8 variants side by side (the game mixes them)"
- },
- {
-  "file": "tile_yard.png",
-  "group": "Ground tiles",
-  "what": "yard grass by homes",
-  "size": "32 x 16",
-  "spec": "16 x 16 tile, 2 variants side by side (the game mixes them)"
- },
- {
-  "file": "tile_pen.png",
-  "group": "Ground tiles",
-  "what": "pasture grass",
-  "size": "32 x 16",
-  "spec": "16 x 16 tile, 2 variants side by side (the game mixes them)"
- },
- {
-  "file": "tile_path.png",
-  "group": "Ground tiles",
-  "what": "dirt path",
-  "size": "64 x 16",
-  "spec": "16 x 16 tile, 4 variants side by side (the game mixes them)"
- },
- {
-  "file": "tile_cobble.png",
-  "group": "Ground tiles",
-  "what": "cobblestone square",
-  "size": "32 x 16",
-  "spec": "16 x 16 tile, 2 variants side by side (the game mixes them)"
- },
- {
-  "file": "tile_water.png",
-  "group": "Ground tiles",
-  "what": "river water",
-  "size": "32 x 16",
-  "spec": "16 x 16 tile, 2 variants side by side (the game mixes them)"
- },
- {
-  "file": "tile_bridge.png",
-  "group": "Ground tiles",
-  "what": "bridge planks",
-  "size": "16 x 16",
-  "spec": "16 x 16 tile"
- },
- {
-  "file": "tile_field.png",
-  "group": "Ground tiles",
-  "what": "field earth (untilled)",
-  "size": "32 x 16",
-  "spec": "16 x 16 tile, 2 variants side by side (the game mixes them)"
- },
- {
-  "file": "tile_soil.png",
-  "group": "Ground tiles",
-  "what": "tilled soil: dry, then watered",
-  "size": "32 x 16",
-  "spec": "16 x 16 tile, 2 variants side by side (the game mixes them)"
- },
- {
-  "file": "tile_floor.png",
-  "group": "Ground tiles",
-  "what": "wooden floor indoors",
-  "size": "32 x 16",
-  "spec": "16 x 16 tile, 2 variants side by side (the game mixes them)"
- },
- {
   "file": "tile_wall.png",
   "group": "Ground tiles",
   "what": "indoor wall",
   "size": "16 x 16",
   "spec": "16 x 16 tile"
- },
- {
-  "file": "tile_quarry.png",
-  "group": "Ground tiles",
-  "what": "quarry gravel",
-  "size": "48 x 16",
-  "spec": "16 x 16 tile, 3 variants side by side (the game mixes them)"
- },
- {
-  "file": "tile_delve_floor.png",
-  "group": "Ground tiles",
-  "what": "Old Town floor",
-  "size": "32 x 16",
-  "spec": "16 x 16 tile, 2 variants side by side (the game mixes them)"
- },
- {
-  "file": "tile_delve_wall.png",
-  "group": "Ground tiles",
-  "what": "Old Town wall",
-  "size": "16 x 16",
-  "spec": "16 x 16 tile"
- },
- {
-  "file": "tile_grass.png",
-  "group": "Ground tiles",
-  "what": "grass (128 x 128 seamless sheet, 8 x 8 tiles)",
-  "size": "128 x 128",
-  "spec": "128 x 128 seamless; tile (x, y) uses square (x mod 8, y mod 8)"
- },
- {
-  "file": "tile_grass_autumn.png",
-  "group": "Ground tiles",
-  "what": "grass in autumn (seamless sheet)",
-  "size": "128 x 128",
-  "spec": "128 x 128 seamless; tile (x, y) uses square (x mod 8, y mod 8)"
  },
  {
   "file": "tile_grass_winter.png",
@@ -378,16 +259,37 @@
   "spec": "128 x 128 seamless; tile (x, y) uses square (x mod 8, y mod 8)"
  },
  {
+  "file": "tile_soil.png",
+  "group": "Ground tiles",
+  "what": "tilled soil: dry, then watered",
+  "size": "32 x 16",
+  "spec": "2 frames of 16 x 16"
+ },
+ {
+  "file": "tile_grass.png",
+  "group": "Ground tiles",
+  "what": "grass (128 x 128 seamless sheet, 8 x 8 tiles)",
+  "size": "128 x 128",
+  "spec": "128 x 128 seamless; tile (x, y) uses square (x mod 8, y mod 8)"
+ },
+ {
   "file": "tile_yard.png",
   "group": "Ground tiles",
-  "what": "yard grass (seamless sheet)",
+  "what": "yard grass: same base as grass, fewer blades",
   "size": "128 x 128",
   "spec": "128 x 128 seamless; tile (x, y) uses square (x mod 8, y mod 8)"
  },
  {
   "file": "tile_pen.png",
   "group": "Ground tiles",
-  "what": "pasture grass (seamless sheet)",
+  "what": "pasture grass: same base, longer and thicker",
+  "size": "128 x 128",
+  "spec": "128 x 128 seamless; tile (x, y) uses square (x mod 8, y mod 8)"
+ },
+ {
+  "file": "tile_grass_autumn.png",
+  "group": "Ground tiles",
+  "what": "grass in autumn (seamless sheet)",
   "size": "128 x 128",
   "spec": "128 x 128 seamless; tile (x, y) uses square (x mod 8, y mod 8)"
  },
@@ -408,44 +310,93 @@
  {
   "file": "tile_field.png",
   "group": "Ground tiles",
-  "what": "farm field earth (seamless sheet)",
+  "what": "farm field earth, rich and dark (seamless sheet)",
   "size": "128 x 128",
   "spec": "128 x 128 seamless; tile (x, y) uses square (x mod 8, y mod 8)"
- },
- {
-  "file": "tile_soil.png",
-  "group": "Ground tiles",
-  "what": "tilled soil: dry, then watered",
-  "size": "32 x 16",
-  "spec": "2 frames of 16 x 16"
  },
  {
   "file": "edge_grass.png",
   "group": "Ground tiles",
   "what": "grass spilling over a path's edge",
-  "size": "64 x 16",
-  "spec": "4 pieces of 16 x 16: top, bottom, left, right edge"
+  "size": "256 x 16",
+  "spec": "16 pieces of 16 x 16: top, bottom, left, right edge; outer corners TL, TR, BL, BR; inner corners TL, TR, BL, BR; second takes of top, bottom, left, right"
  },
  {
   "file": "edge_grass_autumn.png",
   "group": "Ground tiles",
   "what": "the same in autumn",
-  "size": "64 x 16",
-  "spec": "4 pieces of 16 x 16"
+  "size": "256 x 16",
+  "spec": "16 pieces of 16 x 16: top, bottom, left, right edge; outer corners TL, TR, BL, BR; inner corners TL, TR, BL, BR; second takes of top, bottom, left, right"
  },
  {
   "file": "edge_grass_winter.png",
   "group": "Ground tiles",
   "what": "the same in winter (snow)",
-  "size": "64 x 16",
-  "spec": "4 pieces of 16 x 16"
+  "size": "256 x 16",
+  "spec": "16 pieces of 16 x 16: top, bottom, left, right edge; outer corners TL, TR, BL, BR; inner corners TL, TR, BL, BR; second takes of top, bottom, left, right"
+ },
+ {
+  "file": "tile_water.png",
+  "group": "Ground tiles",
+  "what": "river and pond water (128 x 128 seamless)",
+  "size": "128 x 128",
+  "spec": "128 x 128 seamless; tile (x, y) uses square (x mod 8, y mod 8)"
+ },
+ {
+  "file": "tile_quarry.png",
+  "group": "Ground tiles",
+  "what": "quarry floor, cut rock (128 x 128 seamless)",
+  "size": "128 x 128",
+  "spec": "128 x 128 seamless; tile (x, y) uses square (x mod 8, y mod 8)"
+ },
+ {
+  "file": "tile_cliff.png",
+  "group": "Ground tiles",
+  "what": "the high moor on the ridges round the valley (128 x 128 seamless)",
+  "size": "128 x 128",
+  "spec": "128 x 128 seamless; tile (x, y) uses square (x mod 8, y mod 8)"
  },
  {
   "file": "edge_water.png",
   "group": "Ground tiles",
-  "what": "river bank along the top of the water",
-  "size": "16 x 16",
-  "spec": "16 x 16"
+  "what": "river banks drawn on a water tile beside land",
+  "size": "272 x 16",
+  "spec": "17 pieces of 16 x 16: the edge_grass layout (sides, outer corners, inner corners, second takes), then 16 = a bridge's shadow on the water"
+ },
+ {
+  "file": "edge_water_autumn.png",
+  "group": "Ground tiles",
+  "what": "river banks in autumn",
+  "size": "272 x 16",
+  "spec": "same layout as edge_water"
+ },
+ {
+  "file": "edge_water_winter.png",
+  "group": "Ground tiles",
+  "what": "river banks in winter (snow)",
+  "size": "272 x 16",
+  "spec": "same layout as edge_water"
+ },
+ {
+  "file": "edge_cliff.png",
+  "group": "Ground tiles",
+  "what": "the ridges' edges",
+  "size": "80 x 16",
+  "spec": "5 pieces of 16 x 16: rock face (2 takes) where the valley is below, brink where it is above, left side, right side"
+ },
+ {
+  "file": "tile_bridge.png",
+  "group": "Ground tiles",
+  "what": "bridge deck planks",
+  "size": "64 x 16",
+  "spec": "4 variants of 16 x 16 side by side (the game mixes them)"
+ },
+ {
+  "file": "edge_bridge.png",
+  "group": "Ground tiles",
+  "what": "bridge rails and ends",
+  "size": "64 x 16",
+  "spec": "4 pieces of 16 x 16: top rail, bottom rail with side beam, left end, right end"
  },
  {
   "file": "tree.png",
@@ -553,6 +504,321 @@
   "spec": "5 growth stages side by side, each 16 x 26 (sprout, young, growing, mature, ripe); base at the bottom centre"
  },
  {
+  "file": "crop_barley.png",
+  "group": "Crops",
+  "what": "barley growing",
+  "size": "80 x 26",
+  "spec": "5 growth stages side by side, each 16 x 26 (sprout, young, growing, mature, ripe); base at the bottom centre"
+ },
+ {
+  "file": "crop_oats.png",
+  "group": "Crops",
+  "what": "oats growing",
+  "size": "80 x 26",
+  "spec": "5 growth stages side by side, each 16 x 26 (sprout, young, growing, mature, ripe); base at the bottom centre"
+ },
+ {
+  "file": "crop_rye.png",
+  "group": "Crops",
+  "what": "rye growing",
+  "size": "80 x 26",
+  "spec": "5 growth stages side by side, each 16 x 26 (sprout, young, growing, mature, ripe); base at the bottom centre"
+ },
+ {
+  "file": "crop_rice.png",
+  "group": "Crops",
+  "what": "rice growing",
+  "size": "80 x 26",
+  "spec": "5 growth stages side by side, each 16 x 26 (sprout, young, growing, mature, ripe); base at the bottom centre"
+ },
+ {
+  "file": "crop_carrot.png",
+  "group": "Crops",
+  "what": "carrot growing",
+  "size": "80 x 26",
+  "spec": "5 growth stages side by side, each 16 x 26 (sprout, young, growing, mature, ripe); base at the bottom centre"
+ },
+ {
+  "file": "crop_parsnip.png",
+  "group": "Crops",
+  "what": "parsnip growing",
+  "size": "80 x 26",
+  "spec": "5 growth stages side by side, each 16 x 26 (sprout, young, growing, mature, ripe); base at the bottom centre"
+ },
+ {
+  "file": "crop_radish.png",
+  "group": "Crops",
+  "what": "radish growing",
+  "size": "80 x 26",
+  "spec": "5 growth stages side by side, each 16 x 26 (sprout, young, growing, mature, ripe); base at the bottom centre"
+ },
+ {
+  "file": "crop_beetroot.png",
+  "group": "Crops",
+  "what": "beetroot growing",
+  "size": "80 x 26",
+  "spec": "5 growth stages side by side, each 16 x 26 (sprout, young, growing, mature, ripe); base at the bottom centre"
+ },
+ {
+  "file": "crop_mangel.png",
+  "group": "Crops",
+  "what": "mangel growing",
+  "size": "80 x 26",
+  "spec": "5 growth stages side by side, each 16 x 26 (sprout, young, growing, mature, ripe); base at the bottom centre"
+ },
+ {
+  "file": "crop_sugar_beet.png",
+  "group": "Crops",
+  "what": "sugar beet growing",
+  "size": "80 x 26",
+  "spec": "5 growth stages side by side, each 16 x 26 (sprout, young, growing, mature, ripe); base at the bottom centre"
+ },
+ {
+  "file": "crop_onion.png",
+  "group": "Crops",
+  "what": "onion growing",
+  "size": "80 x 26",
+  "spec": "5 growth stages side by side, each 16 x 26 (sprout, young, growing, mature, ripe); base at the bottom centre"
+ },
+ {
+  "file": "crop_garlic.png",
+  "group": "Crops",
+  "what": "garlic growing",
+  "size": "80 x 26",
+  "spec": "5 growth stages side by side, each 16 x 26 (sprout, young, growing, mature, ripe); base at the bottom centre"
+ },
+ {
+  "file": "crop_leek.png",
+  "group": "Crops",
+  "what": "leek growing",
+  "size": "80 x 26",
+  "spec": "5 growth stages side by side, each 16 x 26 (sprout, young, growing, mature, ripe); base at the bottom centre"
+ },
+ {
+  "file": "crop_cabbage.png",
+  "group": "Crops",
+  "what": "cabbage growing",
+  "size": "80 x 26",
+  "spec": "5 growth stages side by side, each 16 x 26 (sprout, young, growing, mature, ripe); base at the bottom centre"
+ },
+ {
+  "file": "crop_kale.png",
+  "group": "Crops",
+  "what": "kale growing",
+  "size": "80 x 26",
+  "spec": "5 growth stages side by side, each 16 x 26 (sprout, young, growing, mature, ripe); base at the bottom centre"
+ },
+ {
+  "file": "crop_peas.png",
+  "group": "Crops",
+  "what": "peas growing",
+  "size": "80 x 26",
+  "spec": "5 growth stages side by side, each 16 x 26 (sprout, young, growing, mature, ripe); base at the bottom centre"
+ },
+ {
+  "file": "crop_green_beans.png",
+  "group": "Crops",
+  "what": "green beans growing",
+  "size": "80 x 26",
+  "spec": "5 growth stages side by side, each 16 x 26 (sprout, young, growing, mature, ripe); base at the bottom centre"
+ },
+ {
+  "file": "crop_field_peas.png",
+  "group": "Crops",
+  "what": "field peas growing",
+  "size": "80 x 26",
+  "spec": "5 growth stages side by side, each 16 x 26 (sprout, young, growing, mature, ripe); base at the bottom centre"
+ },
+ {
+  "file": "crop_tomato.png",
+  "group": "Crops",
+  "what": "tomato growing",
+  "size": "80 x 26",
+  "spec": "5 growth stages side by side, each 16 x 26 (sprout, young, growing, mature, ripe); base at the bottom centre"
+ },
+ {
+  "file": "crop_cucumber.png",
+  "group": "Crops",
+  "what": "cucumber growing",
+  "size": "80 x 26",
+  "spec": "5 growth stages side by side, each 16 x 26 (sprout, young, growing, mature, ripe); base at the bottom centre"
+ },
+ {
+  "file": "crop_hops.png",
+  "group": "Crops",
+  "what": "hops growing",
+  "size": "80 x 26",
+  "spec": "5 growth stages side by side, each 16 x 26 (sprout, young, growing, mature, ripe); base at the bottom centre"
+ },
+ {
+  "file": "crop_grapes.png",
+  "group": "Crops",
+  "what": "grapes growing",
+  "size": "80 x 26",
+  "spec": "5 growth stages side by side, each 16 x 26 (sprout, young, growing, mature, ripe); base at the bottom centre"
+ },
+ {
+  "file": "crop_blueberry.png",
+  "group": "Crops",
+  "what": "blueberry growing",
+  "size": "80 x 26",
+  "spec": "5 growth stages side by side, each 16 x 26 (sprout, young, growing, mature, ripe); base at the bottom centre"
+ },
+ {
+  "file": "crop_raspberry.png",
+  "group": "Crops",
+  "what": "raspberry growing",
+  "size": "80 x 26",
+  "spec": "5 growth stages side by side, each 16 x 26 (sprout, young, growing, mature, ripe); base at the bottom centre"
+ },
+ {
+  "file": "crop_lingonberry.png",
+  "group": "Crops",
+  "what": "lingonberry growing",
+  "size": "80 x 26",
+  "spec": "5 growth stages side by side, each 16 x 26 (sprout, young, growing, mature, ripe); base at the bottom centre"
+ },
+ {
+  "file": "crop_tea.png",
+  "group": "Crops",
+  "what": "tea growing",
+  "size": "80 x 26",
+  "spec": "5 growth stages side by side, each 16 x 26 (sprout, young, growing, mature, ripe); base at the bottom centre"
+ },
+ {
+  "file": "crop_strawberry.png",
+  "group": "Crops",
+  "what": "strawberry growing",
+  "size": "80 x 26",
+  "spec": "5 growth stages side by side, each 16 x 26 (sprout, young, growing, mature, ripe); base at the bottom centre"
+ },
+ {
+  "file": "crop_melon.png",
+  "group": "Crops",
+  "what": "melon growing",
+  "size": "80 x 26",
+  "spec": "5 growth stages side by side, each 16 x 26 (sprout, young, growing, mature, ripe); base at the bottom centre"
+ },
+ {
+  "file": "crop_squash.png",
+  "group": "Crops",
+  "what": "squash growing",
+  "size": "80 x 26",
+  "spec": "5 growth stages side by side, each 16 x 26 (sprout, young, growing, mature, ripe); base at the bottom centre"
+ },
+ {
+  "file": "crop_sunflower.png",
+  "group": "Crops",
+  "what": "sunflower growing",
+  "size": "80 x 26",
+  "spec": "5 growth stages side by side, each 16 x 26 (sprout, young, growing, mature, ripe); base at the bottom centre"
+ },
+ {
+  "file": "crop_rapeseed.png",
+  "group": "Crops",
+  "what": "rapeseed growing",
+  "size": "80 x 26",
+  "spec": "5 growth stages side by side, each 16 x 26 (sprout, young, growing, mature, ripe); base at the bottom centre"
+ },
+ {
+  "file": "crop_buckwheat.png",
+  "group": "Crops",
+  "what": "buckwheat growing",
+  "size": "80 x 26",
+  "spec": "5 growth stages side by side, each 16 x 26 (sprout, young, growing, mature, ripe); base at the bottom centre"
+ },
+ {
+  "file": "crop_woad.png",
+  "group": "Crops",
+  "what": "woad growing",
+  "size": "80 x 26",
+  "spec": "5 growth stages side by side, each 16 x 26 (sprout, young, growing, mature, ripe); base at the bottom centre"
+ },
+ {
+  "file": "crop_indigo.png",
+  "group": "Crops",
+  "what": "indigo growing",
+  "size": "80 x 26",
+  "spec": "5 growth stages side by side, each 16 x 26 (sprout, young, growing, mature, ripe); base at the bottom centre"
+ },
+ {
+  "file": "crop_weld.png",
+  "group": "Crops",
+  "what": "weld growing",
+  "size": "80 x 26",
+  "spec": "5 growth stages side by side, each 16 x 26 (sprout, young, growing, mature, ripe); base at the bottom centre"
+ },
+ {
+  "file": "crop_lavender.png",
+  "group": "Crops",
+  "what": "lavender growing",
+  "size": "80 x 26",
+  "spec": "5 growth stages side by side, each 16 x 26 (sprout, young, growing, mature, ripe); base at the bottom centre"
+ },
+ {
+  "file": "crop_chamomile.png",
+  "group": "Crops",
+  "what": "chamomile growing",
+  "size": "80 x 26",
+  "spec": "5 growth stages side by side, each 16 x 26 (sprout, young, growing, mature, ripe); base at the bottom centre"
+ },
+ {
+  "file": "crop_flax.png",
+  "group": "Crops",
+  "what": "flax growing",
+  "size": "80 x 26",
+  "spec": "5 growth stages side by side, each 16 x 26 (sprout, young, growing, mature, ripe); base at the bottom centre"
+ },
+ {
+  "file": "crop_saffron.png",
+  "group": "Crops",
+  "what": "saffron growing",
+  "size": "80 x 26",
+  "spec": "5 growth stages side by side, each 16 x 26 (sprout, young, growing, mature, ripe); base at the bottom centre"
+ },
+ {
+  "file": "crop_clover.png",
+  "group": "Crops",
+  "what": "clover growing",
+  "size": "80 x 26",
+  "spec": "5 growth stages side by side, each 16 x 26 (sprout, young, growing, mature, ripe); base at the bottom centre"
+ },
+ {
+  "file": "crop_alfalfa.png",
+  "group": "Crops",
+  "what": "alfalfa growing",
+  "size": "80 x 26",
+  "spec": "5 growth stages side by side, each 16 x 26 (sprout, young, growing, mature, ripe); base at the bottom centre"
+ },
+ {
+  "file": "crop_madder.png",
+  "group": "Crops",
+  "what": "madder growing",
+  "size": "80 x 26",
+  "spec": "5 growth stages side by side, each 16 x 26 (sprout, young, growing, mature, ripe); base at the bottom centre"
+ },
+ {
+  "file": "crop_hemp.png",
+  "group": "Crops",
+  "what": "hemp growing",
+  "size": "80 x 26",
+  "spec": "5 growth stages side by side, each 16 x 26 (sprout, young, growing, mature, ripe); base at the bottom centre"
+ },
+ {
+  "file": "crop_asparagus.png",
+  "group": "Crops",
+  "what": "asparagus growing",
+  "size": "80 x 26",
+  "spec": "5 growth stages side by side, each 16 x 26 (sprout, young, growing, mature, ripe); base at the bottom centre"
+ },
+ {
+  "file": "crop_rhubarb.png",
+  "group": "Crops",
+  "what": "rhubarb growing",
+  "size": "80 x 26",
+  "spec": "5 growth stages side by side, each 16 x 26 (sprout, young, growing, mature, ripe); base at the bottom centre"
+ },
+ {
   "file": "cow.png",
   "group": "Animals",
   "what": "cow walking and grazing",
@@ -576,16 +842,58 @@
  {
   "file": "hollow.png",
   "group": "Old Town monsters",
-  "what": "Hollow",
-  "size": "32 x 20",
-  "spec": "2 frames side by side, each 16 x 20"
+  "what": "Hollow: a hooded dust-shade",
+  "size": "64 x 20",
+  "spec": "4 frames side by side, each 16 x 20 (the hem drifts)"
  },
  {
   "file": "moth.png",
   "group": "Old Town monsters",
   "what": "rust-moth",
   "size": "32 x 16",
-  "spec": "2 frames side by side, each 16 x 16"
+  "spec": "2 frames side by side, each 16 x 16 (wings open, wings up)"
+ },
+ {
+  "file": "tile_delve_floor.png",
+  "group": "Old Town",
+  "what": "the buried street: cobbles under dust",
+  "size": "128 x 128",
+  "spec": "128 x 128 seamless; tile (x, y) uses square (x mod 8, y mod 8)"
+ },
+ {
+  "file": "tile_delve_wall.png",
+  "group": "Old Town",
+  "what": "street walls",
+  "size": "64 x 16",
+  "spec": "4 pieces of 16 x 16: house masonry, masonry foot, cellar rock lip, deep rock"
+ },
+ {
+  "file": "delve_rubble.png",
+  "group": "Old Town",
+  "what": "heaps of fallen masonry in the street",
+  "size": "48 x 16",
+  "spec": "3 variants of 16 x 16"
+ },
+ {
+  "file": "delve_facade.png",
+  "group": "Old Town",
+  "what": "buried house fronts along the street",
+  "size": "144 x 40",
+  "spec": "3 variants of 48 x 40, foot at the bottom"
+ },
+ {
+  "file": "delve_gate.png",
+  "group": "Old Town",
+  "what": "the blocked way on (needs trade goods)",
+  "size": "32 x 48",
+  "spec": "32 x 48, foot at the bottom"
+ },
+ {
+  "file": "delve_sealed.png",
+  "group": "Old Town",
+  "what": "the sealed door at the last street",
+  "size": "40 x 56",
+  "spec": "40 x 56, foot at the bottom"
  },
  {
   "file": "furniture_mill.png",
@@ -924,6 +1232,636 @@
   "spec": "32 x 32 icon"
  },
  {
+  "file": "item_barley.png",
+  "group": "Item icons",
+  "what": "Barley",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_barley_seeds.png",
+  "group": "Item icons",
+  "what": "Barley Seed",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_oats.png",
+  "group": "Item icons",
+  "what": "Oats",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_oats_seeds.png",
+  "group": "Item icons",
+  "what": "Oat Seed",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_rye.png",
+  "group": "Item icons",
+  "what": "Rye",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_rye_seeds.png",
+  "group": "Item icons",
+  "what": "Rye Seed",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_buckwheat.png",
+  "group": "Item icons",
+  "what": "Buckwheat",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_buckwheat_seeds.png",
+  "group": "Item icons",
+  "what": "Buckwheat Seed",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_rice.png",
+  "group": "Item icons",
+  "what": "Rice",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_rice_seeds.png",
+  "group": "Item icons",
+  "what": "Rice Seedlings",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_flax.png",
+  "group": "Item icons",
+  "what": "Flax",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_flax_seeds.png",
+  "group": "Item icons",
+  "what": "Flax Seed",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_hemp.png",
+  "group": "Item icons",
+  "what": "Hemp",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_hemp_seeds.png",
+  "group": "Item icons",
+  "what": "Hemp Seed",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_indigo.png",
+  "group": "Item icons",
+  "what": "Indigo",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_indigo_seeds.png",
+  "group": "Item icons",
+  "what": "Indigo Seed",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_madder.png",
+  "group": "Item icons",
+  "what": "Madder Root",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_madder_seeds.png",
+  "group": "Item icons",
+  "what": "Madder Seed",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_weld.png",
+  "group": "Item icons",
+  "what": "Weld",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_weld_seeds.png",
+  "group": "Item icons",
+  "what": "Weld Seed",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_woad.png",
+  "group": "Item icons",
+  "what": "Woad",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_woad_seeds.png",
+  "group": "Item icons",
+  "what": "Woad Seed",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_alfalfa.png",
+  "group": "Item icons",
+  "what": "Alfalfa Hay",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_alfalfa_seeds.png",
+  "group": "Item icons",
+  "what": "Alfalfa Seed",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_clover.png",
+  "group": "Item icons",
+  "what": "Clover",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_clover_seeds.png",
+  "group": "Item icons",
+  "what": "Clover Seed",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_mangel.png",
+  "group": "Item icons",
+  "what": "Mangel",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_mangel_seeds.png",
+  "group": "Item icons",
+  "what": "Mangel Seed",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_field_peas.png",
+  "group": "Item icons",
+  "what": "Field Peas",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_field_peas_seeds.png",
+  "group": "Item icons",
+  "what": "Field Pea Seed",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_carrot.png",
+  "group": "Item icons",
+  "what": "Carrot",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_carrot_seeds.png",
+  "group": "Item icons",
+  "what": "Carrot Seed",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_onion.png",
+  "group": "Item icons",
+  "what": "Onion",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_onion_seeds.png",
+  "group": "Item icons",
+  "what": "Onion Sets",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_garlic.png",
+  "group": "Item icons",
+  "what": "Garlic",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_garlic_seeds.png",
+  "group": "Item icons",
+  "what": "Garlic Cloves",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_cabbage.png",
+  "group": "Item icons",
+  "what": "Cabbage",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_cabbage_seeds.png",
+  "group": "Item icons",
+  "what": "Cabbage Seed",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_kale.png",
+  "group": "Item icons",
+  "what": "Kale",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_kale_seeds.png",
+  "group": "Item icons",
+  "what": "Kale Seed",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_leek.png",
+  "group": "Item icons",
+  "what": "Leek",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_leek_seeds.png",
+  "group": "Item icons",
+  "what": "Leek Seed",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_parsnip.png",
+  "group": "Item icons",
+  "what": "Parsnip",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_parsnip_seeds.png",
+  "group": "Item icons",
+  "what": "Parsnip Seed",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_beetroot.png",
+  "group": "Item icons",
+  "what": "Beetroot",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_beetroot_seeds.png",
+  "group": "Item icons",
+  "what": "Beet Seed",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_radish.png",
+  "group": "Item icons",
+  "what": "Radish",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_radish_seeds.png",
+  "group": "Item icons",
+  "what": "Radish Seed",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_peas.png",
+  "group": "Item icons",
+  "what": "Garden Peas",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_peas_seeds.png",
+  "group": "Item icons",
+  "what": "Pea Seed",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_green_beans.png",
+  "group": "Item icons",
+  "what": "Green Beans",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_green_beans_seeds.png",
+  "group": "Item icons",
+  "what": "Bean Seed",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_tomato.png",
+  "group": "Item icons",
+  "what": "Tomato",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_tomato_seeds.png",
+  "group": "Item icons",
+  "what": "Tomato Seed",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_cucumber.png",
+  "group": "Item icons",
+  "what": "Cucumber",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_cucumber_seeds.png",
+  "group": "Item icons",
+  "what": "Cucumber Seed",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_squash.png",
+  "group": "Item icons",
+  "what": "Squash",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_squash_seeds.png",
+  "group": "Item icons",
+  "what": "Squash Seed",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_sugar_beet.png",
+  "group": "Item icons",
+  "what": "Sugar Beet",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_sugar_beet_seeds.png",
+  "group": "Item icons",
+  "what": "Sugar Beet Seed",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_asparagus.png",
+  "group": "Item icons",
+  "what": "Asparagus",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_asparagus_seeds.png",
+  "group": "Item icons",
+  "what": "Asparagus Crowns",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_strawberry.png",
+  "group": "Item icons",
+  "what": "Strawberry",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_strawberry_seeds.png",
+  "group": "Item icons",
+  "what": "Strawberry Runners",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_rhubarb.png",
+  "group": "Item icons",
+  "what": "Rhubarb",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_rhubarb_seeds.png",
+  "group": "Item icons",
+  "what": "Rhubarb Crown",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_melon.png",
+  "group": "Item icons",
+  "what": "Melon",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_melon_seeds.png",
+  "group": "Item icons",
+  "what": "Melon Seed",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_blueberry.png",
+  "group": "Item icons",
+  "what": "Blueberries",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_blueberry_seeds.png",
+  "group": "Item icons",
+  "what": "Blueberry Bush",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_raspberry.png",
+  "group": "Item icons",
+  "what": "Raspberries",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_raspberry_seeds.png",
+  "group": "Item icons",
+  "what": "Raspberry Canes",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_grapes.png",
+  "group": "Item icons",
+  "what": "Grapes",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_grapes_seeds.png",
+  "group": "Item icons",
+  "what": "Grape Vine",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_lingonberry.png",
+  "group": "Item icons",
+  "what": "Lingonberries",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_lingonberry_seeds.png",
+  "group": "Item icons",
+  "what": "Lingonberry Bush",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_sunflower.png",
+  "group": "Item icons",
+  "what": "Sunflower",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_sunflower_seeds.png",
+  "group": "Item icons",
+  "what": "Sunflower Seed",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_rapeseed.png",
+  "group": "Item icons",
+  "what": "Rapeseed",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_rapeseed_seeds.png",
+  "group": "Item icons",
+  "what": "Rapeseed",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_hops.png",
+  "group": "Item icons",
+  "what": "Hops",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_hops_seeds.png",
+  "group": "Item icons",
+  "what": "Hop Rhizome",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_lavender.png",
+  "group": "Item icons",
+  "what": "Lavender",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_lavender_seeds.png",
+  "group": "Item icons",
+  "what": "Lavender Cutting",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_chamomile.png",
+  "group": "Item icons",
+  "what": "Chamomile",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_chamomile_seeds.png",
+  "group": "Item icons",
+  "what": "Chamomile Seed",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_tea.png",
+  "group": "Item icons",
+  "what": "Tea Leaves",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_tea_seeds.png",
+  "group": "Item icons",
+  "what": "Tea Bush",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_saffron.png",
+  "group": "Item icons",
+  "what": "Saffron",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
+  "file": "item_saffron_seeds.png",
+  "group": "Item icons",
+  "what": "Saffron Corms",
+  "size": "32 x 32",
+  "spec": "32 x 32 icon"
+ },
+ {
   "file": "item_flour.png",
   "group": "Item icons",
   "what": "Flour",
@@ -1183,6 +2121,1126 @@
   "spec": "32 x 32 icon"
  },
  {
+  "file": "mini_hoe.png",
+  "group": "Item icons",
+  "what": "Hoe (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_can.png",
+  "group": "Item icons",
+  "what": "Watering Can (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_pickaxe.png",
+  "group": "Item icons",
+  "what": "Pickaxe (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_sword.png",
+  "group": "Item icons",
+  "what": "Sword (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_wheat_seeds.png",
+  "group": "Item icons",
+  "what": "Wheat Seeds (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_cotton_seeds.png",
+  "group": "Item icons",
+  "what": "Cotton Seeds (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_potato_seeds.png",
+  "group": "Item icons",
+  "what": "Seed Potatoes (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_wheat.png",
+  "group": "Item icons",
+  "what": "Wheat (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_cotton.png",
+  "group": "Item icons",
+  "what": "Cotton (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_potato.png",
+  "group": "Item icons",
+  "what": "Potato (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_milk.png",
+  "group": "Item icons",
+  "what": "Milk (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_wool.png",
+  "group": "Item icons",
+  "what": "Wool (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_rawhide.png",
+  "group": "Item icons",
+  "what": "Rawhide (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_leather.png",
+  "group": "Item icons",
+  "what": "Leather (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_shirt.png",
+  "group": "Item icons",
+  "what": "Cotton Shirt (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_gloves.png",
+  "group": "Item icons",
+  "what": "Work Gloves (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_hat.png",
+  "group": "Item icons",
+  "what": "Wide-Brim Hat (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_boots.png",
+  "group": "Item icons",
+  "what": "Leather Boots (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_coat.png",
+  "group": "Item icons",
+  "what": "Wool Coat (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_bread.png",
+  "group": "Item icons",
+  "what": "Crusty Bread (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_porridge.png",
+  "group": "Item icons",
+  "what": "Milk Porridge (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_cheese.png",
+  "group": "Item icons",
+  "what": "Farmhouse Cheese (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_stew.png",
+  "group": "Item icons",
+  "what": "Hearty Stew (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_iron_ore.png",
+  "group": "Item icons",
+  "what": "Iron Ore (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_coal.png",
+  "group": "Item icons",
+  "what": "Coal (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_iron_bar.png",
+  "group": "Item icons",
+  "what": "Iron Bar (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_needles.png",
+  "group": "Item icons",
+  "what": "Sewing Needles (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_horseshoes.png",
+  "group": "Item icons",
+  "what": "Horseshoes (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_cookpot.png",
+  "group": "Item icons",
+  "what": "Cast Cookpot (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_corn_seeds.png",
+  "group": "Item icons",
+  "what": "Corn Seeds (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_pumpkin_seeds.png",
+  "group": "Item icons",
+  "what": "Pumpkin Seeds (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_corn.png",
+  "group": "Item icons",
+  "what": "Corn (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_pumpkin.png",
+  "group": "Item icons",
+  "what": "Pumpkin (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_barley.png",
+  "group": "Item icons",
+  "what": "Barley (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_barley_seeds.png",
+  "group": "Item icons",
+  "what": "Barley Seed (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_oats.png",
+  "group": "Item icons",
+  "what": "Oats (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_oats_seeds.png",
+  "group": "Item icons",
+  "what": "Oat Seed (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_rye.png",
+  "group": "Item icons",
+  "what": "Rye (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_rye_seeds.png",
+  "group": "Item icons",
+  "what": "Rye Seed (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_buckwheat.png",
+  "group": "Item icons",
+  "what": "Buckwheat (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_buckwheat_seeds.png",
+  "group": "Item icons",
+  "what": "Buckwheat Seed (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_rice.png",
+  "group": "Item icons",
+  "what": "Rice (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_rice_seeds.png",
+  "group": "Item icons",
+  "what": "Rice Seedlings (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_flax.png",
+  "group": "Item icons",
+  "what": "Flax (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_flax_seeds.png",
+  "group": "Item icons",
+  "what": "Flax Seed (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_hemp.png",
+  "group": "Item icons",
+  "what": "Hemp (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_hemp_seeds.png",
+  "group": "Item icons",
+  "what": "Hemp Seed (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_indigo.png",
+  "group": "Item icons",
+  "what": "Indigo (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_indigo_seeds.png",
+  "group": "Item icons",
+  "what": "Indigo Seed (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_madder.png",
+  "group": "Item icons",
+  "what": "Madder Root (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_madder_seeds.png",
+  "group": "Item icons",
+  "what": "Madder Seed (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_weld.png",
+  "group": "Item icons",
+  "what": "Weld (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_weld_seeds.png",
+  "group": "Item icons",
+  "what": "Weld Seed (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_woad.png",
+  "group": "Item icons",
+  "what": "Woad (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_woad_seeds.png",
+  "group": "Item icons",
+  "what": "Woad Seed (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_alfalfa.png",
+  "group": "Item icons",
+  "what": "Alfalfa Hay (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_alfalfa_seeds.png",
+  "group": "Item icons",
+  "what": "Alfalfa Seed (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_clover.png",
+  "group": "Item icons",
+  "what": "Clover (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_clover_seeds.png",
+  "group": "Item icons",
+  "what": "Clover Seed (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_mangel.png",
+  "group": "Item icons",
+  "what": "Mangel (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_mangel_seeds.png",
+  "group": "Item icons",
+  "what": "Mangel Seed (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_field_peas.png",
+  "group": "Item icons",
+  "what": "Field Peas (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_field_peas_seeds.png",
+  "group": "Item icons",
+  "what": "Field Pea Seed (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_carrot.png",
+  "group": "Item icons",
+  "what": "Carrot (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_carrot_seeds.png",
+  "group": "Item icons",
+  "what": "Carrot Seed (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_onion.png",
+  "group": "Item icons",
+  "what": "Onion (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_onion_seeds.png",
+  "group": "Item icons",
+  "what": "Onion Sets (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_garlic.png",
+  "group": "Item icons",
+  "what": "Garlic (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_garlic_seeds.png",
+  "group": "Item icons",
+  "what": "Garlic Cloves (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_cabbage.png",
+  "group": "Item icons",
+  "what": "Cabbage (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_cabbage_seeds.png",
+  "group": "Item icons",
+  "what": "Cabbage Seed (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_kale.png",
+  "group": "Item icons",
+  "what": "Kale (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_kale_seeds.png",
+  "group": "Item icons",
+  "what": "Kale Seed (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_leek.png",
+  "group": "Item icons",
+  "what": "Leek (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_leek_seeds.png",
+  "group": "Item icons",
+  "what": "Leek Seed (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_parsnip.png",
+  "group": "Item icons",
+  "what": "Parsnip (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_parsnip_seeds.png",
+  "group": "Item icons",
+  "what": "Parsnip Seed (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_beetroot.png",
+  "group": "Item icons",
+  "what": "Beetroot (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_beetroot_seeds.png",
+  "group": "Item icons",
+  "what": "Beet Seed (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_radish.png",
+  "group": "Item icons",
+  "what": "Radish (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_radish_seeds.png",
+  "group": "Item icons",
+  "what": "Radish Seed (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_peas.png",
+  "group": "Item icons",
+  "what": "Garden Peas (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_peas_seeds.png",
+  "group": "Item icons",
+  "what": "Pea Seed (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_green_beans.png",
+  "group": "Item icons",
+  "what": "Green Beans (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_green_beans_seeds.png",
+  "group": "Item icons",
+  "what": "Bean Seed (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_tomato.png",
+  "group": "Item icons",
+  "what": "Tomato (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_tomato_seeds.png",
+  "group": "Item icons",
+  "what": "Tomato Seed (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_cucumber.png",
+  "group": "Item icons",
+  "what": "Cucumber (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_cucumber_seeds.png",
+  "group": "Item icons",
+  "what": "Cucumber Seed (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_squash.png",
+  "group": "Item icons",
+  "what": "Squash (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_squash_seeds.png",
+  "group": "Item icons",
+  "what": "Squash Seed (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_sugar_beet.png",
+  "group": "Item icons",
+  "what": "Sugar Beet (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_sugar_beet_seeds.png",
+  "group": "Item icons",
+  "what": "Sugar Beet Seed (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_asparagus.png",
+  "group": "Item icons",
+  "what": "Asparagus (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_asparagus_seeds.png",
+  "group": "Item icons",
+  "what": "Asparagus Crowns (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_strawberry.png",
+  "group": "Item icons",
+  "what": "Strawberry (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_strawberry_seeds.png",
+  "group": "Item icons",
+  "what": "Strawberry Runners (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_rhubarb.png",
+  "group": "Item icons",
+  "what": "Rhubarb (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_rhubarb_seeds.png",
+  "group": "Item icons",
+  "what": "Rhubarb Crown (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_melon.png",
+  "group": "Item icons",
+  "what": "Melon (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_melon_seeds.png",
+  "group": "Item icons",
+  "what": "Melon Seed (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_blueberry.png",
+  "group": "Item icons",
+  "what": "Blueberries (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_blueberry_seeds.png",
+  "group": "Item icons",
+  "what": "Blueberry Bush (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_raspberry.png",
+  "group": "Item icons",
+  "what": "Raspberries (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_raspberry_seeds.png",
+  "group": "Item icons",
+  "what": "Raspberry Canes (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_grapes.png",
+  "group": "Item icons",
+  "what": "Grapes (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_grapes_seeds.png",
+  "group": "Item icons",
+  "what": "Grape Vine (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_lingonberry.png",
+  "group": "Item icons",
+  "what": "Lingonberries (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_lingonberry_seeds.png",
+  "group": "Item icons",
+  "what": "Lingonberry Bush (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_sunflower.png",
+  "group": "Item icons",
+  "what": "Sunflower (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_sunflower_seeds.png",
+  "group": "Item icons",
+  "what": "Sunflower Seed (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_rapeseed.png",
+  "group": "Item icons",
+  "what": "Rapeseed (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_rapeseed_seeds.png",
+  "group": "Item icons",
+  "what": "Rapeseed (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_hops.png",
+  "group": "Item icons",
+  "what": "Hops (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_hops_seeds.png",
+  "group": "Item icons",
+  "what": "Hop Rhizome (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_lavender.png",
+  "group": "Item icons",
+  "what": "Lavender (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_lavender_seeds.png",
+  "group": "Item icons",
+  "what": "Lavender Cutting (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_chamomile.png",
+  "group": "Item icons",
+  "what": "Chamomile (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_chamomile_seeds.png",
+  "group": "Item icons",
+  "what": "Chamomile Seed (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_tea.png",
+  "group": "Item icons",
+  "what": "Tea Leaves (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_tea_seeds.png",
+  "group": "Item icons",
+  "what": "Tea Bush (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_saffron.png",
+  "group": "Item icons",
+  "what": "Saffron (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_saffron_seeds.png",
+  "group": "Item icons",
+  "what": "Saffron Corms (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_flour.png",
+  "group": "Item icons",
+  "what": "Flour (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_butter.png",
+  "group": "Item icons",
+  "what": "Butter (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_cloth.png",
+  "group": "Item icons",
+  "what": "Linen Cloth (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_wool_cloth.png",
+  "group": "Item icons",
+  "what": "Woollen Cloth (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_fine_dress.png",
+  "group": "Item icons",
+  "what": "Fine Dress (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_tailored_coat.png",
+  "group": "Item icons",
+  "what": "Tailored Coat (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_aged_cheese.png",
+  "group": "Item icons",
+  "what": "Aged Cheese (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_pumpkin_soup.png",
+  "group": "Item icons",
+  "what": "Pumpkin Soup (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_potato_pie.png",
+  "group": "Item icons",
+  "what": "Potato Pie (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_butter_cake.png",
+  "group": "Item icons",
+  "what": "Butter Cake (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_cornbread.png",
+  "group": "Item icons",
+  "what": "Cornbread (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_steel_bar.png",
+  "group": "Item icons",
+  "what": "Steel Bar (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_steel_knife.png",
+  "group": "Item icons",
+  "what": "Steel Knife (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_steel_lantern.png",
+  "group": "Item icons",
+  "what": "Steel Lantern (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_hollow_dust.png",
+  "group": "Item icons",
+  "what": "Hollow Dust (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_old_coin.png",
+  "group": "Item icons",
+  "what": "Old Town Coin (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_strayheart_ore.png",
+  "group": "Item icons",
+  "what": "Strayheart Ore (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_coldstar_shard.png",
+  "group": "Item icons",
+  "what": "Coldstar Shard (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_ribbon.png",
+  "group": "Item icons",
+  "what": "Hearth Ribbon (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_pact_ring.png",
+  "group": "Item icons",
+  "what": "Pact Ring (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_wedge.png",
+  "group": "Item icons",
+  "what": "Splitting Wedge (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_flare.png",
+  "group": "Item icons",
+  "what": "Flare Lantern (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_mill.png",
+  "group": "Item icons",
+  "what": "Hand Mill (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_loom.png",
+  "group": "Item icons",
+  "what": "Loom (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_churn.png",
+  "group": "Item icons",
+  "what": "Butter Churn (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_cellar.png",
+  "group": "Item icons",
+  "what": "Cheese Cellar (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_oven.png",
+  "group": "Item icons",
+  "what": "Brick Oven (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_smelter.png",
+  "group": "Item icons",
+  "what": "Smelter (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_chair.png",
+  "group": "Item icons",
+  "what": "Wooden Chair (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_table.png",
+  "group": "Item icons",
+  "what": "Oak Table (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_plant.png",
+  "group": "Item icons",
+  "what": "Potted Fern (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_bookshelf.png",
+  "group": "Item icons",
+  "what": "Bookshelf (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_rug.png",
+  "group": "Item icons",
+  "what": "Woven Rug (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_painting.png",
+  "group": "Item icons",
+  "what": "Painting of the Valley (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_lamp.png",
+  "group": "Item icons",
+  "what": "Standing Lamp (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_flowerbox.png",
+  "group": "Item icons",
+  "what": "Flower Box (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
+  "file": "mini_chest.png",
+  "group": "Item icons",
+  "what": "Storage Chest (small, for the world)",
+  "size": "16 x 16",
+  "spec": "16 x 16, drawn at 2x"
+ },
+ {
   "file": "held_hoe.png",
   "group": "Item icons",
   "what": "hoe held in the hand (grip at (6, 19))",
@@ -1225,13 +3283,6 @@
   "spec": "24 x 30, bottom aligned on its tile"
  },
  {
-  "file": "prop_well.png",
-  "group": "Props",
-  "what": "the old well",
-  "size": "16 x 22",
-  "spec": "16 x 22, bottom aligned on its tile"
- },
- {
   "file": "prop_anvil.png",
   "group": "Props",
   "what": "anvil",
@@ -1251,13 +3302,6 @@
   "what": "tanning rack",
   "size": "20 x 26",
   "spec": "20 x 26, bottom aligned on its tile"
- },
- {
-  "file": "prop_trough.png",
-  "group": "Props",
-  "what": "feed trough",
-  "size": "16 x 16",
-  "spec": "16 x 16, bottom aligned on its tile"
  },
  {
   "file": "prop_wagon.png",
@@ -1286,34 +3330,6 @@
   "what": "signpost",
   "size": "16 x 16",
   "spec": "16 x 16, bottom aligned on its tile"
- },
- {
-  "file": "prop_barricade.png",
-  "group": "Props",
-  "what": "road barricade",
-  "size": "16 x 16",
-  "spec": "16 x 16, bottom aligned on its tile"
- },
- {
-  "file": "prop_counter.png",
-  "group": "Props",
-  "what": "shop counter",
-  "size": "16 x 16",
-  "spec": "16 x 16, bottom aligned on its tile"
- },
- {
-  "file": "prop_register.png",
-  "group": "Props",
-  "what": "cash register",
-  "size": "16 x 16",
-  "spec": "16 x 16, bottom aligned on its tile"
- },
- {
-  "file": "prop_shelf.png",
-  "group": "Props",
-  "what": "shop shelf",
-  "size": "16 x 26",
-  "spec": "16 x 26, bottom aligned on its tile"
  },
  {
   "file": "prop_bed.png",
@@ -1372,18 +3388,81 @@
   "spec": "16 x 16, bottom aligned on its tile"
  },
  {
-  "file": "prop_shopfront.png",
-  "group": "Props",
-  "what": "Old Town shopfront",
-  "size": "32 x 34",
-  "spec": "32 x 34, bottom aligned on its tile"
- },
- {
   "file": "prop_lamp_off.png",
   "group": "Props",
   "what": "street lamp, unlit (Old Town)",
   "size": "16 x 40",
   "spec": "16 x 34"
+ },
+ {
+  "file": "prop_shelf.png",
+  "group": "Props",
+  "what": "shelf",
+  "size": "16 x 16",
+  "spec": "16 x 16, bottom aligned on its tile"
+ },
+ {
+  "file": "prop_counter_l.png",
+  "group": "Props",
+  "what": "counter l",
+  "size": "16 x 18",
+  "spec": "16 x 18, bottom aligned on its tile"
+ },
+ {
+  "file": "prop_counter.png",
+  "group": "Props",
+  "what": "counter",
+  "size": "16 x 18",
+  "spec": "16 x 18, bottom aligned on its tile"
+ },
+ {
+  "file": "prop_counter_r.png",
+  "group": "Props",
+  "what": "counter r",
+  "size": "16 x 18",
+  "spec": "16 x 18, bottom aligned on its tile"
+ },
+ {
+  "file": "prop_register.png",
+  "group": "Props",
+  "what": "register",
+  "size": "16 x 16",
+  "spec": "16 x 16, bottom aligned on its tile"
+ },
+ {
+  "file": "prop_trough.png",
+  "group": "Props",
+  "what": "trough",
+  "size": "16 x 16",
+  "spec": "16 x 16, bottom aligned on its tile"
+ },
+ {
+  "file": "prop_trough_r.png",
+  "group": "Props",
+  "what": "trough r",
+  "size": "16 x 16",
+  "spec": "16 x 16, bottom aligned on its tile"
+ },
+ {
+  "file": "prop_well.png",
+  "group": "Props",
+  "what": "well",
+  "size": "24 x 30",
+  "spec": "24 x 30, bottom aligned on its tile"
+ },
+ {
+  "file": "prop_barricade.png",
+  "group": "Props",
+  "what": "barricade",
+  "size": "16 x 18",
+  "spec": "16 x 18, bottom aligned on its tile"
+ },
+ {
+  "file": "prop_shopfront.png",
+  "group": "Old Town",
+  "what": "an old shopfront you can read (some streets)",
+  "size": "32 x 34",
+  "spec": "32 x 34, foot at the bottom"
  },
  {
   "file": "building_whitlock_barn.png",
@@ -1666,32 +3745,46 @@
   "spec": "25 x 22, drawn 2x, hung by its top-left (the wall plate)"
  },
  {
-  "file": "floor_flags.png",
+  "file": "tile_floor.png",
   "group": "Interiors",
-  "what": "flagstone floor (smithy, kitchen)",
-  "size": "64 x 16",
-  "spec": "64 x 16: four 16 x 16 variants"
- },
- {
-  "file": "floor_kitchen.png",
-  "group": "Interiors",
-  "what": "terracotta kitchen tiles",
-  "size": "64 x 16",
-  "spec": "64 x 16: four 16 x 16 variants"
+  "what": "plank floor, honey oak (64 x 64 seamless)",
+  "size": "64 x 64",
+  "spec": "64 x 64 seamless; tile (x, y) uses square (x mod 4, y mod 4)"
  },
  {
   "file": "floor_oak.png",
   "group": "Interiors",
-  "what": "dark oak floorboards (homes, office)",
-  "size": "64 x 16",
-  "spec": "64 x 16: four 16 x 16 variants"
+  "what": "plank floor, dark walnut (64 x 64 seamless)",
+  "size": "64 x 64",
+  "spec": "64 x 64 seamless; tile (x, y) uses square (x mod 4, y mod 4)"
+ },
+ {
+  "file": "floor_flags.png",
+  "group": "Interiors",
+  "what": "flagstone floor (64 x 64 seamless)",
+  "size": "64 x 64",
+  "spec": "64 x 64 seamless; tile (x, y) uses square (x mod 4, y mod 4)"
+ },
+ {
+  "file": "floor_kitchen.png",
+  "group": "Interiors",
+  "what": "terracotta tile floor (64 x 64 seamless)",
+  "size": "64 x 64",
+  "spec": "64 x 64 seamless; tile (x, y) uses square (x mod 4, y mod 4)"
  },
  {
   "file": "floor_straw.png",
   "group": "Interiors",
-  "what": "barn floor: packed earth and straw",
-  "size": "64 x 16",
-  "spec": "64 x 16: four 16 x 16 variants"
+  "what": "straw on packed earth (64 x 64 seamless)",
+  "size": "64 x 64",
+  "spec": "64 x 64 seamless; tile (x, y) uses square (x mod 4, y mod 4)"
+ },
+ {
+  "file": "edge_wall.png",
+  "group": "Interiors",
+  "what": "room walls",
+  "size": "144 x 16",
+  "spec": "9 pieces of 16 x 16: back wall face, left, right, front wall top, inside corners TL TR BL BR, back wall shadow on the floor"
  },
  {
   "file": "furniture_window.png",
@@ -1713,13 +3806,6 @@
   "what": "barrel",
   "size": "16 x 20",
   "spec": "16 x 20, bottom aligned on its tile"
- },
- {
-  "file": "furniture_sacks.png",
-  "group": "Interiors",
-  "what": "grain and flour sacks",
-  "size": "16 x 16",
-  "spec": "16 x 16, bottom aligned on its tile"
  },
  {
   "file": "furniture_toolrack.png",
@@ -1748,20 +3834,6 @@
   "what": "carpenter's workbench",
   "size": "16 x 20",
   "spec": "16 x 20, bottom aligned on its tile"
- },
- {
-  "file": "furniture_haybale.png",
-  "group": "Interiors",
-  "what": "hay bale",
-  "size": "16 x 16",
-  "spec": "16 x 16, bottom aligned on its tile"
- },
- {
-  "file": "furniture_clothbolts.png",
-  "group": "Interiors",
-  "what": "rack of cloth bolts",
-  "size": "16 x 28",
-  "spec": "16 x 28, bottom aligned on its tile"
  },
  {
   "file": "furniture_dressform.png",
@@ -1818,6 +3890,27 @@
   "what": "rack of loaves",
   "size": "16 x 26",
   "spec": "16 x 26, bottom aligned on its tile"
+ },
+ {
+  "file": "furniture_haybale.png",
+  "group": "Interiors",
+  "what": "hay bale",
+  "size": "16 x 16",
+  "spec": "16 x 16, bottom aligned on its tile"
+ },
+ {
+  "file": "furniture_sacks.png",
+  "group": "Interiors",
+  "what": "grain and flour sacks",
+  "size": "16 x 16",
+  "spec": "16 x 16, bottom aligned on its tile"
+ },
+ {
+  "file": "furniture_clothbolts.png",
+  "group": "Interiors",
+  "what": "rack of cloth bolts",
+  "size": "16 x 28",
+  "spec": "16 x 28, bottom aligned on its tile"
  },
  {
   "file": "furniture_anvilstand.png",
@@ -2044,34 +4137,6 @@
   "spec": "4 frames of 56 x 72 (calm, blink, talking, breath follow-through), drawn 3x"
  },
  {
-  "file": "ui_panel.png",
-  "group": "Interface",
-  "what": "panel / dialog box frame",
-  "size": "48 x 48",
-  "spec": "48 x 48, 9-slice with 12 px margins"
- },
- {
-  "file": "ui_panel_light.png",
-  "group": "Interface",
-  "what": "parchment panel",
-  "size": "48 x 48",
-  "spec": "48 x 48, 9-slice with 12 px margins"
- },
- {
-  "file": "ui_slot.png",
-  "group": "Interface",
-  "what": "hotbar / inventory slot",
-  "size": "48 x 48",
-  "spec": "48 x 48"
- },
- {
-  "file": "ui_slot_selected.png",
-  "group": "Interface",
-  "what": "selected slot",
-  "size": "48 x 48",
-  "spec": "48 x 48"
- },
- {
   "file": "ui_grit_lantern.png",
   "group": "Interface",
   "what": "grit lantern body (HUD)",
@@ -2105,40 +4170,5 @@
   "what": "grit lantern flame",
   "size": "48 x 96",
   "spec": "6 sizes (rows) x 4 flicker frames, 12 x 16 each"
- },
- {
-  "file": "ui_sign.png",
-  "group": "Interface",
-  "what": "building name sign",
-  "size": "48 x 24",
-  "spec": "48 x 24, 9-slice with 8 px margins"
- },
- {
-  "file": "ui_button.png",
-  "group": "Interface",
-  "what": "button",
-  "size": "48 x 24",
-  "spec": "48 x 24, 9-slice with 6 px margins"
- },
- {
-  "file": "ui_button_hover.png",
-  "group": "Interface",
-  "what": "button (focused)",
-  "size": "48 x 24",
-  "spec": "48 x 24, 9-slice with 6 px margins"
- },
- {
-  "file": "ui_button_pressed.png",
-  "group": "Interface",
-  "what": "button (pressed)",
-  "size": "48 x 24",
-  "spec": "48 x 24, 9-slice with 6 px margins"
- },
- {
-  "file": "ui_button_disabled.png",
-  "group": "Interface",
-  "what": "button (greyed out)",
-  "size": "48 x 24",
-  "spec": "48 x 24, 9-slice with 6 px margins"
  }
 ]

@@ -54,8 +54,10 @@ def sky(im):
                 if (x * 7 + y * 3) % 23 == 0 and d < mr - 2:
                     c = (226, 206, 184, 255)
                 put(im, x, y, c)
-            elif d <= mr + 8 and bayer(x, y) < (1 - (d - mr) / 8) * 0.5:
-                put(im, x, y, mix(get(im, x, y), (250, 220, 200, 255), 0.35))
+            elif d <= mr + 2:
+                put(im, x, y, mix(get(im, x, y), (250, 220, 200, 255), 0.30))   # a soft halo in two solid steps
+            elif d <= mr + 5:
+                put(im, x, y, mix(get(im, x, y), (250, 220, 200, 255), 0.14))
 
 def ridge(im, base, amp, freq, phase, ramp_, seed):
     rnd = random.Random(seed)
@@ -171,7 +173,12 @@ def title_bg():
         t = (y - 140) / (H - 140)
         half = 8 + t * 62
         for x in range(int(160 - half), int(160 + half) + 1):
-            c = hexc("3a2c3a") if (x + y) % 7 else hexc("443444")
+            c = hexc("3a2c3a")
+            off = abs(x - 160) / max(half, 1)
+            if 0.38 < off < 0.5:
+                c = hexc("30242f")          # the wheel ruts, converging on the store
+            elif off < 0.12:
+                c = hexc("443444")          # the worn crown of the road
             if abs(x - 160) > half - 2:
                 c = NEAR[0]
             put(im, x, y, c)

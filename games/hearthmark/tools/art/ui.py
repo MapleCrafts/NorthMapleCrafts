@@ -13,6 +13,8 @@ BRASS = [hexc(h) for h in ("3a2416", "6a4420", "9a6a2a", "c89a3a", "e8c05a", "f8
 FILL = hexc("221a1c")
 FILL2 = hexc("2c2224")
 
+GLINT = (255, 255, 255, 64)   # the one see-through glass glint level (an overlay, drawn over the flame/oil)
+
 def x2(im):
     return im.resize((im.width * 2, im.height * 2), Image.NEAREST)
 
@@ -149,9 +151,9 @@ def grit_lantern():
     # glass glints (semi-transparent)
     for y in range(9, 23):
         if y < 15:
-            put(im, 6, y, (255, 255, 255, 60))
+            put(im, 6, y, GLINT)
         if 12 < y < 18:
-            put(im, 13, y, (255, 255, 255, 40))
+            put(im, 13, y, GLINT)
     # base: brass band and the fuel well
     for x in range(3, 17):
         put(im, x, 25, IRONU[4] if x < 10 else IRONU[2])
@@ -196,9 +198,9 @@ def grit_gauge():
         put(im, 5, y, IRONU[5]); put(im, 6, y, IRONU[3]); put(im, 7, y, IRONU[1])
         put(im, 18, y, IRONU[3]); put(im, 19, y, IRONU[2]); put(im, 20, y, IRONU[1])
     for y in range(9, 16):
-        put(im, 9, y, (255, 255, 255, 70))
+        put(im, 9, y, GLINT)
     for y in range(11, 14):
-        put(im, 16, y, (255, 255, 255, 45))
+        put(im, 16, y, GLINT)
     # a thin guard wire across the glass
     for x in range(8, 18):
         put(im, x, 15, (40, 36, 52, 150))
@@ -237,7 +239,7 @@ def grit_gauge():
         put(im, 19, ty, BR[4]); put(im, 20, ty, BR[2])
     # glass glint down the left of the tube (drawn over the oil too)
     for y in range(top + 2, bot - 1):
-        put(im, 10, y, (255, 255, 255, 55))
+        put(im, 10, y, GLINT)
     # foot: a stepped brass base with rivets
     for x in range(5, 21):
         put(im, x, 77, BR[5] if x < 13 else BR[3])
@@ -287,19 +289,12 @@ def grit_flames():
 
 def all_ui():
     import portraits
+    # Old 9-slice panel/slot/button/sign boxes were dropped 12-18: menus use
+    # rounded StyleBoxFlat cards (hud.gd/menu.gd), nothing loaded them any more.
     return {**portraits.all_portraits(), **{
-        "ui_panel": (x2(frame(24, 24)), "panel / dialog box frame", "48 x 48, 9-slice with 12 px margins"),
-        "ui_panel_light": (x2(frame(24, 24, hexc("e8d8b8"), hexc("dccaa6"), True, 250)), "parchment panel", "48 x 48, 9-slice with 12 px margins"),
-        "ui_slot": (x2(slot()), "hotbar / inventory slot", "48 x 48"),
-        "ui_slot_selected": (x2(slot(True)), "selected slot", "48 x 48"),
         "ui_grit_lantern": (grit_lantern(), "grit lantern body (HUD)", "20 x 32, drawn 3x, glass see-through"),
         "ui_title_bg": (title.title_bg(), "title screen backdrop: the town at dusk", "320 x 180, drawn 4x to fill the screen"),
         "ui_logo": (title.logo(), "Hearthmark logo", "drawn 3x at the top of the title screen"),
         "ui_grit_gauge": (grit_gauge(), "grit gauge frame (HUD)", "26 x 88, drawn 3x; lantern glass and oil tube see-through"),
         "ui_grit_flame": (grit_flames(), "grit lantern flame", "6 sizes (rows) x 4 flicker frames, 12 x 16 each"),
-        "ui_sign": (x2(sign()), "building name sign", "48 x 24, 9-slice with 8 px margins"),
-        "ui_button": (x2(button("normal")), "button", "48 x 24, 9-slice with 6 px margins"),
-        "ui_button_hover": (x2(button("hover")), "button (focused)", "48 x 24, 9-slice with 6 px margins"),
-        "ui_button_pressed": (x2(button("pressed")), "button (pressed)", "48 x 24, 9-slice with 6 px margins"),
-        "ui_button_disabled": (x2(button("disabled")), "button (greyed out)", "48 x 24, 9-slice with 6 px margins"),
     }}

@@ -33,8 +33,12 @@ def slug(name):
     """Same as Art.slug in the game: lower case, spaces to _, only a-z 0-9 _."""
     return "".join(c for c in name.lower().replace(" ", "_") if c.isalnum() or c == "_")
 
+import tidy   # merges near-identical colours and caps each piece's palette (no dithering)
+
 def save(name, im, group, what, spec):
-    im.save(os.path.join(OUT, name + ".png"))
+    im = tidy.tidy(name, im)
+    im.save(os.path.join(OUT, name + ".png"))   # PIL writes no text/metadata chunks
+    LIST[:] = [e for e in LIST if e["file"] != name + ".png"]    # a later pass replaces an earlier one
     LIST.append({"file": name + ".png", "group": group, "what": what, "size": "%d x %d" % im.size, "spec": spec})
 
 # item names from data.gd
@@ -57,10 +61,25 @@ import ground
 for name, (im, what) in ground.all_ground().items():
     save(name, im, "Ground tiles", what, "128 x 128 seamless; tile (x, y) uses square (x mod 8, y mod 8)")
 save("tile_soil", strip([ground.soil_tile(0), ground.soil_tile(1)]), "Ground tiles", "tilled soil: dry, then watered", "2 frames of 16 x 16")
-save("edge_grass", ground.grass_edge(), "Ground tiles", "grass spilling over a path's edge", "4 pieces of 16 x 16: top, bottom, left, right edge")
-save("edge_grass_autumn", ground.grass_edge(ground.GRASS_AUT), "Ground tiles", "the same in autumn", "4 pieces of 16 x 16")
-save("edge_grass_winter", ground.grass_edge(ground.SNOW, snow=True), "Ground tiles", "the same in winter (snow)", "4 pieces of 16 x 16")
-save("edge_water", tiles.water_edge(), "Ground tiles", "river bank along the top of the water", "16 x 16")
+# third pass (12-18): ground2.py redraws grass, yard, pen, path and square, and the grass edges get round corners
+import ground2
+for name, (im, what) in ground2.all_ground().items():
+    save(name, im, "Ground tiles", what, "128 x 128 seamless; tile (x, y) uses square (x mod 8, y mod 8)")
+EDGE_SPEC = "16 pieces of 16 x 16: top, bottom, left, right edge; outer corners TL, TR, BL, BR; inner corners TL, TR, BL, BR; second takes of top, bottom, left, right"
+save("edge_grass", ground2.grass_edge(), "Ground tiles", "grass spilling over a path's edge", EDGE_SPEC)
+save("edge_grass_autumn", ground2.grass_edge(ground.GRASS_AUT), "Ground tiles", "the same in autumn", EDGE_SPEC)
+save("edge_grass_winter", ground2.grass_edge(ground.SNOW, snow=True), "Ground tiles", "the same in winter (snow)", EDGE_SPEC)
+# fourth pass (12-18): tiles2.py redraws water, river banks, the bridge and the quarry floor
+import tiles2
+for name, (im, what) in tiles2.all_tiles2().items():
+    save(name, im, "Ground tiles", what, "128 x 128 seamless; tile (x, y) uses square (x mod 8, y mod 8)")
+save("edge_water", tiles2.water_edge(), "Ground tiles", "river banks drawn on a water tile beside land",
+     "17 pieces of 16 x 16: the edge_grass layout (sides, outer corners, inner corners, second takes), then 16 = a bridge's shadow on the water")
+save("edge_water_autumn", tiles2.water_edge(pal=ground.GRASS_AUT), "Ground tiles", "river banks in autumn", "same layout as edge_water")
+save("edge_water_winter", tiles2.water_edge(pal=ground.SNOW, snow=True), "Ground tiles", "river banks in winter (snow)", "same layout as edge_water")
+save("edge_cliff", tiles2.cliff_edges(), "Ground tiles", "the ridges' edges", "5 pieces of 16 x 16: rock face (2 takes) where the valley is below, brink where it is above, left side, right side")
+save("tile_bridge", tiles2.bridge_tiles(), "Ground tiles", "bridge deck planks", "4 variants of 16 x 16 side by side (the game mixes them)")
+save("edge_bridge", tiles2.bridge_edges(), "Ground tiles", "bridge rails and ends", "4 pieces of 16 x 16: top rail, bottom rail with side beam, left end, right end")
 
 # ---------------------------------------------------------------- nature
 save("tree", nature.tree_strip("summer"), "Nature", "trees: oak, pine, apple", "each 32 x 48, trunk base at the bottom centre")
@@ -75,6 +94,9 @@ save("fence", nature.fence(), "Nature", "fence: running across, then a post", "2
 import crops2   # crops v2 (Dec 18): 5 stages, 16 x 26, taller plants
 for c in crops2.CROPS:
     save("crop_" + c, crops2.strip_for(c), "Crops", c + " growing", "5 growth stages side by side, each 16 x 26 (sprout, young, growing, mature, ripe); base at the bottom centre")
+import crops3   # the 45 crops added Dec 18, same format
+for c in crops3.CROP_DEFS:
+    save("crop_" + c, crops3.strip_for(c), "Crops", c.replace("_", " ") + " growing", "5 growth stages side by side, each 16 x 26 (sprout, young, growing, mature, ripe); base at the bottom centre")
 
 # ---------------------------------------------------------------- creatures
 # farm animals (animals2.py, Dec 17 "soft" style Alex picked): 6 frames each,
@@ -82,8 +104,15 @@ for c in crops2.CROPS:
 for _kind, _fn in animals2.ANIMALS.items():
     _im = animals2.sheet(_fn)
     save(_kind, _im, "Animals", _kind + " walking and grazing", "6 frames side by side, each %d x %d: 4 walk + 2 graze, facing right" % (_im.width // 6, _im.height))
-save("hollow", creatures.hollow(), "Old Town monsters", "Hollow", "2 frames side by side, each 16 x 20")
-save("moth", creatures.moth(), "Old Town monsters", "rust-moth", "2 frames side by side, each 16 x 16")
+import delve2   # Old Town, second take (12-18)
+save("hollow", delve2.hollow(), "Old Town monsters", "Hollow: a hooded dust-shade", "4 frames side by side, each 16 x 20 (the hem drifts)")
+save("moth", delve2.moth(), "Old Town monsters", "rust-moth", "2 frames side by side, each 16 x 16 (wings open, wings up)")
+save("tile_delve_floor", delve2.street_floor(), "Old Town", "the buried street: cobbles under dust", "128 x 128 seamless; tile (x, y) uses square (x mod 8, y mod 8)")
+save("tile_delve_wall", delve2.wall_pieces(), "Old Town", "street walls", "4 pieces of 16 x 16: house masonry, masonry foot, cellar rock lip, deep rock")
+save("delve_rubble", delve2.rubble_strip(), "Old Town", "heaps of fallen masonry in the street", "3 variants of 16 x 16")
+save("delve_facade", delve2.facades(), "Old Town", "buried house fronts along the street", "3 variants of 48 x 40, foot at the bottom")
+save("delve_gate", delve2.gate(), "Old Town", "the blocked way on (needs trade goods)", "32 x 48, foot at the bottom")
+save("delve_sealed", delve2.sealed_door(), "Old Town", "the sealed door at the last street", "40 x 56, foot at the bottom")
 
 # ---------------------------------------------------------------- furniture, stations, icons
 # second-pass stations and landmarks (stations.py) replace the first versions
@@ -98,23 +127,24 @@ for iid, nm, kind, col in ITEMS:
         save("furniture_" + iid, im, "Furniture and stations", nm + " (placed)", "16 wide, up to 32 tall, bottom aligned")
 
 def shrink(im):
-    """Fit a placed sprite into a 32 x 32 icon (nearest-neighbour, whole pixels:
-    small pieces are doubled, tall ones kept at 1x)."""
+    """Fit a placed sprite into a 32 x 32 icon at 1 png pixel per art pixel,
+    the same pixel size as every other icon (never rescaled: a 2x or
+    fractional resize would give uneven pixel sizes next to the other icons)."""
     bb = im.getbbox()
     im = im.crop(bb)
-    w, h = im.size
-    if max(w, h) <= 15:
-        im = im.resize((w * 2, h * 2), Image.NEAREST)
-    elif max(w, h) > 30:
-        k = 30 / max(w, h)
-        im = im.resize((max(1, round(w * k)), max(1, round(h * k))), Image.NEAREST)
+    if im.width > 32 or im.height > 32:
+        x0 = max(0, (im.width - 32) // 2)
+        im = im.crop((x0, max(0, im.height - 32), x0 + min(32, im.width), im.height))
     out = new(32, 32)
     out.alpha_composite(im, ((32 - im.width) // 2, (32 - im.height) // 2))
     return out
 
 from PIL import Image
+import icons_crops   # icons + seed packets for the 45 crops added Dec 18
 for iid, nm, kind, col in ITEMS:
-    if iid in icons32.I:
+    if iid in icons_crops.I:
+        im = icons_crops.I[iid]
+    elif iid in icons32.I:
         im = icons32.I[iid]           # the Dec 17 32 x 32 redraw
     elif iid in icons.I:
         im = icons.I[iid]
@@ -124,6 +154,13 @@ for iid, nm, kind, col in ITEMS:
         print("no icon for", iid)
         continue
     save("item_" + iid, im, "Item icons", nm, "32 x 32 icon")
+# 16 px "mini" versions of every icon, for goods shown in the world (shelves,
+# thought bubbles) at the world's 2x pixel size: one pixel grid everywhere
+import minis
+for iid, nm, kind, col in ITEMS:
+    src = os.path.join(OUT, "item_" + iid + ".png")
+    if os.path.exists(src):
+        save("mini_" + iid, minis.mini(Image.open(src)), "Item icons", nm + " (small, for the world)", "16 x 16, drawn at 2x")
 for k, im in icons32.HELD.items():
     save("held_" + k, im, "Item icons", k + " held in the hand (grip at %s)" % (icons32.HELD_GRIP[k],), "%d x %d, drawn at 2x" % im.size)
 
@@ -132,6 +169,10 @@ for k, (fn, what) in props.PROPS.items():
     im = fn()
     save("prop_" + k, im, "Props", what, "%d x %d, bottom aligned on its tile" % im.size)
 save("prop_lamp_off", props.lamp(False), "Props", "street lamp, unlit (Old Town)", "16 x 34")
+import props2   # second take (12-18): shop fittings, trough halves, the well, the road barrier
+for k, im in props2.all_props2().items():
+    save(k, im, "Props", k[5:].replace("_", " "), "%d x %d, bottom aligned on its tile" % im.size)
+save("prop_shopfront", delve2.shopfront(), "Old Town", "an old shopfront you can read (some streets)", "32 x 34, foot at the bottom")
 for name, (fn, what, (tw, th)) in buildings.BUILDINGS.items():
     if name in buildings2.BUILDINGS2:
         # second-pass building (house.py kit): footprint + 6 px each side + 26 px on top
@@ -152,9 +193,16 @@ for label in signs.BOARDS:   # hanging emblem signs (signs.py); the name is draw
 
 for k, (fn, what) in interiors.FLOORS.items():   # room floors (interiors.py)
     save(k, fn(), "Interiors", what, "64 x 16: four 16 x 16 variants")
+import floors2   # second take (12-18): 64 x 64 seamless floors and the room wall set
+for k, (im, what) in floors2.all_floors().items():
+    save(k, im, "Interiors", what, "64 x 64 seamless; tile (x, y) uses square (x mod 4, y mod 4)")
+save("edge_wall", floors2.wall_edges(), "Interiors", "room walls", "9 pieces of 16 x 16: back wall face, left, right, front wall top, inside corners TL TR BL BR, back wall shadow on the floor")
 for k, (fn, what) in interiors.FURNITURE.items():
     im = fn()
     save("furniture_" + k, im, "Interiors", what, "%d x %d, bottom aligned on its tile" % im.size)
+import furniture2   # second take (12-18) of four furniture pieces, same sizes
+for k, fn in furniture2.FURNITURE2.items():
+    save("furniture_" + k, fn(), "Interiors", interiors.FURNITURE[k][1], "%d x %d, bottom aligned on its tile" % fn().size)
 
 # ---------------------------------------------------------------- UI
 for name, (im, what, spec) in ui.all_ui().items():

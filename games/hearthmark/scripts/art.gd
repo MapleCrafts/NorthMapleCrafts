@@ -278,6 +278,16 @@ static func rock(ci: CanvasItem, p: Vector2, kind: String, dmg := 0.0, jolt := 0
 # ------------------------------------------------------------------ items
 
 ## Draws an item icon centred on c, about 28 px across.
+## An item shown in the world (on a shelf, in a thought bubble): its 16 px
+## mini icon at 2x, so it sits on the same pixel grid as everything else.
+## `foot` is the bottom centre. Falls back to the big icon if there is no mini.
+static func mini(ci: CanvasItem, id: String, foot: Vector2) -> void:
+	var t := tex("mini_" + id)
+	if t:
+		draw2x(ci, t, foot)
+		return
+	icon(ci, id, foot - Vector2(0, 16))
+
 static func icon(ci: CanvasItem, id: String, c: Vector2) -> void:
 	var t := tex("item_" + id)
 	if t:

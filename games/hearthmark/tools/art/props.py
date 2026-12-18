@@ -310,16 +310,8 @@ def lamp(lit=True):
         px(x, 2, I[5] if x < 8 else I[3])
     px(7, 1, I[6]); px(8, 1, I[3]); px(7, 0, I[5])
     im = done(im)
-    if lit:
-        # a soft warm halo (semi-transparent) around the lantern, added after the outline
-        halo = new(16, 40)
-        for y in range(0, 22):
-            for x in range(16):
-                d = ((x - 7.5) ** 2 + ((y - 9) * 1.2) ** 2) ** 0.5
-                if 6 < d < 9 and get(im, x, y)[3] == 0:
-                    put(halo, x, y, (255, 200, 110, int(70 * (1 - (d - 6) / 3))))
-        halo.alpha_composite(im)
-        im = halo
+    # no painted halo: the night glow comes from lights.gd, so the sprite stays
+    # crisp (no see-through pixels) and looks right by day too
     return im
 
 def sign():
