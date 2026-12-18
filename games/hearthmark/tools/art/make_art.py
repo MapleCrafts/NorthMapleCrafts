@@ -66,14 +66,15 @@ save("edge_water", tiles.water_edge(), "Ground tiles", "river bank along the top
 save("tree", nature.tree_strip("summer"), "Nature", "trees: oak, pine, apple", "each 32 x 48, trunk base at the bottom centre")
 save("tree_autumn", nature.tree_strip("autumn"), "Nature", "trees in autumn", "each 32 x 48, same layout as tree.png")
 save("tree_winter", nature.tree_strip("winter"), "Nature", "trees in winter", "each 32 x 48, same layout as tree.png")
-save("bush", nature.bush(), "Nature", "flowering bush", "16 x 16")
-for k, w in (("ore", "iron ore rock"), ("coal", "coal rock"), ("stone", "plain rock")):
-    save("rock_" + k, nature.rock(k), "Nature", w, "16 x 16")
-for k, im in icons32.ROCKS.items():
-    save("rock_" + k, im, "Nature", k + " rock (deep Old Town ore)", "16 x 16")
+save("bush", nature.bush2(), "Nature", "berry bush", "16 x 16")
+# rocks v2 (Dec 18): faceted boulders with the ore set into the stone
+for k, w in (("ore", "iron ore rock"), ("coal", "coal rock"), ("stone", "plain rock"),
+             ("strayheart", "Strayheart ore rock (deep Old Town)"), ("coldstar", "Coldstar shard rock (deep Old Town)")):
+    save("rock_" + k, nature.rock2(k), "Nature", w, "16 x 16")
 save("fence", nature.fence(), "Nature", "fence: running across, then a post", "2 pieces side by side, each 16 x 16")
-for c in ("wheat", "cotton", "potato", "corn", "pumpkin"):
-    save("crop_" + c, nature.crop(c), "Crops", c + " growing", "4 growth stages side by side, each 16 x 16 (sprout to ripe)")
+import crops2   # crops v2 (Dec 18): 5 stages, 16 x 26, taller plants
+for c in crops2.CROPS:
+    save("crop_" + c, crops2.strip_for(c), "Crops", c + " growing", "5 growth stages side by side, each 16 x 26 (sprout, young, growing, mature, ripe); base at the bottom centre")
 
 # ---------------------------------------------------------------- creatures
 # farm animals (animals2.py, Dec 17 "soft" style Alex picked): 6 frames each,

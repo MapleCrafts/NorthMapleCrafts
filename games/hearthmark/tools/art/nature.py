@@ -73,7 +73,6 @@ def oak(season="summer", seed=0):
     put(im, 13, 44, BARK[2]); put(im, 18, 44, BARK[1])
     if season == "winter":
         bare_branches(im, 16, 28, rng)
-        snow_caps(im)
         return selout(im)
     ramp = LEAF if season != "autumn" else LEAF_AUT
     clumps = [(16, 13, 10), (22, 11, 6.5), (9, 13, 6.5), (24, 21, 7), (8, 21, 7), (14, 8, 6.5), (16, 23, 8), (12, 17, 6)]
@@ -101,11 +100,19 @@ def pine(season="summer", seed=1):
                     v -= 0.4
                 idx = max(1, min(6, 1 + int(round((v + 1.0) / 2.2 * 5))))
                 c = ramp[idx]
-                if season == "winter" and (y - ytop) < 2 + (abs(x - cx) < hw * 0.5):
-                    c = SNOW[5]
-                if season == "winter" and y == ybot - 2 and x % 3 == 0:
-                    c = SNOW[4]
                 put(im, x, y, c)
+    if season == "winter":
+        # snow along every upward-facing edge of the boughs: 2 px on the lit
+        # left, 1 px and blue-grey on the right
+        src = im.copy()
+        op = lambda x, y: 0 <= x < 32 and 0 <= y < 48 and src.getpixel((x, y))[3] > 0
+        for y in range(0, 40):
+            for x in range(32):
+                if op(x, y) and not op(x, y - 1):
+                    side = (x - 16) / 14
+                    put(im, x, y, SNOW[5] if side < -0.15 else SNOW[4] if side < 0.35 else SNOW[3])
+                    if side < 0.1 and op(x, y + 1):
+                        put(im, x, y + 1, SNOW[4] if side < -0.3 else SNOW[3])
     return selout(im)
 
 def fruit_tree(season="summer", seed=2):
@@ -115,39 +122,58 @@ def fruit_tree(season="summer", seed=2):
     put(im, 14, 33, BARK[3]); put(im, 13, 32, BARK[3])   # a side branch
     if season == "winter":
         bare_branches(im, 16, 30, rng)
-        snow_caps(im)
         return selout(im)
     ramp = LEAF if season != "autumn" else LEAF_AUT
     clumps = [(16, 16, 10), (22, 13, 6), (10, 13, 6), (23, 23, 6.5), (9, 23, 6.5), (16, 9, 7), (16, 24, 7)]
     clump_canopy(im, clumps, [mix(c, hexc("6a9a3a"), 0.15) for c in ramp], rng)
     if season == "summer":
-        for (x, y) in ((10, 17), (20, 12), (23, 22), (14, 24), (17, 15), (8, 23)):
-            put(im, x, y, hexc("d83a3a")); put(im, x + 1, y, hexc("a8242e")); put(im, x, y - 1, hexc("f87a6a"))
+        # round apples, 3 x 3, lit from the upper left, nestled in the leaves
+        R = [hexc(h) for h in ("5a1420", "8e1e26", "c43030", "e05a44", "f8a088")]
+        for (x, y) in ((9, 16), (20, 11), (22, 21), (13, 23), (17, 15)):
+            shape = {(0, 0): 2, (1, 0): 2, (-1, 1): 2, (0, 1): 2, (1, 1): 1, (0, 2): 1, (-1, 0): 3, (1, 2): 0, (-1, 2): 1}
+            for (dx, dy), i in shape.items():
+                put(im, x + dx, y + dy, R[i])
+            put(im, x - 1, y, R[3]); put(im, x, y, R[4] if False else R[3]); put(im, x - 1, y - 0, R[4])   # highlight
+            put(im, x, y - 1, BARK[1])                                       # stem
+            put(im, x + 1, y + 3, mix(im.getpixel((x + 1, y + 3)), LEAF[0], 0.5) if im.getpixel((x + 1, y + 3))[3] else None)  # shadow on the leaves
     return selout(im)
 
-def bare_branches(im, cx, cy, rng):
-    def br(x, y, ang, ln, w):
+def bare_branches(im, cx, cy, rng, snow=True):
+    """A winter crown: forking limbs; snow lies along the flatter limbs as a
+    continuous line (bright on the left, blue-grey on the right)."""
+    snowy = []
+    def br(x, y, ang, ln, w, depth=0):
         for i in range(int(ln)):
-            px_, py_ = x + math.cos(ang) * i, y - math.sin(ang) * i
-            put(im, round(px_), round(py_), BARK[2] if w > 1 else BARK[3])
+            px_, py_ = round(x + math.cos(ang) * i), round(y - math.sin(ang) * i)
+            put(im, px_, py_, BARK[2] if w > 1 else BARK[3])
             if w > 1:
-                put(im, round(px_) + 1, round(py_), BARK[1])
-        if ln > 4:
+                put(im, px_ + 1, py_, BARK[1])
+            if abs(math.cos(ang)) > 0.45 and i > 0:
+                snowy.append((px_, py_ - 1))
+        if ln > 3.5 and depth < 4:
             ex, ey = x + math.cos(ang) * ln, y - math.sin(ang) * ln
-            br(ex, ey, ang + 0.45, ln * 0.6, 1)
-            br(ex, ey, ang - 0.5, ln * 0.55, 1)
-    br(cx, cy, math.pi / 2, 10, 2)
-    br(cx, cy - 4, math.pi * 0.78, 10, 1)
-    br(cx + 1, cy - 6, math.pi * 0.22, 10, 1)
-    br(cx, cy - 9, math.pi * 0.6, 8, 1)
+            br(ex, ey, ang + 0.5 + rng.uniform(-0.1, 0.1), ln * 0.62, 1, depth + 1)
+            br(ex, ey, ang - 0.5 + rng.uniform(-0.1, 0.1), ln * 0.58, 1, depth + 1)
+    br(cx, cy, math.pi / 2, 9, 2)
+    br(cx, cy - 3, math.pi * 0.8, 9, 2)
+    br(cx + 1, cy - 5, math.pi * 0.2, 9, 2)
+    br(cx, cy - 8, math.pi * 0.62, 7, 1)
+    br(cx + 1, cy - 8, math.pi * 0.4, 7, 1)
+    if snow:
+        for (x, y) in snowy:
+            if 0 <= x < im.width and 0 <= y < im.height and not im.getpixel((x, y))[3]:
+                put(im, x, y, SNOW[5] if x < cx + 2 else SNOW[4])
 
 def snow_caps(im):
+    """Snow along the tops of branches: only where a branch runs fairly flat
+    (2+ pixels side by side), so thin twigs don't get white dots."""
     w, h = im.size
     src = im.copy()
-    for y in range(1, h):
+    op = lambda x, y: 0 <= x < w and 0 <= y < h and src.getpixel((x, y))[3] > 0
+    for y in range(1, 36):
         for x in range(w):
-            if src.getpixel((x, y))[3] and not src.getpixel((x, y - 1))[3] and y < 36:
-                put(im, x, y - 1, SNOW[5])
+            if op(x, y) and not op(x, y - 1) and (op(x - 1, y) or op(x + 1, y)) and (op(x - 1, y) and not op(x - 1, y - 1) or op(x + 1, y) and not op(x + 1, y - 1)):
+                put(im, x, y - 1, SNOW[5] if x < w // 2 + 2 else SNOW[4])
 
 TREES = [oak, pine, fruit_tree]
 
@@ -311,3 +337,133 @@ def crop(kind):
                     put(im, x, y + 1, hexc("c8c0d0")); put(im, x - 1, y - 1, hexc("ffffff"))
         frames.append(selout(im))
     return strip(frames)
+
+
+# ---------------------------------------------------------------- rocks v2 (Dec 18)
+# Faceted boulders lit from the upper left: a height field made of a few lumps,
+# its slope cut into flat planes (so it reads as broken stone, not a ball),
+# a crack, moss at the foot, and ore that sits IN the rock with its own light.
+
+def _boulder(rng, sr, lumps):
+    im = new(16, 16)
+    H = {}
+    for y in range(16):
+        for x in range(16):
+            best = None
+            for (cx, cy, rx, ry, top) in lumps:
+                nx, ny = (x + 0.5 - cx) / rx, (y + 0.5 - cy) / ry
+                d = nx * nx + ny * ny
+                if d <= 1.0:
+                    h = top * math.sqrt(1 - d)
+                    if best is None or h > best:
+                        best = h
+            if best is not None:
+                H[(x, y)] = best
+    lx, ly = -0.62, -0.78
+    for (x, y), h in H.items():
+        gx = H.get((x + 1, y), 0) - H.get((x - 1, y), 0)
+        gy = H.get((x, y + 1), 0) - H.get((x, y - 1), 0)
+        # flat planes: snap the slope direction to 6 facets
+        ang = math.atan2(gy, gx)
+        ang = round(ang / (math.pi / 3)) * (math.pi / 3)
+        mag = min(1.0, math.hypot(gx, gy) / 3.0)
+        ndx, ndy = math.cos(ang) * mag, math.sin(ang) * mag
+        lit = -(ndx * lx + ndy * ly)            # facing the light = positive
+        v = 0.35 + lit * 0.55 + (h / 8.0) * 0.25
+        if (x * 7 + y * 5) % 11 == 0:
+            v -= 0.12                           # grain
+        idx = max(1, min(6, int(round(v * 6))))
+        im.putpixel((x, y), sr[idx])
+    return im, H
+
+
+def _crack(im, sr, pts):
+    for (x, y) in pts:
+        if im.getpixel((x, y))[3]:
+            put(im, x, y, sr[1])
+            if y + 1 < 16 and im.getpixel((x, y + 1))[3] and (x, y + 1) not in pts:
+                put(im, x, y + 1, sr[4])        # lit lip under the crack
+
+
+def rock2(kind):
+    rng = random.Random({"stone": 3, "ore": 11, "coal": 17, "strayheart": 23, "coldstar": 29}[kind])
+    sr = STONE
+    if kind == "coal":
+        sr = [mix(c, hexc("26222c"), 0.4) for c in STONE]
+    elif kind == "strayheart":
+        sr = [mix(c, hexc("3a1e34"), 0.45) for c in STONE]
+    elif kind == "coldstar":
+        sr = [mix(c, hexc("5a7a9a"), 0.35) for c in STONE]
+    lumps = {
+        "stone": [(7.5, 10, 6.6, 5.2, 7), (11, 11.5, 3.8, 3.4, 4), (4.5, 11.5, 3.5, 3, 3.5)],
+        "ore": [(8, 9.8, 6.8, 5.4, 7), (4, 12, 3.4, 2.8, 3), (12, 12, 3.4, 2.8, 3.5)],
+        "coal": [(7, 10.5, 6, 4.8, 6), (11.5, 10, 3.6, 4.2, 5.5), (5, 12.5, 3.2, 2.6, 3)],
+        "strayheart": [(8, 10.5, 6.6, 5, 7), (12, 12, 3, 2.6, 3), (4, 12.2, 3, 2.6, 3)],
+        "coldstar": [(8, 10.8, 6.6, 4.8, 6.5), (4.5, 12.4, 3.2, 2.6, 3), (12, 12.2, 3.4, 2.8, 3.5)],
+    }[kind]
+    im, H = _boulder(rng, sr, lumps)
+    if kind == "stone":
+        _crack(im, sr, [(8, 7), (9, 8), (9, 9), (10, 10)])
+        for (x, y, c) in ((2, 13, GREEN[3]), (3, 14, GREEN[2]), (4, 14, GREEN[3]), (13, 14, GREEN[3]), (12, 14, GREEN[2])):
+            put(im, x, y, c)                    # moss at the foot
+    elif kind == "ore":
+        _crack(im, sr, [(10, 7), (10, 8), (11, 9)])
+        RUST = [hexc(h) for h in ("4a2014", "8a3a1e", "c0602a", "e8904a", "fcc48a")]
+        for (x, y) in ((5, 8), (10, 11), (7, 12)):
+            put(im, x, y, RUST[2]); put(im, x + 1, y, RUST[1]); put(im, x, y + 1, RUST[1]); put(im, x + 1, y + 1, RUST[0])
+            put(im, x, y, RUST[3]); put(im, x - 1, y, RUST[2])
+            put(im, x, y - 1, RUST[4] if (x + y) % 2 else RUST[3])     # a glint on the top edge
+            if im.getpixel((x + 1, y + 2))[3]:
+                put(im, x + 1, y + 2, mix(im.getpixel((x + 1, y + 2)), RUST[1], 0.45))   # rust stain run-off
+    elif kind == "coal":
+        # the rock is shot through with coal: a broad diagonal seam of black,
+        # glassy stone whose lit facets catch a cold sheen
+        C = [hexc(h) for h in ("0a090e", "16141c", "262430", "5a6072", "b4bed2")]
+        for (x, y), h in H.items():
+            seam = (x * 0.55 - y * 0.9 + 3.0) % 7.0
+            if seam < 3.6 or (x + y * 3) % 13 == 0:
+                c0 = im.getpixel((x, y))
+                light = sum(c0[:3]) / 3
+                c = C[2] if light > 120 else C[1] if light > 85 else C[0]
+                if light > 150 and (x + y) % 3 == 0:
+                    c = C[3]
+                put(im, x, y, c)
+        for (x, y) in ((5, 7), (9, 8), (4, 10), (11, 10)):
+            if im.getpixel((x, y)) in C[:3]:
+                put(im, x, y, C[4])                                # glints
+    elif kind == "strayheart":
+        # a cluster of deep red-violet crystals pushing up out of the rock, glowing
+        GEM = [hexc(h) for h in ("3a0a2a", "7a1450", "c02a78", "f05aa8", "ffc0e4")]
+        for (x, base, h, lean) in ((5, 10, 5, -1), (8, 10, 7, 0), (10, 10, 5, 1), (12, 11, 3, 1)):
+            for k in range(h):
+                xx = x + (lean * k) // 3
+                y = base - k
+                put(im, xx, y, GEM[3] if k > h - 3 else GEM[2])
+                put(im, xx + 1, y, GEM[1] if k < h - 1 else GEM[2])
+            put(im, x + (lean * (h - 1)) // 3, base - h + 1, GEM[4])     # bright tip
+        for (x, y) in ((4, 11), (7, 12), (11, 12), (9, 13)):
+            if im.getpixel((x, y))[3]:
+                put(im, x, y, mix(im.getpixel((x, y)), GEM[3], 0.35))   # glow on the stone below
+    elif kind == "coldstar":
+        ICE = [hexc(h) for h in ("24486a", "4a86b0", "8ac4e4", "c8eefa", "ffffff")]
+        for (x, y, h, lean) in ((6, 5, 5, 0), (8, 2, 7, 0), (10, 5, 5, 1), (4, 8, 3, -1), (12, 8, 3, 1)):
+            for k in range(h):
+                xx = x + (lean * k) // 3
+                put(im, xx, y + k, ICE[3] if k < 2 else ICE[2])
+                put(im, xx + 1, y + k, ICE[1] if k > 0 else ICE[2])
+            put(im, x, y, ICE[4])
+        put(im, 8, 0, ICE[3]); put(im, 7, 1, ICE[3]); put(im, 9, 1, ICE[3])   # a sparkle
+    return selout(im)
+
+
+def bush2(season="summer"):
+    im = new(16, 16)
+    rng = random.Random(5)
+    ramp = LEAF if season != "autumn" else LEAF_AUT
+    clump_canopy(im, [(5, 10, 4.2), (11, 10, 4.2), (8, 7, 4.8), (8, 11, 5)], ramp, rng)
+    if season == "summer":
+        B = [hexc(h) for h in ("5a1030", "a01e48", "d83a66", "f888a4")]
+        for (x, y) in ((4, 9), (10, 6), (11, 11), (7, 12)):
+            put(im, x, y, B[2]); put(im, x + 1, y, B[1]); put(im, x, y + 1, B[1]); put(im, x + 1, y + 1, B[0])
+            put(im, x, y, B[3])
+    return selout(im)

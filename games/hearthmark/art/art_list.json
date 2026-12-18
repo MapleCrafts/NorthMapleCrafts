@@ -471,7 +471,7 @@
  {
   "file": "bush.png",
   "group": "Nature",
-  "what": "flowering bush",
+  "what": "berry bush",
   "size": "16 x 16",
   "spec": "16 x 16"
  },
@@ -499,14 +499,14 @@
  {
   "file": "rock_strayheart.png",
   "group": "Nature",
-  "what": "strayheart rock (deep Old Town ore)",
+  "what": "Strayheart ore rock (deep Old Town)",
   "size": "16 x 16",
   "spec": "16 x 16"
  },
  {
   "file": "rock_coldstar.png",
   "group": "Nature",
-  "what": "coldstar rock (deep Old Town ore)",
+  "what": "Coldstar shard rock (deep Old Town)",
   "size": "16 x 16",
   "spec": "16 x 16"
  },
@@ -521,36 +521,36 @@
   "file": "crop_wheat.png",
   "group": "Crops",
   "what": "wheat growing",
-  "size": "64 x 16",
-  "spec": "4 growth stages side by side, each 16 x 16 (sprout to ripe)"
+  "size": "80 x 26",
+  "spec": "5 growth stages side by side, each 16 x 26 (sprout, young, growing, mature, ripe); base at the bottom centre"
  },
  {
   "file": "crop_cotton.png",
   "group": "Crops",
   "what": "cotton growing",
-  "size": "64 x 16",
-  "spec": "4 growth stages side by side, each 16 x 16 (sprout to ripe)"
+  "size": "80 x 26",
+  "spec": "5 growth stages side by side, each 16 x 26 (sprout, young, growing, mature, ripe); base at the bottom centre"
  },
  {
   "file": "crop_potato.png",
   "group": "Crops",
   "what": "potato growing",
-  "size": "64 x 16",
-  "spec": "4 growth stages side by side, each 16 x 16 (sprout to ripe)"
+  "size": "80 x 26",
+  "spec": "5 growth stages side by side, each 16 x 26 (sprout, young, growing, mature, ripe); base at the bottom centre"
  },
  {
   "file": "crop_corn.png",
   "group": "Crops",
   "what": "corn growing",
-  "size": "64 x 16",
-  "spec": "4 growth stages side by side, each 16 x 16 (sprout to ripe)"
+  "size": "80 x 26",
+  "spec": "5 growth stages side by side, each 16 x 26 (sprout, young, growing, mature, ripe); base at the bottom centre"
  },
  {
   "file": "crop_pumpkin.png",
   "group": "Crops",
   "what": "pumpkin growing",
-  "size": "64 x 16",
-  "spec": "4 growth stages side by side, each 16 x 16 (sprout to ripe)"
+  "size": "80 x 26",
+  "spec": "5 growth stages side by side, each 16 x 26 (sprout, young, growing, mature, ripe); base at the bottom centre"
  },
  {
   "file": "cow.png",
