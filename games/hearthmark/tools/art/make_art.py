@@ -203,9 +203,25 @@ for k, (fn, what) in interiors.FURNITURE.items():
 import furniture2   # second take (12-18) of four furniture pieces, same sizes
 for k, fn in furniture2.FURNITURE2.items():
     save("furniture_" + k, fn(), "Interiors", interiors.FURNITURE[k][1], "%d x %d, bottom aligned on its tile" % fn().size)
+from PIL import Image
+import home3   # third take (12-18 morning): cottage furniture and a two-tile back wall
+save("floor_oak", home3.wide_boards(), "Interiors", "wide cottage floorboards (64 x 64 seamless)", "64 x 64 seamless")
+for k, (im, what) in home3.all_home().items():
+    save(k, im, "Interiors", what, "%d x %d, bottom aligned on its tile" % im.size)
+_ew = floors2.wall_edges()
+_walls = Image.new("RGBA", (16 * 12, 16))
+_walls.alpha_composite(_ew, (0, 0))
+_walls.paste(home3.wall_lower(), (0, 0))
+_walls.paste(home3.wall_upper(), (16 * 9, 0))
+_walls.paste(home3.side_upper(True), (16 * 10, 0))
+_walls.paste(home3.side_upper(False), (16 * 11, 0))
+save("edge_wall", _walls, "Interiors", "room walls", "12 pieces of 16 x 16: back wall (lower), left, right, front wall top, inside corners TL TR BL BR, back wall shadow, back wall upper (drawn one tile above the back wall), left and right wall tops above the back corners")
 
 # ---------------------------------------------------------------- UI
 for name, (im, what, spec) in ui.all_ui().items():
+    save(name, im, "Interface", what, spec)
+import hud3   # HUD skin, third take (12-18): pixel-art frames and icons
+for name, (im, what, spec) in hud3.all_hud().items():
     save(name, im, "Interface", what, spec)
 
 # ---------------------------------------------------------------- hand edits win

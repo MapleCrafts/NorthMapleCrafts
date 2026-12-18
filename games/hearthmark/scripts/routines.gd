@@ -39,7 +39,7 @@ const PLACES := {
 	"pond": [Vector2i(83, 67), Vector2i(93, 69), Vector2i(88, 73), Vector2i(82, 72)],
 	"jetty": [Vector2i(71, 88), Vector2i(73, 88), Vector2i(70, 87)],
 	"riverbank": [Vector2i(58, 91), Vector2i(52, 93)],
-	"bridge": [Vector2i(140, 52), Vector2i(144, 54)],
+	"bridge": [Vector2i(140, 52), Vector2i(144, 53)],
 	"forge_yard": [Vector2i(156, 48), Vector2i(157, 48)],
 	"quarry_bench": [Vector2i(163, 57)],
 	"old_well": [Vector2i(166, 49), Vector2i(167, 49)],

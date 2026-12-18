@@ -81,7 +81,7 @@ func _initialize() -> void:
 			var rid := String(a).substr(5)
 			game.new_game("tailor")
 			game.screens.close()
-			game.gs.s["minutes"] = 600
+			game.gs.s["minutes"] = 1080 if only.has("evening") else 600
 			game.enter_room(rid)
 			if only.has("stock"):
 				var goods := ["shirt", "bread", "cheese", "tomato", "iron_bar", "pumpkin"]
@@ -90,7 +90,7 @@ func _initialize() -> void:
 			if only.has("whole"):
 				# stand mid-room so the camera shows the back wall too
 				var rr: Rect2i = game.world.rooms[rid]["rect"]
-				game.teleport(rr.position + rr.size / 2)
+				game.teleport(rr.position + Vector2i(rr.size.x / 2, 2))
 			for i in 40:
 				await process_frame
 			root.get_viewport().get_texture().get_image().save_png("%s/room_%s.png" % [out, rid])

@@ -190,7 +190,7 @@ func build() -> void:
 	paint_line([Vector2(117, 112), Vector2(119, 114.5), Vector2(128, 114.5)], 0.7, G.PATH)     # Granny Ashby's track, to her doorstep
 	paint_line([Vector2(118, 106), Vector2(113, 106), Vector2(110, 105)], 0.8, G.PATH)                            # the camp clearing
 	# the stone bridge (the only crossing on foot)
-	for y in range(52, 55):
+	for y in range(52, 54):   # two tiles wide, the same as Main Street
 		for x in range(136, 152):
 			if get_g(Vector2i(x, y)) == G.WATER:
 				set_g(Vector2i(x, y), G.BRIDGE)
@@ -530,7 +530,7 @@ func _draw() -> void:
 
 ## Props that lie flat on the ground. Everything else stands up, so people
 ## can walk in front of it or behind it.
-const FLAT_PROPS := ["rug"]
+const FLAT_PROPS := ["rug", "f_ragrug", "f_rug"]
 
 var standing := []   # Standing nodes, made by make_standing()
 
@@ -723,8 +723,19 @@ func draw_wall(x: int, y: int, p: Vector2) -> bool:
 		piece = 7
 	if piece < 0:
 		draw_rect(Rect2(p, Vector2(T, T)), Color("0e0a08"))
-	else:
-		draw_texture_rect_region(et, Rect2(p, Vector2(T, T)), Rect2(piece * 16, 0, 16, 16))
+		return true
+	# the back wall is two tiles tall (home3.py, Dec 18): its upper half is
+	# drawn on the dark tile above it, and the side walls' tops run up beside it
+	var tall := et.get_width() >= 16 * 12
+	if tall and piece == 4:
+		piece = 1
+	elif tall and piece == 5:
+		piece = 2
+	draw_texture_rect_region(et, Rect2(p, Vector2(T, T)), Rect2(piece * 16, 0, 16, 16))
+	if tall and fl.call(0, 1):
+		draw_texture_rect_region(et, Rect2(p - Vector2(0, T), Vector2(T, T)), Rect2(9 * 16, 0, 16, 16))
+	elif tall and (fl.call(1, 1) or fl.call(-1, 1)) and get_g(Vector2i(x, y - 1)) != G.WALL and get_g(Vector2i(x, y + 1)) == G.WALL and get_g(Vector2i(x, y + 2)) == G.WALL:
+		draw_texture_rect_region(et, Rect2(p - Vector2(0, T), Vector2(T, T)), Rect2((10 if fl.call(1, 1) else 11) * 16, 0, 16, 16))
 	return true
 
 ## The ridges round the valley: dark rock, with a lit lip and a shadowed face

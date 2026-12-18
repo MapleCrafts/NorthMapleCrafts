@@ -27,9 +27,15 @@ static func furnish(world, id: String, r: Rect2i, door_in: Vector2i) -> void:
 	room["beds"] = {}
 	room["work"] = {}
 	room["seats"] = []
+	room["taken"] = {}
 	var put := func(type: String, at: Vector2i, blocks := true, data := {}) -> void:
+		if room["taken"].has(at):   # first come, first placed: a room's own pieces win over the common home layout
+			return
+		room["taken"][at] = type
 		world.add_prop(type, o + at, blocks, data)
 	var bed := func(at: Vector2i, who: String, data := {}) -> void:
+		if room["taken"].has(at) or room["taken"].has(at + DOWN):
+			return
 		put.call("bed", at, true, data)
 		put.call("bed_foot", at + DOWN, true, data)
 		if who != "":
@@ -162,34 +168,34 @@ static func furnish(world, id: String, r: Rect2i, door_in: Vector2i) -> void:
 			put.call("f_painting", Vector2i(13, 1), false)
 			bed.call(Vector2i(17, 2), "nell")
 		"lodge":
-			put.call("f_painting", Vector2i(6, 1), false)
+			put.call("f_painting", Vector2i(4, 0), false)
 			home(put, bed, table, room, o, w, ["thorne"])
 		"reeve":
 			put.call("desk", Vector2i(3, 2), true, {"type": "counter", "room": id})
 			work.call("ledger", Vector2i(3, 3))
 			home(put, bed, table, room, o, w, ["otto", "tamsin"])
 		"boarding":
+			for x in [12, 14, 16]:
+				bed.call(Vector2i(x, 1), "")
 			home(put, bed, table, room, o, w, [])
-			for x in [3, 5, 7]:
-				bed.call(Vector2i(x, 2), "")
 			put.call("rug", Vector2i(10, 8), false)
 		"ashby":
-			for x in [2, 3, 4]:
+			for x in [3, 4, 8]:
 				put.call("f_plant", Vector2i(x, 1))
 			home(put, bed, table, room, o, w, ["ashby"])
 		"watch":
 			home(put, bed, table, room, o, w, ["joss"])
 		"boathouse":
-			put.call("f_chest", Vector2i(2, 1))
+			put.call("f_chest", Vector2i(3, 1))
 			home(put, bed, table, room, o, w, ["wren", "moss"])
 		"bram":
-			put.call("f_painting", Vector2i(3, 1), false)
+			put.call("f_painting", Vector2i(4, 0), false)
 			home(put, bed, table, room, o, w, ["bram"])
 		"junie":
-			put.call("f_flowerbox", Vector2i(3, 1))
+			put.call("f_flowerbox", Vector2i(4, 1))
 			home(put, bed, table, room, o, w, ["junie"])
 		"rook":
-			put.call("f_bookshelf", Vector2i(2, 1))
+			put.call("f_bookshelf", Vector2i(4, 1))
 			home(put, bed, table, room, o, w, ["tobin", "corin"])
 	if not room.has("bed"):
 		room["bed"] = door_in + UP * 2
@@ -268,7 +274,7 @@ static func dress(world, id: String, r: Rect2i, door_in: Vector2i) -> void:
 	for p in world.props:
 		used[p["tile"]] = p["type"]
 	var w := r.size.x
-	var dressing: Array = DRESSING.get(id, [["hearth", 5, 1], ["wardrobe", 1, 1], ["dresser", 8, 1], ["crate", 1, 6], ["barrel", w - 2, 9]])
+	var dressing: Array = DRESSING.get(id, [] if room.get("dressed", false) else [["hearth", 5, 1], ["wardrobe", 1, 1], ["dresser", 8, 1], ["crate", 1, 6], ["barrel", w - 2, 9]])
 	for d in dressing:
 		var t: Vector2i = o + Vector2i(d[1], d[2])
 		var on_wall: bool = d.size() > 3 and not d[3]
@@ -302,14 +308,26 @@ static func property_home(put: Callable, bed: Callable, room: Dictionary, o: Vec
 
 ## A plain home: beds along the back right, a table with chairs, a stove and a rug.
 static func home(put: Callable, bed: Callable, table: Callable, room: Dictionary, o: Vector2i, w: int, who: Array) -> void:
+	# A cottage laid out in corners (Dec 18, Alex: "the inside of the home is
+	# ugly"): beds against the back wall on the right with a nightstand, the
+	# kitchen dresser and shelf back left, the hearth in the middle of the back
+	# wall with the armchair and rag rug in front, the table and chairs front left.
 	var x := w - 3
 	for v in who:
-		bed.call(Vector2i(x, 2), v)
+		bed.call(Vector2i(x, 1), v)
 		x -= 2
 	if who.is_empty():
-		bed.call(Vector2i(w - 3, 2), "")
-	put.call("stove", Vector2i(2, 4), true, {})
-	table.call(Vector2i(w / 2 - 1, 5))
-	put.call("f_lamp", Vector2i(w - 2, 7))
+		bed.call(Vector2i(w - 3, 1), "")
+	put.call("f_nightstand", Vector2i(w - 2, 1))
+	put.call("f_hutch", Vector2i(1, 1))
+	put.call("f_shelf", Vector2i(2, 0), false)
+	put.call("f_barrel", Vector2i(2, 1))
+	put.call("f_hearth", Vector2i(6, 1))
+	put.call("f_armchair", Vector2i(5, 2))
+	put.call("f_ragrug", Vector2i(6, 3), false)
+	table.call(Vector2i(3, 6))
 	put.call("f_plant", Vector2i(1, 8))
-	put.call("rug", Vector2i(w / 2, 7), false)
+	put.call("f_plant", Vector2i(w - 2, 8))
+	put.call("f_wardrobe", Vector2i(w - 2, 4))
+	put.call("f_chest", Vector2i(w - 3, 3))
+	room["dressed"] = true

@@ -303,7 +303,7 @@
  {
   "file": "tile_cobble.png",
   "group": "Ground tiles",
-  "what": "town square cobbles (seamless sheet)",
+  "what": "town square and Main Street cobbles (seamless sheet)",
   "size": "128 x 128",
   "spec": "128 x 128 seamless; tile (x, y) uses square (x mod 8, y mod 8)"
  },
@@ -938,20 +938,6 @@
   "spec": "16 wide, up to 32 tall, bottom aligned"
  },
  {
-  "file": "furniture_chair.png",
-  "group": "Furniture and stations",
-  "what": "Wooden Chair (placed)",
-  "size": "16 x 24",
-  "spec": "16 wide, up to 32 tall, bottom aligned"
- },
- {
-  "file": "furniture_table.png",
-  "group": "Furniture and stations",
-  "what": "Oak Table (placed)",
-  "size": "16 x 20",
-  "spec": "16 wide, up to 32 tall, bottom aligned"
- },
- {
   "file": "furniture_plant.png",
   "group": "Furniture and stations",
   "what": "Potted Fern (placed)",
@@ -969,13 +955,6 @@
   "file": "furniture_rug.png",
   "group": "Furniture and stations",
   "what": "Woven Rug (placed)",
-  "size": "16 x 16",
-  "spec": "16 wide, up to 32 tall, bottom aligned"
- },
- {
-  "file": "furniture_painting.png",
-  "group": "Furniture and stations",
-  "what": "Painting of the Valley (placed)",
   "size": "16 x 16",
   "spec": "16 wide, up to 32 tall, bottom aligned"
  },
@@ -3332,20 +3311,6 @@
   "spec": "16 x 16, bottom aligned on its tile"
  },
  {
-  "file": "prop_bed.png",
-  "group": "Props",
-  "what": "bed (head end)",
-  "size": "16 x 16",
-  "spec": "16 x 16, bottom aligned on its tile"
- },
- {
-  "file": "prop_bed_foot.png",
-  "group": "Props",
-  "what": "bed (foot end)",
-  "size": "16 x 16",
-  "spec": "16 x 16, bottom aligned on its tile"
- },
- {
   "file": "prop_bench.png",
   "group": "Props",
   "what": "sewing bench",
@@ -3752,13 +3717,6 @@
   "spec": "64 x 64 seamless; tile (x, y) uses square (x mod 4, y mod 4)"
  },
  {
-  "file": "floor_oak.png",
-  "group": "Interiors",
-  "what": "plank floor, dark walnut (64 x 64 seamless)",
-  "size": "64 x 64",
-  "spec": "64 x 64 seamless; tile (x, y) uses square (x mod 4, y mod 4)"
- },
- {
   "file": "floor_flags.png",
   "group": "Interiors",
   "what": "flagstone floor (64 x 64 seamless)",
@@ -3778,20 +3736,6 @@
   "what": "straw on packed earth (64 x 64 seamless)",
   "size": "64 x 64",
   "spec": "64 x 64 seamless; tile (x, y) uses square (x mod 4, y mod 4)"
- },
- {
-  "file": "edge_wall.png",
-  "group": "Interiors",
-  "what": "room walls",
-  "size": "144 x 16",
-  "spec": "9 pieces of 16 x 16: back wall face, left, right, front wall top, inside corners TL TR BL BR, back wall shadow on the floor"
- },
- {
-  "file": "furniture_window.png",
-  "group": "Interiors",
-  "what": "window in a room's back wall",
-  "size": "16 x 18",
-  "spec": "16 x 18, bottom aligned on its tile"
  },
  {
   "file": "furniture_crate.png",
@@ -3864,13 +3808,6 @@
   "spec": "16 x 30, bottom aligned on its tile"
  },
  {
-  "file": "furniture_hearth.png",
-  "group": "Interiors",
-  "what": "stone fireplace with kettle",
-  "size": "16 x 26",
-  "spec": "16 x 26, bottom aligned on its tile"
- },
- {
   "file": "furniture_sink.png",
   "group": "Interiors",
   "what": "stone sink with pump",
@@ -3918,6 +3855,104 @@
   "what": "small anvil on a stump",
   "size": "16 x 16",
   "spec": "16 x 16, bottom aligned on its tile"
+ },
+ {
+  "file": "floor_oak.png",
+  "group": "Interiors",
+  "what": "wide cottage floorboards (64 x 64 seamless)",
+  "size": "64 x 64",
+  "spec": "64 x 64 seamless"
+ },
+ {
+  "file": "prop_bed.png",
+  "group": "Interiors",
+  "what": "bed, head end (patchwork quilt)",
+  "size": "16 x 22",
+  "spec": "16 x 22, bottom aligned on its tile"
+ },
+ {
+  "file": "prop_bed_foot.png",
+  "group": "Interiors",
+  "what": "bed, foot end",
+  "size": "16 x 16",
+  "spec": "16 x 16, bottom aligned on its tile"
+ },
+ {
+  "file": "furniture_table.png",
+  "group": "Interiors",
+  "what": "table with a jug and bread",
+  "size": "16 x 20",
+  "spec": "16 x 20, bottom aligned on its tile"
+ },
+ {
+  "file": "furniture_chair.png",
+  "group": "Interiors",
+  "what": "spindle-back chair",
+  "size": "16 x 24",
+  "spec": "16 x 24, bottom aligned on its tile"
+ },
+ {
+  "file": "furniture_armchair.png",
+  "group": "Interiors",
+  "what": "wing armchair by the fire",
+  "size": "16 x 22",
+  "spec": "16 x 22, bottom aligned on its tile"
+ },
+ {
+  "file": "furniture_nightstand.png",
+  "group": "Interiors",
+  "what": "nightstand with a candle",
+  "size": "16 x 20",
+  "spec": "16 x 20, bottom aligned on its tile"
+ },
+ {
+  "file": "furniture_hutch.png",
+  "group": "Interiors",
+  "what": "kitchen dresser with plates",
+  "size": "16 x 32",
+  "spec": "16 x 32, bottom aligned on its tile"
+ },
+ {
+  "file": "furniture_shelf.png",
+  "group": "Interiors",
+  "what": "wall shelf with jars and herbs",
+  "size": "16 x 24",
+  "spec": "16 x 24, bottom aligned on its tile"
+ },
+ {
+  "file": "furniture_window.png",
+  "group": "Interiors",
+  "what": "window with curtains, back wall",
+  "size": "16 x 28",
+  "spec": "16 x 28, bottom aligned on its tile"
+ },
+ {
+  "file": "furniture_painting.png",
+  "group": "Interiors",
+  "what": "framed painting, back wall",
+  "size": "16 x 26",
+  "spec": "16 x 26, bottom aligned on its tile"
+ },
+ {
+  "file": "furniture_ragrug.png",
+  "group": "Interiors",
+  "what": "braided rag rug",
+  "size": "32 x 16",
+  "spec": "32 x 16, bottom aligned on its tile"
+ },
+ {
+  "file": "furniture_hearth.png",
+  "group": "Interiors",
+  "what": "stone fireplace built into the back wall, mantel, fire, kettle",
+  "size": "24 x 40",
+  "spec": "24 x 40, bottom aligned on its tile"
+ },
+ {
+  "file": "edge_wall.png",
+  "group": "Interiors",
+  "what": "room walls",
+  "size": "192 x 16",
+  "spec": "12 pieces of 16 x 16: back wall (lower), left, right, front wall top, inside corners TL TR BL BR, back wall shadow, back wall upper (drawn one tile above the back wall), left and right wall tops above the back corners"
  },
  {
   "file": "portrait_player_tailor.png",
@@ -4170,5 +4205,110 @@
   "what": "grit lantern flame",
   "size": "48 x 96",
   "spec": "6 sizes (rows) x 4 flicker frames, 12 x 16 each"
+ },
+ {
+  "file": "ui9_panel.png",
+  "group": "Interface",
+  "what": "HUD box: oak frame, brass pins, walnut board",
+  "size": "16 x 16",
+  "spec": "16 x 16, 9-slice margin 6, drawn 2x"
+ },
+ {
+  "file": "ui9_pill.png",
+  "group": "Interface",
+  "what": "HUD one-line box",
+  "size": "8 x 8",
+  "spec": "8 x 8, 9-slice margin 3, drawn 2x"
+ },
+ {
+  "file": "ui9_slot.png",
+  "group": "Interface",
+  "what": "item slot sunk into the board",
+  "size": "12 x 12",
+  "spec": "12 x 12, 9-slice margin 3, drawn 2x"
+ },
+ {
+  "file": "ui9_slot_sel.png",
+  "group": "Interface",
+  "what": "selected item slot, brass frame",
+  "size": "12 x 12",
+  "spec": "12 x 12, 9-slice margin 3, drawn 2x"
+ },
+ {
+  "file": "ui_coin.png",
+  "group": "Interface",
+  "what": "coin",
+  "size": "7 x 7",
+  "spec": "7 x 7, drawn 2x"
+ },
+ {
+  "file": "ui_sun.png",
+  "group": "Interface",
+  "what": "weather: sun",
+  "size": "9 x 9",
+  "spec": "9 x 9"
+ },
+ {
+  "file": "ui_moon.png",
+  "group": "Interface",
+  "what": "weather: clear night",
+  "size": "9 x 9",
+  "spec": "9 x 9"
+ },
+ {
+  "file": "ui_rain.png",
+  "group": "Interface",
+  "what": "weather: rain",
+  "size": "11 x 10",
+  "spec": "11 x 10"
+ },
+ {
+  "file": "ui_snow.png",
+  "group": "Interface",
+  "what": "weather: snow",
+  "size": "11 x 10",
+  "spec": "11 x 10"
+ },
+ {
+  "file": "ui_check_off.png",
+  "group": "Interface",
+  "what": "goal box, not done",
+  "size": "7 x 7",
+  "spec": "7 x 7"
+ },
+ {
+  "file": "ui_check_on.png",
+  "group": "Interface",
+  "what": "goal box, done",
+  "size": "7 x 7",
+  "spec": "7 x 7"
+ },
+ {
+  "file": "ui_season_0.png",
+  "group": "Interface",
+  "what": "season mark",
+  "size": "7 x 7",
+  "spec": "7 x 7"
+ },
+ {
+  "file": "ui_season_1.png",
+  "group": "Interface",
+  "what": "season mark",
+  "size": "7 x 7",
+  "spec": "7 x 7"
+ },
+ {
+  "file": "ui_season_2.png",
+  "group": "Interface",
+  "what": "season mark",
+  "size": "7 x 7",
+  "spec": "7 x 7"
+ },
+ {
+  "file": "ui_season_3.png",
+  "group": "Interface",
+  "what": "season mark",
+  "size": "7 x 7",
+  "spec": "7 x 7"
  }
 ]

@@ -48,13 +48,47 @@ func card_style(radius: int, alpha := 1.0) -> StyleBoxFlat:
 		_cards[key] = sb
 	return _cards[key]
 
-func panel(r: Rect2, radius := 12, alpha := 1.0) -> void:
-	draw_style_box(card_style(radius, alpha), r)
-	# a faint highlight along the top edge
-	draw_line(r.position + Vector2(radius, 3), Vector2(r.end.x - radius, r.position.y + 3), Color(1, 0.9, 0.7, 0.10 * alpha), 1.0)
+## Every HUD box is pixel art now (tools/art/hud3.py, Dec 18): a 9-slice
+## texture drawn at 2 screen pixels per art pixel. The edges are one colour
+## along their length, so stretching them never smears a pattern.
+const UI_S := 2.0
+func nine(name: String, r: Rect2, m: int, alpha := 1.0) -> bool:
+	var t: Texture2D = Art.tex(name)
+	if t == null:
+		return false
+	r = Rect2(r.position.round(), (r.size / UI_S).round() * UI_S)
+	var tw := float(t.get_width())
+	var th := float(t.get_height())
+	var ms := m * UI_S
+	var xs := [0.0, m, tw - m, tw]
+	var ys := [0.0, m, th - m, th]
+	var dx := [r.position.x, r.position.x + ms, r.end.x - ms, r.end.x]
+	var dy := [r.position.y, r.position.y + ms, r.end.y - ms, r.end.y]
+	var col := Color(1, 1, 1, alpha)
+	for j in 3:
+		for i in 3:
+			var src := Rect2(xs[i], ys[j], xs[i + 1] - xs[i], ys[j + 1] - ys[j])
+			var dst := Rect2(dx[i], dy[j], dx[i + 1] - dx[i], dy[j + 1] - dy[j])
+			if dst.size.x > 0 and dst.size.y > 0:
+				draw_texture_rect_region(t, dst, src, col)
+	return true
 
-## A rounded pill (prompts, toasts, the area name).
+## A small HUD icon (hud3.py) centred on c, at the HUD's pixel scale.
+func ui_icon(name: String, c: Vector2, alpha := 1.0) -> void:
+	var t: Texture2D = Art.tex(name)
+	if t:
+		var sz := Vector2(t.get_width(), t.get_height()) * UI_S
+		draw_texture_rect(t, Rect2((c - sz / 2).round(), sz), false, Color(1, 1, 1, alpha))
+
+func panel(r: Rect2, radius := 12, alpha := 1.0) -> void:
+	if nine("ui9_panel", r, 6, alpha):
+		return
+	draw_style_box(card_style(radius, alpha), r)
+
+## A one-line box (prompts, toasts, the area name).
 func pill(r: Rect2, alpha := 1.0) -> void:
+	if nine("ui9_pill", r, 3, alpha):
+		return
 	panel(r, int(r.size.y / 2), alpha)
 
 ## Text with a soft dark outline so it reads on any background.
@@ -151,10 +185,10 @@ func draw_logo() -> void:
 ## Health only matters below, in the Old Town.
 func draw_health() -> void:
 	var hp: int = game.delve.hp
-	var r := Rect2(16, 158, 236, 34)
+	var r := Rect2(16, 166, 236, 34)
 	pill(r)
-	btext(Vector2(32, 181), "Health", 14, CREAM)
-	var bar := Rect2(96, 169, 140, 12)
+	btext(Vector2(32, 189), "Health", 14, CREAM)
+	var bar := Rect2(96, 177, 140, 12)
 	var bg := StyleBoxFlat.new()
 	bg.set_corner_radius_all(6)
 	bg.bg_color = Color(0.25, 0.08, 0.08)
@@ -165,26 +199,28 @@ func draw_health() -> void:
 	draw_style_box(fg, Rect2(bar.position, Vector2(bar.size.x * clampf(hp / 100.0, 0, 1), bar.size.y)))
 
 func draw_clock(s: Dictionary) -> void:
-	var r := Rect2(16, 16, 236, 104)
+	var r := Rect2(16, 16, 236, 112)
 	panel(r, 14)
 	var m: int = s["minutes"]
 	# date line: a little season dot, then "Spring 1  ·  Year 1"
 	var season := int(s["season"])
 	var scol: Color = [Color(0.55, 0.85, 0.45), Color(1.0, 0.78, 0.3), Color(0.95, 0.5, 0.2), Color(0.7, 0.85, 1.0)][season]
-	draw_circle(Vector2(34, 37), 6, scol)
-	draw_arc(Vector2(34, 37), 6, 0, TAU, 20, Color(0, 0, 0, 0.35), 1.5, true)
+	if Art.tex("ui_season_0"):
+		ui_icon("ui_season_%d" % season, Vector2(34, 37))
+	else:
+		draw_circle(Vector2(34, 37), 6, scol)
 	btext(Vector2(48, 43), "%s %d" % [Data.SEASONS[season], s["day"]], 17, CREAM)
 	btext(Vector2(48, 43), "Year %d" % s["year"], 13, MUTED, r.size.x - 46, HORIZONTAL_ALIGNMENT_RIGHT)
 	# big time, with a weather glyph
 	btext(Vector2(28, 78), game.gs.time_text(), 26, GOLD)
 	weather_icon(Vector2(r.end.x - 30, 68), s)
 	# coins
-	draw_line(Vector2(28, 90), Vector2(r.end.x - 14, 90), Color(1, 0.9, 0.7, 0.12), 1.0)
-	coin_icon(Vector2(36, 105))
-	btext(Vector2(48, 111), "%d" % s["coins"], 17, Color(1, 0.88, 0.4))
+	draw_rect(Rect2(26, 90, r.size.x - 20, 2), Color(0.1, 0.06, 0.04, 0.6))
+	coin_icon(Vector2(36, 108))
+	btext(Vector2(50, 114), "%d" % s["coins"], 17, Color(1, 0.88, 0.4))
 	if flash > 0:
 		var a: float = clampf(flash / 0.5, 0.0, 1.0)
-		btext(Vector2(56 + bold.get_string_size("%d" % s["coins"], HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x, 111 - (1.6 - flash) * 6), "+%d" % flash_amount, 16, Color(0.6, 1, 0.5, a))
+		btext(Vector2(58 + bold.get_string_size("%d" % s["coins"], HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x, 114 - (1.6 - flash) * 6), "+%d" % flash_amount, 16, Color(0.6, 1, 0.5, a))
 	# store status pill under the card
 	var open: bool = m >= Data.SHOP_OPEN and m < Data.SHOP_CLOSE
 	var stocked := 0
@@ -192,17 +228,28 @@ func draw_clock(s: Dictionary) -> void:
 		if sh["id"] != "":
 			stocked += 1
 	var store := ("Store open" if open else ("Opens 9 AM" if m < Data.SHOP_OPEN else "Store closed")) + "  ·  shelves %d/%d" % [stocked, s["shelves"].size()]
-	var pr := Rect2(16, 126, 236, 26)
+	var pr := Rect2(16, 134, 236, 26)
 	pill(pr, 0.9)
-	draw_circle(Vector2(32, 139), 4, Color(0.55, 0.95, 0.45) if open else Color(0.9, 0.45, 0.35))
-	btext(Vector2(42, 144), store, 13, CREAM if open else MUTED)
+	draw_rect(Rect2(28, 143, 8, 8), Color("1a0f0a"))
+	draw_rect(Rect2(30, 145, 4, 4), Color(0.55, 0.95, 0.45) if open else Color(0.9, 0.45, 0.35))
+	btext(Vector2(42, 152), store, 13, CREAM if open else MUTED)
 
 func coin_icon(c: Vector2) -> void:
+	if Art.tex("ui_coin"):
+		ui_icon("ui_coin", c)
+		return
 	draw_circle(c, 7, Color(0.6, 0.38, 0.08))
 	draw_circle(c + Vector2(0, -0.5), 6, Color(1.0, 0.78, 0.25))
 	draw_circle(c + Vector2(-1.5, -2), 2.2, Color(1, 0.95, 0.7, 0.8))
 
 func weather_icon(c: Vector2, s: Dictionary) -> void:
+	if Art.tex("ui_sun"):
+		var night: bool = int(s["minutes"]) >= 1140 or int(s["minutes"]) < 360
+		var n := "ui_moon" if night else "ui_sun"
+		if s["rain"]:
+			n = "ui_snow" if int(s["season"]) == 3 else "ui_rain"
+		ui_icon(n, c)
+		return
 	if not s["rain"]:
 		var night: bool = int(s["minutes"]) >= 1140 or int(s["minutes"]) < 360
 		if night:
@@ -363,18 +410,14 @@ func draw_hotbar(s: Dictionary) -> void:
 
 ## One item slot: a soft inset square; the selected one glows gold.
 func draw_slot(sr: Rect2, sel: bool, hover := false) -> void:
+	if nine("ui9_slot_sel" if sel else "ui9_slot", sr, 3):
+		if hover and not sel:
+			draw_rect(sr.grow(-6), Color(1, 0.9, 0.7, 0.08))
+		return
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = Color(0.24, 0.19, 0.15, 0.95) if not sel else Color(0.36, 0.28, 0.18, 0.98)
 	sb.set_corner_radius_all(9)
-	sb.set_border_width_all(2)
-	sb.border_color = Color(1.0, 0.82, 0.38) if sel else (Color(0.9, 0.75, 0.5, 0.7) if hover else Color(0.05, 0.03, 0.02, 0.45))
-	sb.anti_aliasing = true
-	if sel:
-		sb.shadow_color = Color(1.0, 0.75, 0.3, 0.35)
-		sb.shadow_size = 6
 	draw_style_box(sb, sr)
-	# inner shade at the top so the slot looks set in
-	draw_line(sr.position + Vector2(8, 4), Vector2(sr.end.x - 8, sr.position.y + 4), Color(0, 0, 0, 0.18), 2.0)
 
 func draw_prompt() -> void:
 	var prompt: String = game.buttons(game.prompt_text())
@@ -413,15 +456,10 @@ func draw_goals(s: Dictionary, top: float) -> void:
 	for e in Data.GOALS:
 		var done: bool = g.has(e[0])
 		var box := Rect2(r.position.x + 16, y - 13, 14, 14)
-		var sb := StyleBoxFlat.new()
-		sb.set_corner_radius_all(4)
-		sb.anti_aliasing = true
-		sb.bg_color = Color(0.45, 0.75, 0.35) if done else Color(0, 0, 0, 0.25)
-		sb.set_border_width_all(0 if done else 2)
-		sb.border_color = Color(1, 0.94, 0.85, 0.5)
-		draw_style_box(sb, box)
-		if done:
-			draw_polyline(PackedVector2Array([box.position + Vector2(3, 7), box.position + Vector2(6, 10), box.position + Vector2(11, 3)]), Color.WHITE, 2.0, true)
+		if Art.tex("ui_check_on"):
+			ui_icon("ui_check_on" if done else "ui_check_off", box.get_center())
+		else:
+			_old_check(box, done)
 		var label: String = e[1]
 		if e[0] == "make":
 			label = Data.GOAL_MAKE.get(game.gs.trade_of(game.me), label)
@@ -429,8 +467,19 @@ func draw_goals(s: Dictionary, top: float) -> void:
 		btext(Vector2(r.position.x + 38, y), label, 13, MUTED if done else CREAM)
 		y += 24
 
+func _old_check(box: Rect2, done: bool) -> void:
+	var sb := StyleBoxFlat.new()
+	sb.set_corner_radius_all(4)
+	sb.anti_aliasing = true
+	sb.bg_color = Color(0.45, 0.75, 0.35) if done else Color(0, 0, 0, 0.25)
+	sb.set_border_width_all(0 if done else 2)
+	sb.border_color = Color(1, 0.94, 0.85, 0.5)
+	draw_style_box(sb, box)
+	if done:
+		draw_polyline(PackedVector2Array([box.position + Vector2(3, 7), box.position + Vector2(6, 10), box.position + Vector2(11, 3)]), Color.WHITE, 2.0, true)
+
 func draw_toasts() -> void:
-	var y := 202.0 if game.in_delve() else 162.0
+	var y := 210.0 if game.in_delve() else 170.0
 	for m in game.toasts:
 		var a: float = clampf(m["t"], 0.0, 1.0)
 		var w := bold.get_string_size(m["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x + 32

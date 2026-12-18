@@ -292,6 +292,76 @@ def cobbles(seed=21, row_h=8, stone_w=11):
     return im
 
 
+# ------------------------------------------------------------------ street cobbles, third take (12-18 morning)
+# Alex: the big rounded cobbles in rows still read as a stone wall. These are
+# small, packed, flat-topped and laid without rows.
+
+COB2 = P("2c2420", "463a32", "5e5046", "766658", "8c7c6a", "a2927c", "b8a890", "ccbea4")
+COB2_GAP = hexc("54463a")
+
+def cobbles2(seed=21, step=6.4):
+    """Small worn cobbles, packed the way a street is laid: a jittered grid of
+    stone centres, each pixel belongs to the nearest centre (wrapping, so the
+    sheet tiles), and a 1 px earth joint runs where two stones meet. Stones
+    are low and flat seen from above: one lit pixel row on the top-left of
+    each, one shaded row on the bottom-right, small tone shifts between
+    stones, and no rows, so it never reads as a wall."""
+    rng = random.Random(seed)
+    n = int(S / step)
+    st = S / n
+    pts = []
+    for j in range(n):
+        for i in range(n):
+            pts.append(((i + 0.5 + rng.uniform(-0.32, 0.32)) * st,
+                        (j + 0.5 + rng.uniform(-0.32, 0.32)) * st, rng.random()))
+    grid = {}
+    for k, (x, y, _) in enumerate(pts):
+        grid.setdefault((int(x // st) % n, int(y // st) % n), []).append(k)
+    wear = fbm(seed + 5, ((2, 0.6), (5, 0.4)))
+    im = new(S, S)
+    own = [[-1] * S for _ in range(S)]
+    for y in range(S):
+        for x in range(S):
+            gx, gy = int(x // st), int(y // st)
+            best = []
+            for dj in (-1, 0, 1):
+                for di in (-1, 0, 1):
+                    for k in grid.get(((gx + di) % n, (gy + dj) % n), []):
+                        px, py, _ = pts[k]
+                        dx = (x + 0.5 - px + S / 2) % S - S / 2
+                        dy = (y + 0.5 - py + S / 2) % S - S / 2
+                        best.append((dx * dx + dy * dy * 1.15, k, dx, dy))
+            best.sort()
+            d1, k, dx, dy = best[0]
+            d2 = best[1][0]
+            d3 = math.sqrt(best[2][0])
+            edge = math.sqrt(d2) - math.sqrt(d1)
+            own[y][x] = k
+            if edge < 0.9 or d3 - math.sqrt(d1) < 2.1:
+                put(im, x, y, COB2_GAP)
+                continue
+            v = wear[y][x] * 0.6 + pts[k][2] * 0.4
+            base = 3 if v < 0.38 else 4 if v < 0.62 else 5
+            r = math.sqrt(d1) / (st * 0.55)
+            l = (-dx - dy) / (abs(dx) + abs(dy) + 0.01)
+            i = base
+            if edge < 1.8 and l > 0.25:
+                i = base + 1                 # lit upper-left rim
+            elif edge < 1.8 and l < -0.25:
+                i = base - 1                 # shaded lower-right rim
+            put(im, x, y, COB2[i])
+    # a few chipped / sunken stones, and moss in some joints
+    for _ in range(40):
+        x, y = rng.randrange(S), rng.randrange(S)
+        if get(im, x, y) != COB2_GAP:
+            put(im, x, y, COB2[2])
+    for _ in range(14):
+        x, y = rng.randrange(S), rng.randrange(S)
+        if get(im, x, y) == COB2_GAP:
+            put(im, x, y, hexc("3a6a2c"))
+    return im
+
+
 # ------------------------------------------------------------------ grass edges with rounded corners
 
 def grass_edge(pal=GRASS, seed=77, snow=False):
@@ -386,7 +456,7 @@ def all_ground():
         "tile_pen": (grass_sheet(GRASS, seed=1, density=1.4, flowers=False, blade_seed=21), "pasture grass: same base, longer and thicker"),
         "tile_grass_autumn": (grass_sheet(GRASS_AUT, seed=1, density=1.0, flowers=False, leaves=True), "grass in autumn (seamless sheet)"),
         "tile_path": (dirt_sheet(3), "dirt path (seamless sheet)"),
-        "tile_cobble": (cobbles(), "town square cobbles (seamless sheet)"),
+        "tile_cobble": (cobbles2(), "town square and Main Street cobbles (seamless sheet)"),
         "tile_field": (dirt_sheet(9, FIELD, pebbles=10), "farm field earth, rich and dark (seamless sheet)"),
     }
 

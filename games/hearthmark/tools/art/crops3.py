@@ -413,6 +413,195 @@ def vine(stage, k):
     return im
 
 
+# ----------------------------------------------------------------- pole beans and tomatoes
+# (Dec 18, Alex: beans and tomatoes must hang naturally, at angles, lots of
+# beans, and not look like corn.) Leaves and fruit are small hand-drawn
+# stamps placed by hand per stage, so every frame has air between parts.
+
+# bean leaflet, drooping to the right (mirrored for the left), lit from above
+BLEAF = ["..oo..",
+         ".ohlo.",
+         "ohllmo",
+         "omlmdo",
+         ".omddo",
+         "..oo.o"]
+# smaller leaflet for young growth and the vine tip
+BLEAF_S = [".oo.",
+           "ohlo",
+           "omdo",
+           ".oo."]
+# tomato leaf: cut, toothed, drooping
+TLEAF = [".o.oo.",
+         "ohollo",
+         "omlmmo",
+         ".odmdo",
+         "..o.o."]
+TLEAF_S = [".oo.",
+           "ohlo",
+           "omdo",
+           "..o."]
+
+
+def stamp(im, rows, x, y, cols, flip=False):
+    for j, r in enumerate(rows):
+        if flip:
+            r = r[::-1]
+        for i, ch in enumerate(r):
+            if ch in cols:
+                put(im, x + i, y + j, cols[ch])
+
+
+def leafcols(lr):
+    return {"o": lr[0], "d": lr[2], "m": lr[3], "l": lr[4], "h": lr[5]}
+
+
+def pole(im, x, top):
+    for y in range(top, BASE + 1):
+        put(im, x, y, WOOD[3]); put(im, x + 1, y, WOOD[1])
+    put(im, x, top, WOOD[4]); put(im, x + 1, top, WOOD[2])
+
+
+def pod(im, x0, y0, L, c, lean, dark):
+    """A slim bean pod hanging from (x0, y0): 1 px wide, lit top, darker tip,
+    a dark pixel to its right so it stands off the leaves behind it."""
+    pts = []
+    for t in range(L):
+        x = x0 + lean * t + (0.06 * t * t if lean > 0 else -0.06 * t * t if lean < 0 else 0)
+        pts.append((int(round(x)), y0 + t))
+    put(im, x0, y0 - 1, c[3])
+    for t, (x, y) in enumerate(pts):
+        if y >= BASE - 1:
+            break
+        put(im, x, y, c[3] if t == L - 1 else c[5] if t < 2 else c[4])
+    for t, (x, y) in enumerate(pts):
+        if y >= BASE - 1:
+            break
+        if (x + 1, y) not in pts:
+            put(im, x + 1, y, dark)
+    x, y = pts[min(len(pts), BASE - 1 - y0) - 1]
+    put(im, x, y + 1, dark)
+
+
+# where things go, per stage: (x, y, flip, small)
+BEAN_LEAVES = {
+    1: [(9, 17, False, 0), (3, 19, True, 0), (8, 14, False, 1)],
+    2: [(9, 17, False, 0), (2, 19, True, 0), (1, 12, True, 0), (9, 11, False, 0), (7, 8, False, 1)],
+    3: [(9, 18, False, 0), (1, 19, True, 0), (1, 12, True, 0), (10, 11, False, 0),
+        (2, 5, True, 0), (9, 4, False, 0), (5, 15, True, 1), (9, 0, False, 1)],
+}
+BEAN_LEAVES[4] = BEAN_LEAVES[3]
+BEAN_PODS = {
+    3: [(2, 9, 4), (11, 8, 4), (4, 16, 4), (14, 15, 3), (13, 2, 3)],
+    4: [(2, 9, 7), (5, 9, 6), (11, 8, 7), (14, 8, 6), (1, 16, 6), (4, 16, 6), (11, 15, 6), (14, 15, 5), (10, 2, 5), (13, 2, 5), (7, 12, 5), (8, 18, 4), (6, 4, 4), (15, 3, 4)],
+}
+
+
+def pole_bean(stage, k):
+    im = new(W, H)
+    ground(im)
+    lr = k.get("leaf", DEEP)
+    if stage == 0:
+        return sprout(im, lr)
+    top = 1
+    pole(im, 7, top)
+    h = [0, 10, 17, 24, 24][stage]
+    lay = new(W, H)
+    # vine twining round the pole: shows on the front side only
+    for j in range(h):
+        s = math.sin(j * 0.8)
+        if s > -0.2:
+            put(lay, 7 + (1 if s > 0.5 else 0), BASE - j, lr[4] if s > 0.5 else lr[3])
+    for (x, y, flip, small) in BEAN_LEAVES[stage]:
+        stamp(lay, BLEAF_S if small else BLEAF, x, y, leafcols(lr), flip)
+    im.alpha_composite(lay)
+    if stage == 2:
+        for (x, y) in ((4, 17), (11, 15), (5, 10)):
+            flower(im, x, y, k["flower"], hexc("f8e070"))
+    if stage >= 3:
+        c = k["pod"] if stage == 4 else [mix(q, hexc("d8ec9a"), 0.25) for q in G]
+        for i, (x, y, L) in enumerate(BEAN_PODS[stage]):
+            lean = (-0.35, 0.3, 0.0, 0.2, -0.25)[i % 5] if stage == 4 else (0.25 if x > 7 else -0.2)
+            pod(im, x, y, L, c, lean, lr[0])
+    return im
+
+
+TOM_LEAVES = {
+    1: [(1, 19, True, 0), (9, 18, False, 0), (6, 15, False, 1)],
+    2: [(0, 19, True, 0), (10, 18, False, 0), (1, 13, True, 0), (9, 12, False, 0), (6, 9, False, 1)],
+    3: [(0, 19, True, 0), (10, 19, False, 0), (0, 12, True, 0), (10, 12, False, 0),
+        (3, 7, True, 0), (8, 6, False, 0), (5, 3, False, 1), (5, 15, True, 1)],
+}
+TOM_LEAVES[4] = TOM_LEAVES[3]
+# trusses: stalk start, kink, then fruit centres and radii
+TRUSSES = [((7, 11), (4, 13), [(2.5, 15.5, 1.5), (4.5, 18.0, 1.9), (1.8, 19.5, 1.5)]),
+           ((9, 8), (12, 10), [(13.0, 12.5, 1.9), (10.6, 14.0, 1.5)]),
+           ((9, 15), (12, 17), [(13.2, 19.5, 1.5), (11.0, 21.0, 1.5)])]
+TOM_BIG = [".gGg.",
+           "hhrrm",
+           "hrrrm",
+           "rrrmd",
+           ".mdd."]
+TOM_SMALL = [".g.",
+             "hrm",
+             "rmd",
+             ".d."]
+ORANGE = R("5a1e08", "a04414", "d8701e", "f0a040", "fcd080")
+GREENF = R("1e4020", "3a6a2c", "5a8e3a", "84b450", "b0d880")
+
+
+def tomato_plant(stage, k):
+    im = new(W, H)
+    ground(im, 6)
+    lr = G
+    if stage == 0:
+        return sprout(im, lr)
+    top = BASE - 21
+    pole(im, 8, top)
+    h = [0, 8, 14, 20, 20][stage]
+    lay = new(W, H)
+    for j in range(h):
+        x = 7 if (j // 4) % 2 else 8
+        put(lay, x, BASE - j, lr[2])
+        if j % 7 == 5:
+            put(lay, 8, BASE - j, TWINE); put(lay, 9, BASE - j, TWINE)
+    # side branches out to each leaf
+    for (x, y, flip, small) in TOM_LEAVES[stage]:
+        tx = x + (4 if flip else 1)
+        ty = y + 2
+        n = abs(tx - 8)
+        for t in range(n + 1):
+            put(lay, 8 + (tx - 8) * t // max(1, n), ty + (1 if t == n // 2 else 0) - 1, lr[2])
+    for (x, y, flip, small) in TOM_LEAVES[stage]:
+        stamp(lay, TLEAF_S if small else TLEAF, x, y, leafcols(lr), flip)
+    im.alpha_composite(lay)
+    if stage == 2:
+        for (x, y) in ((5, 12), (11, 16), (10, 10)):
+            put(im, x, y, k["flower"][1]); put(im, x + 1, y + 1, k["flower"][0])
+    if stage >= 3:
+        for ti, ((sx, sy), (kx, ky), fr) in enumerate(TRUSSES):
+            tl = new(W, H)
+            n = max(abs(kx - sx), abs(ky - sy))
+            for t in range(n + 1):
+                put(tl, sx + (kx - sx) * t // n, sy + (ky - sy) * t // n, lr[3])
+            for fi, (fx, fy, r) in enumerate(fr):
+                put(tl, kx + (1 if fx > kx else -1 if fx < kx - 0.5 else 0), ky + 1, lr[3])
+                if stage == 3:
+                    ramp = GREENF
+                else:
+                    ramp = k["fruit"]
+                    if (ti, fi) == (0, 2):
+                        ramp = ORANGE
+                    if (ti, fi) == (2, 1):
+                        ramp = GREENF
+                big = r >= 1.8 and stage == 4
+                st = TOM_BIG if big else TOM_SMALL
+                fc = {"g": lr[4], "G": lr[3], "h": ramp[3], "r": ramp[2], "m": ramp[1], "d": ramp[0]}
+                stamp(tl, st, int(round(fx)) - (2 if big else 1), int(round(fy)) - (2 if big else 1), fc)
+            im.alpha_composite(selout(tl, 3))
+    return im
+
+
+
 # ----------------------------------------------------------------- bushes and berries
 
 def bush(stage, k):
@@ -780,9 +969,9 @@ CROP_DEFS = {
     "kale": (kale, {}),
     # vines
     "peas": (vine, {"style": "stake", "hang": "pod", "pod": P("2e5a1e", "4a8a2e", "72b040", "9cd05a", "c4e682", "e4f4b0", "f8fce0"), "flower": [hexc("e8e0f0"), hexc("ffffff")]}),
-    "green_beans": (vine, {"style": "stake", "hang": "pod", "long": True, "pod": P("24481a", "3a7428", "5c9a36", "80bc48", "a6d668", "cae894", "eaf6cc"), "flower": [hexc("f0d8e8"), hexc("fff0f8")]}),
+    "green_beans": (pole_bean, {"style": "stake", "hang": "pod", "long": True, "pod": P("24481a", "3a7428", "5c9a36", "80bc48", "a6d668", "cae894", "eaf6cc"), "flower": [hexc("f0d8e8"), hexc("fff0f8")]}),
     "field_peas": (vine, {"style": "low", "hang": "pod", "pod": P("4a4a1e", "6e6a2a", "94903a", "b4b056", "d0cc78", "e8e4a4", "f8f4d0"), "flower": [hexc("c8a0d8"), hexc("e8d0f0")]}),
-    "tomato": (vine, {"style": "stake", "hang": "fruit", "fruit": P("5a0e0a", "a01e14", "d83a24", "f06844", "fca08a"), "flower": [hexc("f0d040"), hexc("f8e870")]}),
+    "tomato": (tomato_plant, {"style": "stake", "hang": "fruit", "fruit": P("5a0e0a", "a01e14", "d83a24", "f06844", "fca08a"), "flower": [hexc("f0d040"), hexc("f8e870")]}),
     "cucumber": (vine, {"style": "stake", "hang": "cuke", "leaf_shape": "broad", "fruit": P("1e3e18", "34662a", "56903a", "7cb44e", "a8d46e"), "flower": [hexc("f0c830"), hexc("f8e060")]}),
     "hops": (vine, {"style": "tall", "hang": "cone", "leaf_shape": "broad", "fruit": P("5a6a2a", "8aa040", "b4cc68", "d4e494", "eef4c8")}),
     "grapes": (vine, {"style": "trellis", "hang": "bunch", "leaf_shape": "broad", "fruit": P("1e0e26", "3a1a48", "5a2e6e", "7e4a94", "a678b8", "d0b0e0")}),

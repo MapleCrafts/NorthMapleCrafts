@@ -460,7 +460,7 @@ static func sign_plank(ci: CanvasItem, px: Rect2, centre: Vector2, label: String
 static func furniture(ci: CanvasItem, id: String, p: Vector2) -> void:
 	var t := tex("furniture_" + id)
 	if t:
-		if id != "rug" and id != "painting":
+		if not id in ["rug", "ragrug", "painting", "window", "shelf", "potrack", "toolrack"]:
 			shadow(ci, p + Vector2(16, 30), 12)
 		draw2x(ci, t, p + Vector2(16, 32))
 		return
