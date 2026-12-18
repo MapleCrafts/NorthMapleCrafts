@@ -1284,7 +1284,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		mapview.open()
 		sfx.play("menu_ok")
 	elif event.is_action_pressed("skills"):
-		screens.skills()
+		pack.open(1)   # the Skills page; its Perks button opens screens.skills()
+		sfx.play("menu_ok")
 	elif event.is_action_pressed("help"):
 		screens.help()
 	elif event.is_action_pressed("back"):

@@ -27,11 +27,14 @@ func _process(delta: float) -> void:
 ## card with a thin brass edge and a drop shadow. Change the colours here.
 const CARD_BG := Color(0.11, 0.085, 0.075, 0.88)
 const CARD_EDGE := Color(0.83, 0.66, 0.42, 0.85)
-const GOLD := Color(1.0, 0.84, 0.45)
-const CREAM := Color(1.0, 0.96, 0.88)
-const MUTED := Color(1.0, 0.94, 0.85, 0.62)
+## Take 2 of the pixel HUD (Dec 18, 11 AM): cream paper boxes, so text is
+## dark ink. The names are kept from the dark design so every call still works.
+const GOLD := Color("a8341a")      # headings and the time: a warm red-brown
+const CREAM := Color("4a2814")     # body text: dark ink
+const MUTED := Color(0.29, 0.16, 0.08, 0.6)
+const COIN_INK := Color("7a4a0a")
 var _cards := {}
-var bold: Font = load("res://fonts/Nunito-ExtraBold.ttf")
+var bold: Font = load("res://fonts/PixelifySans-SemiBold.ttf")
 
 func card_style(radius: int, alpha := 1.0) -> StyleBoxFlat:
 	var key := "%d_%.2f" % [radius, alpha]
@@ -51,7 +54,7 @@ func card_style(radius: int, alpha := 1.0) -> StyleBoxFlat:
 ## Every HUD box is pixel art now (tools/art/hud3.py, Dec 18): a 9-slice
 ## texture drawn at 2 screen pixels per art pixel. The edges are one colour
 ## along their length, so stretching them never smears a pattern.
-const UI_S := 2.0
+const UI_S := 4.0   # the world's own scale: 4 screen pixels per art pixel
 func nine(name: String, r: Rect2, m: int, alpha := 1.0) -> bool:
 	var t: Texture2D = Art.tex(name)
 	if t == null:
@@ -87,13 +90,14 @@ func panel(r: Rect2, radius := 12, alpha := 1.0) -> void:
 
 ## A one-line box (prompts, toasts, the area name).
 func pill(r: Rect2, alpha := 1.0) -> void:
-	if nine("ui9_pill", r, 3, alpha):
+	if nine("ui9_pill", r, 2, alpha):
 		return
 	panel(r, int(r.size.y / 2), alpha)
 
 ## Text with a soft dark outline so it reads on any background.
 func btext(pos: Vector2, t: String, sz: int, col: Color = CREAM, width: float = -1, align := HORIZONTAL_ALIGNMENT_LEFT) -> void:
-	draw_string_outline(bold, pos, t, align, width, sz, 4, Color(0.05, 0.03, 0.02, 0.55 * col.a))
+	if col.get_luminance() > 0.5:   # light text over the world gets a dark edge; ink on paper doesn't need one
+		draw_string_outline(bold, pos, t, align, width, sz, 4, Color(0.05, 0.03, 0.02, 0.55 * col.a))
 	draw_string(bold, pos, t, align, width, sz, col)
 
 func text(pos: Vector2, t: String, size: int, col: Color = Color.WHITE, width: float = -1, align := HORIZONTAL_ALIGNMENT_LEFT) -> void:
@@ -105,7 +109,7 @@ func text_width(t: String, size: int) -> float:
 ## Where the hotbar sits on screen (also used for mouse clicks).
 func hotbar_rect() -> Rect2:
 	var w := Data.HOTBAR * (SLOT + GAP) - GAP
-	return Rect2(size.x / 2 - w / 2, size.y - SLOT - 22, w, SLOT)
+	return Rect2(size.x / 2 - w / 2, size.y - SLOT - 28, w, SLOT)
 
 func hotbar_slot_at(pos: Vector2) -> int:
 	var r := hotbar_rect()
@@ -185,10 +189,10 @@ func draw_logo() -> void:
 ## Health only matters below, in the Old Town.
 func draw_health() -> void:
 	var hp: int = game.delve.hp
-	var r := Rect2(16, 166, 236, 34)
+	var r := Rect2(16, 220, 240, 36)
 	pill(r)
-	btext(Vector2(32, 189), "Health", 14, CREAM)
-	var bar := Rect2(96, 177, 140, 12)
+	btext(Vector2(32, 244), "Health", 14, CREAM)
+	var bar := Rect2(100, 232, 140, 12)
 	var bg := StyleBoxFlat.new()
 	bg.set_corner_radius_all(6)
 	bg.bg_color = Color(0.25, 0.08, 0.08)
@@ -199,40 +203,44 @@ func draw_health() -> void:
 	draw_style_box(fg, Rect2(bar.position, Vector2(bar.size.x * clampf(hp / 100.0, 0, 1), bar.size.y)))
 
 func draw_clock(s: Dictionary) -> void:
-	var r := Rect2(16, 16, 236, 112)
-	panel(r, 14)
 	var m: int = s["minutes"]
-	# date line: a little season dot, then "Spring 1  ·  Year 1"
 	var season := int(s["season"])
-	var scol: Color = [Color(0.55, 0.85, 0.45), Color(1.0, 0.78, 0.3), Color(0.95, 0.5, 0.2), Color(0.7, 0.85, 1.0)][season]
-	if Art.tex("ui_season_0"):
-		ui_icon("ui_season_%d" % season, Vector2(34, 37))
-	else:
-		draw_circle(Vector2(34, 37), 6, scol)
-	btext(Vector2(48, 43), "%s %d" % [Data.SEASONS[season], s["day"]], 17, CREAM)
-	btext(Vector2(48, 43), "Year %d" % s["year"], 13, MUTED, r.size.x - 46, HORIZONTAL_ALIGNMENT_RIGHT)
-	# big time, with a weather glyph
-	btext(Vector2(28, 78), game.gs.time_text(), 26, GOLD)
-	weather_icon(Vector2(r.end.x - 30, 68), s)
-	# coins
-	draw_rect(Rect2(26, 90, r.size.x - 20, 2), Color(0.1, 0.06, 0.04, 0.6))
-	coin_icon(Vector2(36, 108))
-	btext(Vector2(50, 114), "%d" % s["coins"], 17, Color(1, 0.88, 0.4))
-	if flash > 0:
-		var a: float = clampf(flash / 0.5, 0.0, 1.0)
-		btext(Vector2(58 + bold.get_string_size("%d" % s["coins"], HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x, 114 - (1.6 - flash) * 6), "+%d" % flash_amount, 16, Color(0.6, 1, 0.5, a))
-	# store status pill under the card
+	var clock: Texture2D = Art.tex("ui_clock")
+	var o := Vector2(16, 16)
+	if clock:
+		# the sky in the dial window, then the plaque over it (hud3.clock_plaque)
+		var sky := Color("8cc8ee")
+		if m >= 1140 or m < 330:
+			sky = Color("27375f")
+		elif m >= 1020 or m < 390:
+			sky = Color("f0a060")
+		if s["rain"]:
+			sky = sky.darkened(0.25)
+		var dc := o + Vector2(13.5, 13.5) * UI_S
+		draw_circle(dc, 9.5 * UI_S, sky)
+		weather_icon(dc, s)
+		draw_texture_rect(clock, Rect2(o, Vector2(clock.get_width(), clock.get_height()) * UI_S), false)
+		var date := "%s %d" % [Data.SEASONS[season], s["day"]]
+		if int(s["year"]) > 1:
+			date += ", Y%d" % s["year"]
+		btext(o + Vector2(27 * UI_S, 11 * UI_S + 2), date, 20, CREAM, 30 * UI_S, HORIZONTAL_ALIGNMENT_CENTER)
+		btext(o + Vector2(27 * UI_S, 22 * UI_S + 2), game.gs.time_text(), 20, GOLD, 30 * UI_S, HORIZONTAL_ALIGNMENT_CENTER)
+		coin_icon(o + Vector2(9 * UI_S, 32.5 * UI_S))
+		btext(o + Vector2(13 * UI_S, 35 * UI_S), "%d" % s["coins"], 20, COIN_INK)
+		if flash > 0:
+			var fa: float = clampf(flash / 0.5, 0.0, 1.0)
+			btext(o + Vector2(14 * UI_S + bold.get_string_size("%d" % s["coins"], HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x, 34 * UI_S - (1.6 - flash) * 6), "+%d" % flash_amount, 20, Color(0.2, 0.5, 0.15, fa))
 	var open: bool = m >= Data.SHOP_OPEN and m < Data.SHOP_CLOSE
 	var stocked := 0
 	for sh in s["shelves"]:
 		if sh["id"] != "":
 			stocked += 1
-	var store := ("Store open" if open else ("Opens 9 AM" if m < Data.SHOP_OPEN else "Store closed")) + "  ·  shelves %d/%d" % [stocked, s["shelves"].size()]
-	var pr := Rect2(16, 134, 236, 26)
-	pill(pr, 0.9)
-	draw_rect(Rect2(28, 143, 8, 8), Color("1a0f0a"))
-	draw_rect(Rect2(30, 145, 4, 4), Color(0.55, 0.95, 0.45) if open else Color(0.9, 0.45, 0.35))
-	btext(Vector2(42, 152), store, 13, CREAM if open else MUTED)
+	var store := ("Shop open" if open else ("Opens 9 AM" if m < Data.SHOP_OPEN else "Shop closed")) + "  ·  shelves %d/%d" % [stocked, s["shelves"].size()]
+	var pr := Rect2(16, 176, 240, 36)
+	pill(pr, 1.0)
+	draw_rect(Rect2(30, 190, 8, 8), Color("4a2210"))
+	draw_rect(Rect2(32, 192, 4, 4), Color(0.45, 0.85, 0.35) if open else Color(0.85, 0.35, 0.25))
+	btext(Vector2(44, 200), store, 16, CREAM if open else MUTED)
 
 func coin_icon(c: Vector2) -> void:
 	if Art.tex("ui_coin"):
@@ -288,9 +296,9 @@ func draw_area() -> void:
 	if _area_t <= 0.0:
 		return
 	var a: float = clampf(_area_t / 0.8, 0.0, 1.0)
-	var w := bold.get_string_size(area, HORIZONTAL_ALIGNMENT_LEFT, -1, 18).x + 40
+	var w := bold.get_string_size(area, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x + 56
 	pill(Rect2(size.x / 2 - w / 2, 18, w, 36), a)
-	btext(Vector2(size.x / 2 - w / 2, 43), area, 18, Color(CREAM.r, CREAM.g, CREAM.b, a), w, HORIZONTAL_ALIGNMENT_CENTER)
+	btext(Vector2(size.x / 2 - w / 2, 43), area, 20, Color(CREAM.r, CREAM.g, CREAM.b, a), w, HORIZONTAL_ALIGNMENT_CENTER)
 
 ## Grit is a lantern whose flame burns down as you work.
 ## The grit gauge: a brass lantern on a glass oil tube (art/ui_grit_gauge.png,
@@ -375,7 +383,7 @@ func draw_lantern() -> void:
 
 func draw_hotbar(s: Dictionary) -> void:
 	var r := hotbar_rect()
-	panel(r.grow(10), 16)
+	panel(r.grow(20), 16)
 	var inv: Array = s["inv"]
 	const KEYS := ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "="]
 	for i in Data.HOTBAR:
@@ -389,9 +397,9 @@ func draw_hotbar(s: Dictionary) -> void:
 		if it != null:
 			Art.icon(self, it["id"], sr.get_center() + Vector2(0, 1))
 			if Data.ITEMS[it["id"]]["kind"] != "tool" and int(it["n"]) > 1:
-				btext(Vector2(sr.position.x, sr.end.y - 5), str(it["n"]), 13, CREAM, sr.size.x - 5, HORIZONTAL_ALIGNMENT_RIGHT)
+				btext(Vector2(sr.position.x, sr.end.y - 5), str(it["n"]), 16, CREAM, sr.size.x - 5, HORIZONTAL_ALIGNMENT_RIGHT)
 		if not game.using_pad:
-			draw_string(bold, sr.position + Vector2(5, 13), KEYS[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(1, 0.94, 0.85, 0.35))
+			draw_string(bold, sr.position + Vector2(7, 15), KEYS[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(0.29, 0.16, 0.08, 0.45))
 	var sel = inv[game.selected]
 	if sel == null:
 		return
@@ -401,12 +409,12 @@ func draw_hotbar(s: Dictionary) -> void:
 		extra = "market %d" % game.gs.market_price(sel["id"])
 	if Data.ITEMS[sel["id"]]["kind"] == "food":
 		extra += game.buttons("   X / Space: eat (+%d grit)" % Data.ITEMS[sel["id"]]["grit"])
-	var w := bold.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x + (bold.get_string_size(extra, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x + 14 if extra != "" else 0.0) + 32
-	var pr := Rect2(size.x / 2 - w / 2, r.position.y - 50, w, 28)
+	var w := bold.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x + (bold.get_string_size(extra, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x + 14 if extra != "" else 0.0) + 48
+	var pr := Rect2(size.x / 2 - w / 2, r.position.y - 68, w, 36)
 	pill(pr, 0.92)
-	btext(Vector2(pr.position.x + 16, pr.position.y + 19), label, 15, GOLD)
+	btext(Vector2(pr.position.x + 24, pr.position.y + 24), label, 16, GOLD)
 	if extra != "":
-		btext(Vector2(pr.position.x + 30 + bold.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x, pr.position.y + 19), extra, 12, MUTED)
+		btext(Vector2(pr.position.x + 38 + bold.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x, pr.position.y + 24), extra, 16, MUTED)
 
 ## One item slot: a soft inset square; the selected one glows gold.
 func draw_slot(sr: Rect2, sel: bool, hover := false) -> void:
@@ -423,11 +431,11 @@ func draw_prompt() -> void:
 	var prompt: String = game.buttons(game.prompt_text())
 	if prompt == "":
 		return
-	var w := bold.get_string_size(prompt, HORIZONTAL_ALIGNMENT_LEFT, -1, 15).x + 36
+	var w := bold.get_string_size(prompt, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x + 48
 	var sel_named: bool = game.gs.s["inv"][game.selected] != null
-	var y := hotbar_rect().position.y - (92 if sel_named else 52)
-	pill(Rect2(size.x / 2 - w / 2, y, w, 30))
-	btext(Vector2(size.x / 2 - w / 2, y + 21), prompt, 15, CREAM, w, HORIZONTAL_ALIGNMENT_CENTER)
+	var y := hotbar_rect().position.y - (110 if sel_named else 68)
+	pill(Rect2(size.x / 2 - w / 2, y, w, 36))
+	btext(Vector2(size.x / 2 - w / 2, y + 24), prompt, 16, CREAM, w, HORIZONTAL_ALIGNMENT_CENTER)
 
 ## In co-op: who's here, their trade, and who's already in bed.
 func draw_roster(s: Dictionary) -> float:
@@ -440,7 +448,7 @@ func draw_roster(s: Dictionary) -> float:
 	for pid in online:
 		var p: Dictionary = s["players"].get(pid, {})
 		var line := "%s, %s   grit %d%s" % [pid, Data.TRADES.get(p.get("trade", ""), "?"), int(p.get("grit", 0)), "   asleep" if s["sleeping"].has(pid) else ""]
-		text(Vector2(size.x - 268, y), line, 15, Color(1, 0.95, 0.8) if pid == game.me else Color.WHITE)
+		btext(Vector2(size.x - 268, y), line, 15, GOLD if pid == game.me else CREAM)
 		y += 24
 	return h + 8.0
 
@@ -449,13 +457,13 @@ func draw_goals(s: Dictionary, top: float) -> void:
 	var g: Dictionary = s.get("goals", {"all": true})
 	if g.has("all") or game.in_delve():
 		return
-	var r := Rect2(size.x - 292, 16 + top, 276, 44 + Data.GOALS.size() * 24)
+	var r := Rect2(size.x - 420, 16 + top, 404, 80 + Data.GOALS.size() * 26)
 	panel(r, 14)
-	btext(Vector2(r.position.x + 16, r.position.y + 28), "First steps", 16, GOLD)
-	var y := r.position.y + 54
+	btext(Vector2(r.position.x + 26, r.position.y + 42), "First steps", 20, GOLD)
+	var y := r.position.y + 70
 	for e in Data.GOALS:
 		var done: bool = g.has(e[0])
-		var box := Rect2(r.position.x + 16, y - 13, 14, 14)
+		var box := Rect2(r.position.x + 26, y - 14, 20, 20)
 		if Art.tex("ui_check_on"):
 			ui_icon("ui_check_on" if done else "ui_check_off", box.get_center())
 		else:
@@ -464,8 +472,8 @@ func draw_goals(s: Dictionary, top: float) -> void:
 		if e[0] == "make":
 			label = Data.GOAL_MAKE.get(game.gs.trade_of(game.me), label)
 		label = Data.GOAL_HINT.get(e[0], label)
-		btext(Vector2(r.position.x + 38, y), label, 13, MUTED if done else CREAM)
-		y += 24
+		btext(Vector2(r.position.x + 54, y), label, 16, MUTED if done else CREAM)
+		y += 26
 
 func _old_check(box: Rect2, done: bool) -> void:
 	var sb := StyleBoxFlat.new()
@@ -479,10 +487,10 @@ func _old_check(box: Rect2, done: bool) -> void:
 		draw_polyline(PackedVector2Array([box.position + Vector2(3, 7), box.position + Vector2(6, 10), box.position + Vector2(11, 3)]), Color.WHITE, 2.0, true)
 
 func draw_toasts() -> void:
-	var y := 210.0 if game.in_delve() else 170.0
+	var y := 266.0 if game.in_delve() else 222.0
 	for m in game.toasts:
 		var a: float = clampf(m["t"], 0.0, 1.0)
-		var w := bold.get_string_size(m["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x + 32
-		pill(Rect2(16, y, w, 28), a * 0.95)
-		btext(Vector2(32, y + 19), m["text"], 14, Color(CREAM.r, CREAM.g, CREAM.b, a))
-		y += 34
+		var w := bold.get_string_size(m["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x + 48
+		pill(Rect2(16, y, w, 30), a * 0.95)
+		btext(Vector2(40, y + 24), m["text"], 16, Color(CREAM.r, CREAM.g, CREAM.b, a))
+		y += 36

@@ -22,10 +22,13 @@ Edges and centres are a single colour along their length, so stretching a
 from pal import hexc, new, put
 from ground import P
 
-OUT = hexc("1a0f0a")
-OAK = P("2a180e", "462a17", "66401f", "86582b", "a6743a", "c49450")
-WAL = P("1e130d", "2a1b12", "352318", "40291d")
-BRASS = P("4a3410", "7a5a1c", "b08a34", "dcb85a", "f6e08e")
+# Take 2 (12-18 11 AM, Alex: "still ugly ... the colors"): light and warm.
+# A honey-wood frame round cream paper, dark ink for text, a red-orange
+# frame for the selected slot. Names kept so the drawing code is unchanged.
+OUT = hexc("4a2210")
+OAK = P("6e3414", "8e4a1c", "b0662a", "cc8034", "e49c46", "f6c070")
+WAL = P("c89058", "dcaa6c", "f2d29a", "f8e0b0")
+BRASS = P("7a1e10", "a8341a", "d65a2a", "f0843c", "ffb860")
 CREAM = hexc("f4ead2")
 
 
@@ -59,8 +62,27 @@ def nine_frame(n, frame, corner_pin=True, shadow=True):
         put(im, x, y, OUT)
     if corner_pin:
         for (x, y) in ((2, 2), (n - 3, 2), (2, n - 3), (n - 3, n - 3)):
-            put(im, x, y, BRASS[3])
-        put(im, 2, 2, BRASS[4])
+            put(im, x, y, OAK[0])                   # nail heads
+        put(im, 2, 2, OAK[1])
+    return im
+
+
+def pill_frame():
+    """6 x 6, 9-slice margin 2: outline, one row of lit / shaded wood, paper."""
+    n = 6
+    im = new(n, n)
+    for y in range(n):
+        for x in range(n):
+            d = min(x, y, n - 1 - x, n - 1 - y)
+            if d == 0:
+                c = OUT
+            elif d == 1:
+                c = OAK[4] if (y == 1 or x == 1) and not (y == n - 2 or x == n - 2) else OAK[2]
+            else:
+                c = WAL[2]
+            put(im, x, y, c)
+    for (x, y) in ((0, 0), (n - 1, 0), (0, n - 1), (n - 1, n - 1)):
+        put(im, x, y, (0, 0, 0, 0))
     return im
 
 
@@ -81,9 +103,11 @@ def slot(sel=False):
                     c = WAL[3]
             else:
                 if d == 0:
-                    c = OAK[3] if (y == n - 1 or x == n - 1) else OUT      # lit rim below, dark lip above
+                    c = OAK[1]                                        # a thin wood rim
                 elif d == 1 and (y == 1 or x == 1):
                     c = WAL[0]                                        # the slot's shadowed inner wall
+                elif d == 1:
+                    c = WAL[3]                                        # light catching the lower lip
                 else:
                     c = WAL[1]
             put(im, x, y, c)
@@ -140,20 +164,16 @@ SNOW = ["...b...",
         "..bbb..",
         ".b.b.b.",
         "...b..."]
-CHECK_OFF = ["ooooooo",
-             "odddddo",
-             "od...do",
-             "od...do",
-             "od...do",
-             "odddddo",
-             "ooooooo"]
-CHECK_ON = ["ooooooo",
-            "oggggko",
-            "ogggkgo",
-            "okgkggo",
-            "ogkgggo",
-            "ogggggo",
-            "ooooooo"]
+CHECK_OFF = ["ooooo",
+             "od..o",
+             "o...o",
+             "o...o",
+             "ooooo"]
+CHECK_ON = ["ooooo",
+            "oggko",
+            "okkgo",
+            "ogkgo",
+            "ooooo"]
 SEASON = [
     ["..p.p..", ".ppppp.", "pppypp.", ".ppppp.", "..p.p..", "...g...", "..gg..."],   # spring blossom
     ["...y...", ".y.y.y.", "..yyy..", "yyyhyyy", "..yyy..", ".y.y.y.", "...y..."],   # summer sun
@@ -168,7 +188,7 @@ def all_hud():
     moon = {"o": hexc("8a8264"), "h": hexc("fbf4d8"), "y": hexc("e4dab0")}
     cloud = {"o": hexc("5a6478"), "e": hexc("c2cad8"), "h": hexc("eef1f6")}
     snow = {"b": hexc("dce8f4"), "w": hexc("ffffff")}
-    chk = {"o": OUT, "d": OAK[2], "g": hexc("6cc04a"), "k": hexc("eaf6d0")}
+    chk = {"o": OUT, "d": WAL[0], ".": WAL[3], "g": hexc("5aa83a"), "k": hexc("f4ffe0")}
     seas = {"p": hexc("f0a0c0"), "y": hexc("f8c43a"), "h": hexc("fff0a8"), "g": hexc("5aa040"),
             "o": hexc("6a2a10"), "a": hexc("e0702a"), "b": hexc("cfe2f4"), "w": hexc("ffffff")}
     rain = new(11, 10)
@@ -181,7 +201,7 @@ def all_hud():
         put(snowc, x, yy, hexc("ffffff")); put(snowc, x, yy + 1, hexc("c4d6ea"))
     out = {
         "ui9_panel": (nine_frame(16, 3), "HUD box: oak frame, brass pins, walnut board", "16 x 16, 9-slice margin 6, drawn 2x"),
-        "ui9_pill": (nine_frame(8, 1, corner_pin=False, shadow=False), "HUD one-line box", "8 x 8, 9-slice margin 3, drawn 2x"),
+        "ui9_pill": (pill_frame(), "HUD one-line box", "6 x 6, 9-slice margin 2, drawn 4x"),
         "ui9_slot": (slot(), "item slot sunk into the board", "12 x 12, 9-slice margin 3, drawn 2x"),
         "ui9_slot_sel": (slot(True), "selected item slot, brass frame", "12 x 12, 9-slice margin 3, drawn 2x"),
         "ui_coin": (icon(COIN, y), "coin", "7 x 7, drawn 2x"),
@@ -192,6 +212,7 @@ def all_hud():
         "ui_check_off": (icon(CHECK_OFF, chk), "goal box, not done", "7 x 7"),
         "ui_check_on": (icon(CHECK_ON, chk), "goal box, done", "7 x 7"),
     }
+    out["ui_clock"] = (clock_plaque(), "the clock: dial window, date and time slots, coin strip", "60 x 38, drawn 4x")
     for i, rows in enumerate(SEASON):
         out["ui_season_%d" % i] = (icon(rows, seas), "season mark", "7 x 7")
     return out
@@ -206,3 +227,76 @@ if __name__ == "__main__":
         c.alpha_composite(im, (x, 2))
         x += im.width + 2
     c.resize((c.width * 5, c.height * 5), Image.NEAREST).save("/tmp/hud3.png")
+
+
+def clock_plaque():
+    """60 x 36 (drawn 4x): the clock. A round window on the left shows the sky
+    (the game draws the sun or moon in it), two paper slots on the right hold
+    the date and the time, and a strip along the bottom holds your coins."""
+    W, H = 60, 38
+    im = new(W, H)
+    paper, paper_s, ink_line = WAL[2], WAL[1], WAL[0]
+
+    def frame_box(x0, y0, x1, y1, fill):
+        for y in range(y0, y1 + 1):
+            for x in range(x0, x1 + 1):
+                d = min(x - x0, y - y0, x1 - x, y1 - y)
+                if d == 0:
+                    c = OUT
+                elif d == 1:
+                    c = OAK[5] if (y - y0 <= 1 or x - x0 <= 1) and not (y1 - y <= 1 or x1 - x <= 1) else OAK[2]
+                elif d == 2:
+                    c = OAK[4] if (y - y0 <= 2 or x - x0 <= 2) and not (y1 - y <= 2 or x1 - x <= 2) else OAK[3]
+                elif d == 3:
+                    c = OUT
+                else:
+                    c = fill
+                put(im, x, y, c)
+        for (x, y) in ((x0, y0), (x1, y0), (x0, y1), (x1, y1)):
+            put(im, x, y, (0, 0, 0, 0))
+
+    def slot_box(x0, y0, x1, y1):
+        for y in range(y0, y1 + 1):
+            for x in range(x0, x1 + 1):
+                c = paper
+                if y == y0 or x == x0:
+                    c = ink_line
+                elif y == y0 + 1:
+                    c = paper_s
+                elif y == y1 or x == x1:
+                    c = WAL[3]
+                put(im, x, y, c)
+
+    frame_box(0, 0, W - 1, 27, OAK[3])
+    # wood grain on the board between the slots
+    for x in range(4, W - 4, 5):
+        put(im, x, 13, OAK[2])
+    slot_box(27, 4, 56, 12)          # date
+    slot_box(27, 15, 56, 23)         # time
+    # the dial: a brass ring round a sky window
+    cx, cy, r = 13.5, 13.5, 10.6
+    for y in range(28):
+        for x in range(27):
+            d = ((x + 0.5 - cx) ** 2 + (y + 0.5 - cy) ** 2) ** 0.5
+            if d <= r + 1.2:
+                if d > r:
+                    c = OUT
+                elif d > r - 1.2:
+                    c = BRASS[4] if (x + y) < 26 else BRASS[2]
+                elif d > r - 2.2:
+                    c = BRASS[1]
+                else:
+                    c = (0, 0, 0, 0)          # the sky: the game paints it behind the frame
+                put(im, x, y, c)
+    # coin strip hanging under the plaque
+    for y in range(27, H):
+        for x in range(3, W - 3):
+            d = min(x - 3, y - 27, W - 4 - x, H - 1 - y)
+            c = OUT if d == 0 else (OAK[4] if d == 1 and y < 30 else OAK[2] if d == 1 else paper)
+            if d >= 2 and y == 29:
+                c = paper_s
+            put(im, x, y, c)
+    put(im, 3, H - 1, (0, 0, 0, 0)); put(im, W - 4, H - 1, (0, 0, 0, 0))
+    for x in (2, W - 3):
+        put(im, x, 27, OUT)
+    return im

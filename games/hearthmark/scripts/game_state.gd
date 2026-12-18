@@ -58,7 +58,7 @@ func new_game(trade: String, host_name: String) -> void:
 		"market": {},          # item -> price multiplier (1.0 = normal)
 		"friend": {}, "talked": {}, "bought_from": {},
 		"livelihood": {},      # HIDDEN: each villager's trade health, 0-100
-		"xp": {}, "spent_points": 0, "perks": [],
+		"xp": {}, "skill_xp": {}, "spent_points": 0, "perks": [],
 		"tools": {"hoe": 0, "can": 0, "pickaxe": 0, "sword": 0},
 		"delve_best": 0,       # furthest Old Town street reached
 		"gates": [],           # Old Town gates opened (street numbers)
@@ -269,11 +269,59 @@ func skill_points() -> int:
 func has_perk(p: String) -> bool:
 	return p in s["perks"]
 
-func gain_xp(trade: String, n: int) -> void:
+## Work earns trade xp (skill points for perks) and, when a skill is named, skill xp.
+func gain_xp(trade: String, n: int, skill := "") -> void:
 	var before := level(trade)
 	s["xp"][trade] = int(s["xp"].get(trade, 0)) + n
 	if level(trade) > before:
 		toast.call("%s level %d! You have a new skill point (Y or K)." % [Data.TRADES[trade], level(trade)])
+	if skill != "":
+		gain_skill(skill, n)
+
+func skill_xp(skill: String) -> int:
+	if not s.has("skill_xp"):
+		s["skill_xp"] = {}
+	return int(s["skill_xp"].get(skill, 0))
+
+func skill_level(skill: String) -> int:
+	var xp := skill_xp(skill)
+	var lv := 0
+	for i in Data.SKILL_XP.size():
+		if xp >= int(Data.SKILL_XP[i]):
+			lv = i
+	return lv
+
+## 0..1 progress toward the next level (1 at max).
+func skill_progress(skill: String) -> float:
+	var lv := skill_level(skill)
+	if lv >= Data.SKILL_XP.size() - 1:
+		return 1.0
+	var a: int = Data.SKILL_XP[lv]
+	var b: int = Data.SKILL_XP[lv + 1]
+	return float(skill_xp(skill) - a) / float(b - a)
+
+func gain_skill(skill: String, n: int) -> void:
+	var before := skill_level(skill)
+	s["skill_xp"][skill] = skill_xp(skill) + n
+	var lv := skill_level(skill)
+	if lv > before:
+		var msg := "%s level %d!" % [Data.SKILLS[skill]["name"], lv]
+		for u in Data.SKILLS[skill]["unlocks"]:
+			if int(u[0]) == lv:
+				msg += " Unlocked: %s." % u[2]
+		toast.call(msg)
+
+## The skill and level a building needs, or [] if it needs none.
+func building_need(item: String) -> Array:
+	for sk in Data.SKILLS:
+		for u in Data.SKILLS[sk]["unlocks"]:
+			if u[1] == item:
+				return [sk, int(u[0])]
+	return []
+
+func building_unlocked(item: String) -> bool:
+	var need: Array = building_need(item)
+	return need.is_empty() or skill_level(need[0]) >= int(need[1])
 
 func is_my_trade(trade: String, pid: String) -> bool:
 	return trade_of(pid) == trade
@@ -389,7 +437,7 @@ func start_job(key: String, recipe: Dictionary, pid: String) -> bool:
 	st["left"] = mins
 	st["by"] = pid
 	burn(pid, grit_cost(4, Data.STATIONS[station]["trade"], pid))
-	gain_xp(Data.STATIONS[station]["trade"], 20)
+	gain_xp(Data.STATIONS[station]["trade"], 20, Data.SKILL_OF_RECIPE.get(recipe["id"], Data.SKILL_OF_STATION.get(station, "")))
 	if saved:
 		toast.call("Thrifty cuts: you saved some material.", pid)
 	return true

@@ -191,7 +191,7 @@ func till(pid: String, t: Vector2i, dir: Vector2i) -> void:
 		toast("You can only till the soil in the Ostby fields.", pid)
 		return
 	gs.burn(pid, farm_cost(3, pid) * n)
-	gs.gain_xp("farmer", 2 * n)
+	gs.gain_xp("farmer", 2 * n, "fieldwork")
 
 func water(pid: String, t: Vector2i, dir: Vector2i) -> void:
 	var reach := 3 if int(gs.s["tools"]["can"]) > 1 else 1
@@ -203,7 +203,7 @@ func water(pid: String, t: Vector2i, dir: Vector2i) -> void:
 			n += 1
 	if n > 0:
 		gs.burn(pid, farm_cost(2, pid))
-		gs.gain_xp("farmer", n)
+		gs.gain_xp("farmer", n, "fieldwork")
 
 func plant(pid: String, seed: String, t: Vector2i) -> void:
 	var k := GameState.key(t)
@@ -222,7 +222,7 @@ func plant(pid: String, seed: String, t: Vector2i) -> void:
 	gs.s["tilled"][k]["age"] = 0
 	gs.remove_item(seed, 1)
 	gs.burn(pid, 1)
-	gs.gain_xp("farmer", 1)
+	gs.gain_xp("farmer", 1, "fieldwork")
 	gs.goal("make")
 
 func harvest(pid: String, t: Vector2i) -> void:
@@ -246,7 +246,7 @@ func harvest(pid: String, t: Vector2i) -> void:
 		c["crop"] = ""
 		c["age"] = 0
 	gs.burn(pid, 1)
-	gs.gain_xp("farmer", 10)
+	gs.gain_xp("farmer", 10, "orchard" if int(info.get("regrow", 0)) > 0 or info.get("perennial", false) else "fieldwork")
 	toast("Harvested %d %s." % [n, Data.ITEMS[info["yield"]]["name"]], pid)
 
 ## Breaks a quarry rock with the pickaxe. Smiths swing it best.
@@ -275,7 +275,7 @@ func mine(pid: String, t: Vector2i) -> void:
 		n += 1
 	gs.add_item(id, n)
 	gs.burn(pid, gs.grit_cost(4, "smith", pid))
-	gs.gain_xp("smith", 6)
+	gs.gain_xp("smith", 6, "mining")
 	toast("You broke the rock: %d %s." % [n, Data.ITEMS[id]["name"]], pid)
 
 # ============================================================ the Old Town delves
@@ -287,7 +287,7 @@ func loot(pid: String, id: String, n: int, xp: int, grit: int) -> void:
 	if grit > 0:
 		gs.burn(pid, gs.grit_cost(grit, "smith", pid))
 	if xp > 0 and id in ["iron_ore", "coal", "strayheart_ore", "coldstar_shard"]:
-		gs.gain_xp("smith", xp)
+		gs.gain_xp("smith", xp, "mining")
 
 ## Your great-aunt left a sword under the well's boards.
 func find_sword(pid: String) -> void:
@@ -342,7 +342,7 @@ func fill_trough(pid: String) -> void:
 	gs.remove_item("wheat", n)
 	gs.s["trough"] = int(gs.s["trough"]) + n
 	gs.burn(pid, 1)
-	gs.gain_xp("rancher", 2)
+	gs.gain_xp("rancher", 2, "husbandry")
 	toast("You put %d wheat in the trough. Each animal eats one a night." % n, pid)
 
 ## Pets an animal and collects anything it has made.
@@ -360,12 +360,12 @@ func tend_animal(pid: String, i: int) -> void:
 			break
 		ready.pop_front()
 		got.append(Data.ITEMS[id]["name"])
-		gs.gain_xp("rancher", 4)
+		gs.gain_xp("rancher", 4, "dairy" if id == "milk" else "hides")
 	if not a["petted"]:
 		a["petted"] = true
 		a["mood"] = mini(100, int(a["mood"]) + 3)
 		gs.burn(pid, 1)
-		gs.gain_xp("rancher", 3)
+		gs.gain_xp("rancher", 3, "husbandry")
 	var mood := "happy" if int(a["mood"]) > 70 else ("content" if int(a["mood"]) > 40 else "unsettled")
 	if got.is_empty():
 		toast("You pet %s. They seem %s." % [a["name"], mood], pid)
@@ -611,6 +611,10 @@ func buy(pid: String, npc: String, item: String, n: int) -> void:
 			price = gs.villager_price(item, pair[1])
 	if price < 0 or int(gs.s["coins"]) < price * n:
 		return
+	if not gs.building_unlocked(item):
+		var need: Array = gs.building_need(item)
+		toast("You need %s level %d to build a %s." % [Data.SKILLS[need[0]]["name"], need[1], Data.ITEMS[item]["name"]], pid)
+		return
 	if not gs.add_item(item, n):
 		return
 	gs.s["coins"] = int(gs.s["coins"]) - price * n
@@ -681,7 +685,7 @@ func forge_tool(pid: String, tool: String) -> void:
 	gs.remove_item("iron_bar", bars)
 	gs.s["tools"][tool] = lvl + 1
 	gs.burn(pid, gs.grit_cost(8, "smith", pid))
-	gs.gain_xp("smith", 30)
+	gs.gain_xp("smith", 30, "forging")
 	toast("You forged %s." % ("a " + Data.ITEMS[tool]["name"] if lvl == 0 else "the " + upgrade_info(tool)["name"]), pid)
 
 # ============================================================ buy-outs

@@ -161,6 +161,10 @@ func homes_and_friends() -> void:
 	var s: Dictionary = game.gs.s
 	s["coins"] = 5000
 	game.do("buy", {"npc": "otto", "item": "churn", "n": 1})
+	check(game.gs.count("churn") == 0, "the churn kit stays locked until Dairy level 2")
+	game.gs.gain_skill("dairy", 100)
+	check(game.gs.skill_level("dairy") == 2, "Dairy reached level 2")
+	game.do("buy", {"npc": "otto", "item": "churn", "n": 1})
 	check(game.gs.count("churn") == 1, "bought a butter churn kit from Otto")
 	game.go_home("cook")
 	var lo: Vector2i = game.world.rooms["cook"]["rect"].position

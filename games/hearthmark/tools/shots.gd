@@ -135,6 +135,25 @@ func _initialize() -> void:
 			await process_frame
 		root.get_viewport().get_texture().get_image().save_png("%s/map.png" % out)
 		print("saved map")
+	# "pack" / "skills" shoot the two pages of the pack screen (some xp so the bars show)
+	for pg in ["pack", "skills"]:
+		if only.has(pg):
+			game.new_game("farmer")
+			game.screens.close()
+			game.teleport(Vector2i(85, 56))
+			var xp := {"fieldwork": 130, "orchard": 45, "milling": 20, "husbandry": 60, "dairy": 110, "kitchen": 50, "mining": 15}
+			for sk in xp:
+				game.gs.gain_skill(sk, xp[sk])
+			game.gs.add_item("wheat", 14)
+			game.gs.add_item("bread", 3)
+			game.pack.open(1 if pg == "skills" else 0)
+			game.pack.use_cursor = true   # point at the bread, so the info strip shows
+			game.pack.cursor = game.gs.s["inv"].find(game.gs.s["inv"].filter(func(x): return x != null and x["id"] == "bread")[0])
+			for i in 30:
+				await process_frame
+			root.get_viewport().get_texture().get_image().save_png("%s/%s.png" % [out, pg])
+			game.pack.close()
+			print("saved " + pg)
 	if only.size() > 0:
 		quit(0)
 		return

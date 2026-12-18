@@ -379,6 +379,50 @@ const PERKS := {
 	"hot_forge": {"trade": "smith", "name": "Hot Forge", "cost": 2, "text": "Forge jobs take half the time."},
 }
 
+# --- Trade skills ------------------------------------------------------------------
+# Each trade has three skills that level up from the work itself (0-10).
+# A skill's unlocks are buildings: station kits Otto sells ("kit") or bigger
+# buildings that come in a later build ("later": shown on the skills page as a goal).
+const SKILL_XP := [0, 40, 100, 180, 280, 400, 550, 730, 940, 1180, 1450]   # total xp for each level
+const SKILLS := {
+	"fieldwork": {"trade": "farmer", "name": "Fieldwork", "text": "Tilling, watering, planting, harvesting",
+		"unlocks": [[2, "mill", "Hand Mill kit"], [5, "", "Seed shed (later)"], [8, "", "Glasshouse (later)"]]},
+	"orchard": {"trade": "farmer", "name": "Orchards & Vines", "text": "Crops that stay and fruit again",
+		"unlocks": [[3, "", "Trellis rows (later)"], [6, "", "Cider press (later)"]]},
+	"milling": {"trade": "farmer", "name": "Milling", "text": "Grinding grain into flour",
+		"unlocks": [[3, "", "Water mill at Mill Green (later)"], [6, "", "Granary (later)"]]},
+	"husbandry": {"trade": "rancher", "name": "Husbandry", "text": "Feeding and caring for animals",
+		"unlocks": [[3, "", "Bigger pen (later)"], [6, "", "Hay barn (later)"]]},
+	"dairy": {"trade": "rancher", "name": "Dairy", "text": "Milking and churning",
+		"unlocks": [[2, "churn", "Butter Churn kit"], [5, "", "Dairy house (later)"]]},
+	"hides": {"trade": "rancher", "name": "Hides & Wool", "text": "Shearing, tanning leather",
+		"unlocks": [[3, "", "Tannery (later)"], [6, "", "Shearing shed (later)"]]},
+	"sewing": {"trade": "tailor", "name": "Sewing", "text": "Shirts, boots, coats at the bench",
+		"unlocks": [[3, "loom", "Loom kit"], [6, "", "Tailor's workroom (later)"]]},
+	"weaving": {"trade": "tailor", "name": "Weaving", "text": "Cloth and wool cloth at the loom",
+		"unlocks": [[4, "", "Dye house (later)"], [7, "", "Spinning mill (later)"]]},
+	"finery": {"trade": "tailor", "name": "Fine Tailoring", "text": "Dresses, tailored coats, ribbons",
+		"unlocks": [[5, "", "Dress shop window (later)"]]},
+	"kitchen": {"trade": "cook", "name": "Kitchen", "text": "Stove dishes: bread, stew, soup",
+		"unlocks": [[2, "oven", "Brick Oven kit"], [4, "cellar", "Cheese Cellar kit"]]},
+	"baking": {"trade": "cook", "name": "Baking", "text": "Pies, cakes, cornbread in the oven",
+		"unlocks": [[5, "", "Bakehouse (later)"]]},
+	"preserving": {"trade": "cook", "name": "Preserving", "text": "Cheese and aged cheese",
+		"unlocks": [[4, "", "Smokehouse (later)"], [7, "", "Root cellar (later)"]]},
+	"mining": {"trade": "smith", "name": "Mining", "text": "Quarry rocks and delve ore",
+		"unlocks": [[3, "smelter", "Smelter kit"], [6, "", "Quarry hoist (later)"]]},
+	"smelting": {"trade": "smith", "name": "Smelting", "text": "Iron bars and steel",
+		"unlocks": [[4, "", "Blast furnace (later)"]]},
+	"forging": {"trade": "smith", "name": "Forging", "text": "Tools, horseshoes, knives, lanterns",
+		"unlocks": [[5, "", "Tool shop (later)"], [8, "", "Trip hammer (later)"]]},
+}
+## Which skill a station job trains (recipes listed in SKILL_OF_RECIPE win).
+const SKILL_OF_STATION := {"bench": "sewing", "loom": "weaving", "rack": "hides", "churn": "dairy",
+	"mill": "milling", "stove": "kitchen", "oven": "baking", "cellar": "preserving",
+	"forge": "forging", "smelter": "smelting"}
+const SKILL_OF_RECIPE := {"iron_bar": "smelting", "cheese": "preserving",
+	"fine_dress": "finery", "tailored_coat": "finery", "ribbon": "finery"}
+
 # --- Villagers -----------------------------------------------------------------------
 # A villager with a "trade" owns that trade's property until you buy them out.
 # sells / buys: [item, price]. buys = "all" means they buy anything at a road price.

@@ -4217,8 +4217,8 @@
   "file": "ui9_pill.png",
   "group": "Interface",
   "what": "HUD one-line box",
-  "size": "8 x 8",
-  "spec": "8 x 8, 9-slice margin 3, drawn 2x"
+  "size": "6 x 6",
+  "spec": "6 x 6, 9-slice margin 2, drawn 4x"
  },
  {
   "file": "ui9_slot.png",
@@ -4273,15 +4273,22 @@
   "file": "ui_check_off.png",
   "group": "Interface",
   "what": "goal box, not done",
-  "size": "7 x 7",
+  "size": "5 x 5",
   "spec": "7 x 7"
  },
  {
   "file": "ui_check_on.png",
   "group": "Interface",
   "what": "goal box, done",
-  "size": "7 x 7",
+  "size": "5 x 5",
   "spec": "7 x 7"
+ },
+ {
+  "file": "ui_clock.png",
+  "group": "Interface",
+  "what": "the clock: dial window, date and time slots, coin strip",
+  "size": "60 x 38",
+  "spec": "60 x 38, drawn 4x"
  },
  {
   "file": "ui_season_0.png",
@@ -4310,5 +4317,187 @@
   "what": "season mark",
   "size": "7 x 7",
   "spec": "7 x 7"
+ },
+ {
+  "file": "ui9_tab.png",
+  "group": "Interface",
+  "what": "page tab",
+  "size": "10 x 10",
+  "spec": "10 x 10, 9-slice margin 3, drawn 4x"
+ },
+ {
+  "file": "ui9_tab_sel.png",
+  "group": "Interface",
+  "what": "page tab, open page",
+  "size": "10 x 10",
+  "spec": "10 x 10, 9-slice margin 3, drawn 4x"
+ },
+ {
+  "file": "ui9_button.png",
+  "group": "Interface",
+  "what": "wooden button",
+  "size": "8 x 8",
+  "spec": "8 x 8, 9-slice margin 3, drawn 4x"
+ },
+ {
+  "file": "ui9_button_hot.png",
+  "group": "Interface",
+  "what": "wooden button, hovered",
+  "size": "8 x 8",
+  "spec": "8 x 8, 9-slice margin 3, drawn 4x"
+ },
+ {
+  "file": "ui_seg_off.png",
+  "group": "Interface",
+  "what": "skill bar level, not reached",
+  "size": "3 x 5",
+  "spec": "3 x 5"
+ },
+ {
+  "file": "ui_seg_on.png",
+  "group": "Interface",
+  "what": "skill bar level, reached",
+  "size": "3 x 5",
+  "spec": "3 x 5"
+ },
+ {
+  "file": "ui_seg_off_u.png",
+  "group": "Interface",
+  "what": "skill bar level with a building, not reached",
+  "size": "3 x 7",
+  "spec": "3 x 7"
+ },
+ {
+  "file": "ui_seg_on_u.png",
+  "group": "Interface",
+  "what": "skill bar level with a building, reached",
+  "size": "3 x 7",
+  "spec": "3 x 7"
+ },
+ {
+  "file": "ui_portrait_bg.png",
+  "group": "Interface",
+  "what": "backdrop behind your portrait",
+  "size": "40 x 46",
+  "spec": "40 x 46, drawn 4x"
+ },
+ {
+  "file": "ui_bin.png",
+  "group": "Interface",
+  "what": "the bin in the pack",
+  "size": "9 x 10",
+  "spec": "9 x 10, drawn 4x"
+ },
+ {
+  "file": "ui_bin_open.png",
+  "group": "Interface",
+  "what": "the bin, lid lifted",
+  "size": "9 x 10",
+  "spec": "9 x 10, drawn 4x"
+ },
+ {
+  "file": "ui_skill_fieldwork.png",
+  "group": "Interface",
+  "what": "skill icon: fieldwork",
+  "size": "9 x 9",
+  "spec": "9 x 9, drawn 4x"
+ },
+ {
+  "file": "ui_skill_orchard.png",
+  "group": "Interface",
+  "what": "skill icon: orchard",
+  "size": "9 x 9",
+  "spec": "9 x 9, drawn 4x"
+ },
+ {
+  "file": "ui_skill_milling.png",
+  "group": "Interface",
+  "what": "skill icon: milling",
+  "size": "9 x 9",
+  "spec": "9 x 9, drawn 4x"
+ },
+ {
+  "file": "ui_skill_husbandry.png",
+  "group": "Interface",
+  "what": "skill icon: husbandry",
+  "size": "9 x 9",
+  "spec": "9 x 9, drawn 4x"
+ },
+ {
+  "file": "ui_skill_dairy.png",
+  "group": "Interface",
+  "what": "skill icon: dairy",
+  "size": "9 x 9",
+  "spec": "9 x 9, drawn 4x"
+ },
+ {
+  "file": "ui_skill_hides.png",
+  "group": "Interface",
+  "what": "skill icon: hides",
+  "size": "9 x 9",
+  "spec": "9 x 9, drawn 4x"
+ },
+ {
+  "file": "ui_skill_sewing.png",
+  "group": "Interface",
+  "what": "skill icon: sewing",
+  "size": "9 x 9",
+  "spec": "9 x 9, drawn 4x"
+ },
+ {
+  "file": "ui_skill_weaving.png",
+  "group": "Interface",
+  "what": "skill icon: weaving",
+  "size": "9 x 9",
+  "spec": "9 x 9, drawn 4x"
+ },
+ {
+  "file": "ui_skill_finery.png",
+  "group": "Interface",
+  "what": "skill icon: finery",
+  "size": "9 x 9",
+  "spec": "9 x 9, drawn 4x"
+ },
+ {
+  "file": "ui_skill_kitchen.png",
+  "group": "Interface",
+  "what": "skill icon: kitchen",
+  "size": "9 x 9",
+  "spec": "9 x 9, drawn 4x"
+ },
+ {
+  "file": "ui_skill_baking.png",
+  "group": "Interface",
+  "what": "skill icon: baking",
+  "size": "9 x 9",
+  "spec": "9 x 9, drawn 4x"
+ },
+ {
+  "file": "ui_skill_preserving.png",
+  "group": "Interface",
+  "what": "skill icon: preserving",
+  "size": "9 x 9",
+  "spec": "9 x 9, drawn 4x"
+ },
+ {
+  "file": "ui_skill_mining.png",
+  "group": "Interface",
+  "what": "skill icon: mining",
+  "size": "9 x 9",
+  "spec": "9 x 9, drawn 4x"
+ },
+ {
+  "file": "ui_skill_smelting.png",
+  "group": "Interface",
+  "what": "skill icon: smelting",
+  "size": "9 x 9",
+  "spec": "9 x 9, drawn 4x"
+ },
+ {
+  "file": "ui_skill_forging.png",
+  "group": "Interface",
+  "what": "skill icon: forging",
+  "size": "9 x 9",
+  "spec": "9 x 9, drawn 4x"
  }
 ]

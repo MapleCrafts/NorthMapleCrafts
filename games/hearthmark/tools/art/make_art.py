@@ -223,6 +223,9 @@ for name, (im, what, spec) in ui.all_ui().items():
 import hud3   # HUD skin, third take (12-18): pixel-art frames and icons
 for name, (im, what, spec) in hud3.all_hud().items():
     save(name, im, "Interface", what, spec)
+import hud_pack   # pack screen: tabs, buttons, skill bars and icons, portrait backdrop
+for name, (im, what, spec) in hud_pack.all_pack().items():
+    save(name, im, "Interface", what, spec)
 
 # ---------------------------------------------------------------- hand edits win
 custom = os.path.join(OUT, "custom")

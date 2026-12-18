@@ -264,6 +264,10 @@ func buy(id: String) -> void:
 				hidden += 1   # seeds only go on sale in a season they grow in
 				continue
 			note = "  %dd" % int(crop["days"]) + (", regrows" if int(crop.get("regrow", 0)) > 0 else "") + (", perennial" if crop.get("perennial", false) else "")
+		if not gs.building_unlocked(item):
+			var need: Array = gs.building_need(item)
+			opts.append(["%s: needs %s %d (see Skills)" % [Data.ITEMS[item]["name"], Data.SKILLS[need[0]]["name"], need[1]], func(): pass, true])
+			continue
 		opts.append(["%s: %d coins%s   (you have %d)" % [Data.ITEMS[item]["name"], price, note, gs.count(item)], func(): act("buy", {"npc": id, "item": item, "n": 1}), coins < price])
 		if not Data.ITEMS[item]["kind"] in ["furniture", "station"]:
 			opts.append(["      Buy 5 for %d" % (price * 5), func(): act("buy", {"npc": id, "item": item, "n": 5}), coins < price * 5])
