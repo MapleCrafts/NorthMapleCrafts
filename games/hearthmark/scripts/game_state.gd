@@ -610,12 +610,12 @@ func end_day() -> Array:
 		var withered := 0
 		for k in s["tilled"]:
 			var c: Dictionary = s["tilled"][k]
-			if c["crop"] != "" and not in_season(c["crop"]):
+			if c["crop"] != "" and not in_season(c["crop"]) and not Data.CROPS[c["crop"]].get("perennial", false):
 				c["crop"] = ""
 				c["age"] = 0
 				withered += 1
 		if withered > 0:
-			lines.append("%d crops withered: they don't grow in %s." % [withered, Data.SEASONS[s["season"]]])
+			lines.append("%d crops withered: they don't grow in %s. (Perennials like rhubarb and berry bushes just rest.)" % [withered, Data.SEASONS[s["season"]]])
 	return lines
 
 # ============================================================ text helpers

@@ -239,8 +239,12 @@ func harvest(pid: String, t: Vector2i) -> void:
 		n *= 2
 	if not gs.add_item(info["yield"], n):
 		return
-	c["crop"] = ""
-	c["age"] = 0
+	if int(info.get("regrow", 0)) > 0:
+		# tomatoes, beans, berries...: the plant stays and fruits again in a few days
+		c["age"] = gs.crop_days(crop) - int(info["regrow"])
+	else:
+		c["crop"] = ""
+		c["age"] = 0
 	gs.burn(pid, 1)
 	gs.gain_xp("farmer", 10)
 	toast("Harvested %d %s." % [n, Data.ITEMS[info["yield"]]["name"]], pid)

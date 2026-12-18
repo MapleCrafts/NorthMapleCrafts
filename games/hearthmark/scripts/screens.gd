@@ -253,14 +253,22 @@ func buy(id: String) -> void:
 	var d: Dictionary = Data.NPCS[id]
 	var opts := []
 	var coins: int = s["coins"]
+	var hidden := 0
 	for pair in d["sells"]:
 		var item: String = pair[0]
 		var price: int = gs.villager_price(item, pair[1])
-		opts.append(["%s: %d coins   (you have %d)" % [Data.ITEMS[item]["name"], price, gs.count(item)], func(): act("buy", {"npc": id, "item": item, "n": 1}), coins < price])
+		var note := ""
+		if Data.ITEMS[item]["kind"] == "seed":
+			var crop: Dictionary = Data.CROPS[Data.ITEMS[item]["crop"]]
+			if not gs.in_season(Data.ITEMS[item]["crop"]):
+				hidden += 1   # seeds only go on sale in a season they grow in
+				continue
+			note = "  %dd" % int(crop["days"]) + (", regrows" if int(crop.get("regrow", 0)) > 0 else "") + (", perennial" if crop.get("perennial", false) else "")
+		opts.append(["%s: %d coins%s   (you have %d)" % [Data.ITEMS[item]["name"], price, note, gs.count(item)], func(): act("buy", {"npc": id, "item": item, "n": 1}), coins < price])
 		if not Data.ITEMS[item]["kind"] in ["furniture", "station"]:
 			opts.append(["      Buy 5 for %d" % (price * 5), func(): act("buy", {"npc": id, "item": item, "n": 5}), coins < price * 5])
 	opts.append(["Back", func(): talk(id)])
-	show("Buy from " + d["name"], "You have %d coins." % coins, opts, func(): buy(id))
+	show("Buy from " + d["name"], "You have %d coins." % coins + ("  Seeds for other seasons come back when their season does." if hidden > 0 else ""), opts, func(): buy(id))
 
 func sell(id: String) -> void:
 	var d: Dictionary = Data.NPCS[id]

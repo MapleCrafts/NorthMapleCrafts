@@ -65,7 +65,7 @@ const ROUTES := {
 	"doctor": [Vector2i(91, 33), Vector2i(102, 68), Vector2i(66, 85), Vector2i(85, 56)],
 	"lucan": [Vector2i(111, 52), Vector2i(153, 48), Vector2i(62, 48), Vector2i(76, 46)],
 	"questions": [Vector2i(77, 49), Vector2i(124, 52), Vector2i(88, 73), Vector2i(85, 56), Vector2i(72, 87)],
-	"eastwood": [Vector2i(118, 108), Vector2i(128, 100), Vector2i(116, 118), Vector2i(104, 112), Vector2i(124, 124), Vector2i(128, 115)],
+	"eastwood": [Vector2i(118, 108), Vector2i(128, 100), Vector2i(116, 118), Vector2i(104, 112), Vector2i(116, 126), Vector2i(128, 115)],
 	"herb_run": [Vector2i(148, 60), Vector2i(130, 98), Vector2i(128, 115), Vector2i(130, 98), Vector2i(148, 60)],
 }
 

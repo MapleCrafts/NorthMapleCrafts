@@ -152,31 +152,43 @@ func build() -> void:
 	paint_line([Vector2(80, 68), Vector2(96, 72)], 7.0, G.YARD, [G.GRASS])          # Mill Green
 	paint_line([Vector2(100, 9), Vector2(126, 9)], 3.5, G.YARD, [G.GRASS])          # Chapel Meadow
 
-	# --- Roads. Laid out as a network first; buildings sit beside them, never on
-	# them, and every door gets its own short walk to the nearest road (below).
-	fill(Rect2i(72, 46, 26, 14), G.COBBLE)                                                   # Crossing Square
-	paint_line([Vector2(98, 53), Vector2(150, 53)], 1.3, G.COBBLE)                           # Main Street to the stone bridge
-	paint_line([Vector2(85, 45), Vector2(85, 30), Vector2(85, 9)], 1.0, G.COBBLE)             # Chapel Road, north from the square
-	paint_line([Vector2(60, 35), Vector2(85, 35), Vector2(108, 35)], 0.9, G.PATH)             # Hollyhock Lane
-	paint_line([Vector2(108, 35), Vector2(105, 42), Vector2(104, 52)], 0.9, G.PATH)           # ... down to Main Street
-	paint_line([Vector2(74, 22), Vector2(85, 22), Vector2(110, 22), Vector2(110, 30), Vector2(108, 35)], 0.9, G.PATH)   # School Lane
-	paint_line([Vector2(60, 35), Vector2(60, 26), Vector2(63, 18), Vector2(66, 6), Vector2(67, -2)], 1.0, G.PATH, [G.GRASS, G.CLIFF])  # the Ridge Road to Frostcap
-	paint_line([Vector2(72, 54), Vector2(62, 55), Vector2(48, 56), Vector2(34, 57), Vector2(24, 58), Vector2(16, 61),
+	# --- Roads (Dec 18 redesign, Alex: "every dirt and stone path made with purpose,
+	# and you can reach every home without leaving it"). One connected network:
+	#   stone: the square, Main Street (square -> bridge) and Chapel Road (square -> School Lane, then Chapel Walk to the meadow)
+	#   dirt lanes: each runs right past the doorsteps it serves, so a door opens onto it
+	#   roads out: Ridge Road (Frostcap), Orchard Road (Greywood), East Road, the river path (coast)
+	# tools/path_check.gd proves every doorstep is on the network.
+	fill(Rect2i(72, 46, 26, 14), G.COBBLE)                                                    # Crossing Square
+	paint_line([Vector2(98, 53), Vector2(150, 53)], 1.3, G.COBBLE)                            # Main Street, past the tailor and lumber yard, to the stone bridge
+	paint_line([Vector2(85, 45), Vector2(85, 30), Vector2(85, 22)], 1.0, G.COBBLE)             # Chapel Road, north from the square to School Lane
+	# the north side: two lanes of cottages either side of Chapel Road
+	paint_line([Vector2(60, 34), Vector2(85, 34), Vector2(104, 34)], 0.9, G.PATH)             # Hollyhock Lane: Bram, Junie, Rook, the surgery
+	paint_line([Vector2(104, 34), Vector2(106, 40), Vector2(105, 52)], 0.9, G.PATH)            # ... bending down past the town plots to Main Street
+	paint_line([Vector2(76, 21), Vector2(85, 21), Vector2(108.5, 21)], 0.9, G.PATH)           # School Lane: the schoolhouse and the reeve's house
+	paint_line([Vector2(108.5, 21), Vector2(108.5, 13), Vector2(111, 10)], 0.9, G.PATH, [G.GRASS, G.YARD])   # Chapel Walk, up past the reeve's to Chapel Meadow
+	paint_line([Vector2(60, 34), Vector2(60, 26), Vector2(63, 18), Vector2(66, 6), Vector2(66, 3)], 1.0, G.PATH, [G.GRASS, G.CLIFF])  # Ridge Road to Frostcap
+	# the west: the Lantern, the ranch and the farm along the Orchard Road
+	paint_line([Vector2(54, 48), Vector2(72, 48)], 0.9, G.PATH)                                # Lantern Row, along the inn's front
+	paint_line([Vector2(54, 48), Vector2(54, 56)], 0.8, G.PATH)                                # round the Lantern's west end to the Orchard Road
+	paint_line([Vector2(72, 56), Vector2(62, 56), Vector2(48, 57), Vector2(34, 57), Vector2(24, 58), Vector2(16, 61),
 		Vector2(12, 68), Vector2(8, 76), Vector2(3, 81), Vector2(-1, 82)], 1.0, G.PATH, [G.GRASS, G.CLIFF])   # Orchard Road, on to the Greywood
-	paint_line([Vector2(66, 48), Vector2(72, 48)], 0.9, G.PATH)                               # Lantern yard to the square
-	paint_line([Vector2(62, 48), Vector2(62, 55)], 0.8, G.PATH)                               # ... and down to the Orchard Road
-	paint_line([Vector2(33, 45), Vector2(33, 57)], 0.8, G.PATH)                               # ranch lane
-	paint_line([Vector2(47, 35), Vector2(47, 40), Vector2(40, 45), Vector2(34, 46)], 0.7, G.PATH)   # pasture gate to the barn
-	paint_line([Vector2(25, 59), Vector2(26, 69)], 0.7, G.PATH)                               # Ostby farmyard: road to porch...
-	paint_line([Vector2(20, 69), Vector2(27, 70)], 0.6, G.PATH)                               # ... and porch to the field gate
-	paint_line([Vector2(85, 60), Vector2(88, 64), Vector2(86, 76), Vector2(80, 86), Vector2(68, 87)], 0.8, G.PATH)   # past Mill Green to Riverside
-	paint_line([Vector2(92, 72), Vector2(98, 69), Vector2(104, 72), Vector2(104, 80)], 0.7, G.PATH)   # by the boarding house to the old mill
-	paint_line([Vector2(148, 53), Vector2(170, 53), Vector2(186, 54), Vector2(199, 55)], 1.2, G.PATH)   # the East Road
-	paint_line([Vector2(160, 54), Vector2(160, 58)], 0.8, G.PATH)                             # down into the quarry
+	paint_line([Vector2(33, 57), Vector2(33, 44)], 0.8, G.PATH)                                # ranch lane up to the barn door
+	paint_line([Vector2(33, 45.5), Vector2(39, 45.5), Vector2(43, 41), Vector2(46.5, 38), Vector2(46.5, 35)], 0.8, G.PATH)   # barn to the pasture gate
+	paint_line([Vector2(11, 69.5), Vector2(27, 69.5)], 0.9, G.PATH)                            # Ostby farmyard: off the Orchard Road, past the farmhouse door, to the field gate
+	# the south: Mill Green, the boarding house, the old mill, the river
+	paint_line([Vector2(92, 59), Vector2(97, 62), Vector2(97.5, 69), Vector2(105, 69), Vector2(105, 72), Vector2(104.5, 77)], 0.8, G.PATH, [G.GRASS, G.YARD])   # Mill Lane: boarding house to the old mill
+	paint_line([Vector2(78, 59), Vector2(74, 66), Vector2(71, 76), Vector2(70.5, 82), Vector2(69, 85.5), Vector2(64, 85.5)], 0.8, G.PATH, [G.GRASS, G.YARD])   # Riverside path: the boathouse and the ferry landing
+	paint_line([Vector2(85, 59), Vector2(85, 64)], 0.7, G.PATH, [G.GRASS, G.YARD])
+	paint_line([Vector2(69, 85.5), Vector2(71, 87)], 0.7, G.PATH)                              # the ferry landing                                # down to the duck pond
+	# the east: past the bridge
+	paint_line([Vector2(148, 53), Vector2(170, 53), Vector2(186, 54), Vector2(199, 55)], 1.2, G.PATH)   # the East Road: post station, watch house, the passes
+	paint_line([Vector2(153, 47), Vector2(153, 53)], 0.8, G.PATH)                              # Smithy Row, up to the forge door
+	paint_line([Vector2(166, 49), Vector2(166, 53)], 0.7, G.PATH)                              # to the old well
+	paint_line([Vector2(160, 54), Vector2(160, 58)], 0.8, G.PATH)                              # down into the quarry
 	paint_line([Vector2(149, 55), Vector2(149, 62), Vector2(147, 76), Vector2(141, 88), Vector2(130, 98), Vector2(118, 106),
-		Vector2(116, 120), Vector2(118, 140)], 0.9, G.PATH, [G.GRASS, G.CLIFF])                 # river path down to the Eastwood and the coast road
-	paint_line([Vector2(117, 112), Vector2(127, 115)], 0.7, G.PATH)                           # Granny Ashby's track
-	paint_line([Vector2(118, 106), Vector2(110, 104)], 0.6, G.PATH)                           # the camp clearing
+		Vector2(116, 120), Vector2(118, 140)], 0.9, G.PATH, [G.GRASS, G.CLIFF])                  # river path down to the Eastwood and the coast road
+	paint_line([Vector2(117, 112), Vector2(119, 114.5), Vector2(128, 114.5)], 0.7, G.PATH)     # Granny Ashby's track, to her doorstep
+	paint_line([Vector2(118, 106), Vector2(113, 106), Vector2(110, 105)], 0.8, G.PATH)                            # the camp clearing
 	# the stone bridge (the only crossing on foot)
 	for y in range(52, 55):
 		for x in range(136, 152):
@@ -725,10 +737,29 @@ func draw_edges(g: int, x: int, y: int, p: Vector2) -> void:
 		et = Art.tex("edge_grass")
 	if et:
 		var i := 0
+		var green := []
 		for d in [Vector2i(0, -1), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(1, 0)]:
-			if get_g(Vector2i(x, y) + d) in GREEN:
-				draw_texture_rect_region(et, Rect2(p, Vector2(T, T)), Rect2(i * 16, 0, 16, 16))
+			green.append(get_g(Vector2i(x, y) + d) in GREEN)
+			if green[i]:
+				var piece := i
+				if et.get_width() >= 16 * 16 and hash2(x, y) % 2 == 1:
+					piece = 12 + i   # the second take of this side
+				draw_texture_rect_region(et, Rect2(p, Vector2(T, T)), Rect2(piece * 16, 0, 16, 16))
 			i += 1
+		# rounded corners (edge sheets with 12 pieces): outer where grass is on
+		# two sides, a small nub where grass only touches diagonally
+		if et.get_width() >= 16 * 12:
+			var corners := [[Vector2i(-1, -1), 0, 2], [Vector2i(1, -1), 0, 3], [Vector2i(-1, 1), 1, 2], [Vector2i(1, 1), 1, 3]]
+			for c in 4:
+				var a: bool = green[corners[c][1]]
+				var b: bool = green[corners[c][2]]
+				var piece := -1
+				if a and b:
+					piece = 4 + c
+				elif not a and not b and get_g(Vector2i(x, y) + corners[c][0]) in GREEN:
+					piece = 8 + c
+				if piece >= 0:
+					draw_texture_rect_region(et, Rect2(p, Vector2(T, T)), Rect2(piece * 16, 0, 16, 16))
 		return
 	var h := hash2(x, y)
 	var tuft: Color = [Color(0.36, 0.56, 0.24), Color(0.36, 0.56, 0.24), Color(0.55, 0.55, 0.28), Color(0.88, 0.91, 0.95)][season]
