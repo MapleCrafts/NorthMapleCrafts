@@ -117,7 +117,7 @@ body {
 		<script>
 // The engine is stored squeezed; unpack it here. The game file only gets a version number, so an update is never an old copy.
 (function(){
-  const real = window.fetch.bind(window), v = '?v=01010447';
+  const real = window.fetch.bind(window), v = '?v=01010500';
   window.fetch = function(url, opts){
     const u = String(url && url.url ? url.url : url);
     if (/index\.wasm(\?|$)/.test(u)) return real('engine.wasm.gz' + v).then(r => { if (!r.ok) throw new Error('Could not load the engine (' + r.status + ')');
@@ -131,7 +131,7 @@ body {
 </script>
 <script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":10925376,"index.wasm":35376909},"focusCanvas":true,"gdextensionLibs":[]};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":10926512,"index.wasm":35376909},"focusCanvas":true,"gdextensionLibs":[]};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
